@@ -28,7 +28,7 @@ export interface TopicModule {
 }
 
 export type ProductStatus = 'active' | 'beta' | 'coming-soon';
-export type ProductCategory = 'Uygulama' | 'Araç' | 'Eğitim Paketi' | 'Dijital Ürün';
+export type ProductCategory = 'Uygulama' | 'Araç' | 'Oyun' | 'Eğitim Paketi' | 'Dijital Ürün';
 
 export interface StudioProduct {
   id: string;
@@ -47,4 +47,6 @@ export interface StudioProduct {
   openInPlayer?: boolean;
   /** Allows optional secondary modal preview button for external embeddable apps */
   allowModalPreview?: boolean;
+  /** Optional height (px) to also embed a live playable iframe directly inside the #urunler section */
+  inlineEmbedHeight?: number;
 }

@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   Check,
   ExternalLink,
+  Gamepad2,
   PlusCircle,
   Clock,
   ArrowUpRight,
@@ -25,6 +26,7 @@ const CATEGORIES: ('Tümü' | ProductCategory)[] = [
   'Tümü',
   'Uygulama',
   'Araç',
+  'Oyun',
   'Eğitim Paketi',
   'Dijital Ürün',
 ];
@@ -32,6 +34,7 @@ const CATEGORIES: ('Tümü' | ProductCategory)[] = [
 export function ProductsShowcase({ onOpenAppUrl }: ProductsShowcaseProps) {
   const [selectedCategory, setSelectedCategory] = useState<'Tümü' | ProductCategory>('Tümü');
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const inlineFrameRefs = useRef<Record<string, HTMLIFrameElement | null>>({});
 
   const availableCategories = CATEGORIES.filter(
     (cat) => cat === 'Tümü' || STUDIO_PRODUCTS.some((p) => p.category === cat)
@@ -40,6 +43,23 @@ export function ProductsShowcase({ onOpenAppUrl }: ProductsShowcaseProps) {
   const visibleProducts = STUDIO_PRODUCTS.filter(
     (p) => selectedCategory === 'Tümü' || p.category === selectedCategory
   );
+
+  const inlineProducts = visibleProducts.filter(
+    (p) => p.status !== 'coming-soon' && Boolean(p.href) && Boolean(p.inlineEmbedHeight)
+  );
+
+  const requestInlineFullscreen = async (product: StudioProduct) => {
+    const el = inlineFrameRefs.current[product.id];
+    if (!el) return;
+    trackPortalClick(product.title, 'onizleme', 'urunler');
+    try {
+      await el.requestFullscreen();
+    } catch {
+      if (product.href) {
+        onOpenAppUrl(product.title, product.href, product.id);
+      }
+    }
+  };
 
   const handleAction = (product: StudioProduct) => {
     if (!product.href) return;
@@ -237,6 +257,93 @@ export function ProductsShowcase({ onOpenAppUrl }: ProductsShowcaseProps) {
             );
           })}
         </div>
+
+        {inlineProducts.map((product) => {
+          const embedHeight = product.inlineEmbedHeight || 760;
+          const resolvedHref = resolveStudioUrl(product.href!);
+          return (
+            <div
+              key={`${product.id}-embed`}
+              className="mx-auto mt-10 w-full max-w-[1200px]"
+            >
+              <div className="warm-card-shadow overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)]">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-warm)] bg-[var(--bg-canvas)] px-4 py-3 sm:px-5">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span
+                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-white shadow-xs"
+                      style={{ backgroundColor: product.accentColor }}
+                    >
+                      <Gamepad2 className="h-4 w-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="truncate text-sm font-extrabold text-[var(--text-primary)] sm:text-base">
+                          {product.title} — Hemen Oyna
+                        </h3>
+                        <span className="rounded-full bg-emerald-700/12 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                          {product.category}
+                        </span>
+                      </div>
+                      <p className="truncate text-xs text-[var(--text-secondary)]">
+                        {product.subtitle}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => requestInlineFullscreen(product)}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--bg-ink)] px-3 py-1.5 text-xs font-bold text-[#FFFDF8] transition hover:bg-[var(--accent-cobalt)]"
+                    >
+                      <Maximize2 className="h-3.5 w-3.5" />
+                      <span>Tam Ekran</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        trackPortalClick(product.title, 'onizleme', 'urunler');
+                        onOpenAppUrl(product.title, product.href!, product.id);
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-bold text-[var(--text-primary)] transition hover:border-[var(--accent-cobalt)] hover:text-[var(--accent-cobalt)]"
+                    >
+                      <span>Büyük Pencere</span>
+                    </button>
+
+                    <a
+                      href={resolvedHref}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={() => trackPortalClick(product.title, 'portal_ac', 'urunler')}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-bold text-[var(--text-primary)] transition hover:border-[var(--accent-cobalt)] hover:text-[var(--accent-cobalt)]"
+                    >
+                      <span>Yeni Sekme</span>
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  </div>
+                </div>
+
+                <div className="w-full overflow-hidden rounded-b-2xl bg-[#e7ecf2]">
+                  <iframe
+                    ref={(el) => {
+                      inlineFrameRefs.current[product.id] = el;
+                    }}
+                    src={resolvedHref}
+                    title={product.title}
+                    loading="lazy"
+                    allow="fullscreen"
+                    allowFullScreen
+                    className="block h-[660px] max-h-[82dvh] w-full overflow-hidden border-0 md:h-[var(--embed-h)] md:max-h-none"
+                    style={
+                      { '--embed-h': `${embedHeight}px` } as React.CSSProperties
+                    }
+                  />
+                </div>
+              </div>
+            </div>
+          );
+        })}
       </div>
     </section>
   );

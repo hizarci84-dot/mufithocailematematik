@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="studio-responsive" content="true">
+    <title>Çarpanga — Çarpma Temelli Zeka ve Strateji Oyunu</title>
+    <link rel="icon" type="image/png" href="assets/images/carpanga-icon.png">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="app" class="app-shell">
+        <!-- Global Top Navigation / Utility Bar -->
+        <header class="topbar">
+            <div class="topbar-brand" id="brandHomeBtn" role="button" tabindex="0" title="Ana Menü">
+                <img src="assets/images/carpanga-logo.png" alt="Çarpanga Logo" class="brand-logo">
+                <div class="brand-text">
+                    <span class="brand-title" data-i18n="game_name">Çarpanga</span>
+                    <span class="brand-sub hidden-sm" data-i18n="game_subtitle">Çarpma Temelli Zeka ve Strateji Oyunu</span>
+                </div>
+            </div>
+
+            <div class="topbar-status hidden" id="gameStatusBanner">
+                <div class="status-pill" id="turnBadge">
+                    <span class="dot"></span>
+                    <span id="turnBadgeText">Sıra: 1. Oyuncu</span>
+                </div>
+                <div class="status-pill neutral" id="lastPickBadge">
+                    <span data-i18n="hud_last_number">Son Seçilen</span>: <strong id="lastPickValue">—</strong>
+                </div>
+                <div class="status-pill timer hidden" id="timerBadge">
+                    ⏱ <strong id="timerValue">30 sn</strong>
+                </div>
+            </div>
+
+            <div class="topbar-actions">
+                <button type="button" class="icon-btn hidden" id="btnRotateMode" title="Yazıları Döndür (Masa Modu)">
+                    <span class="icon-glyph">🔄</span>
+                </button>
+                <button type="button" class="icon-btn hidden" id="btnRestartGame" title="Yeniden Başlat">
+                    <span class="icon-glyph">↻</span>
+                </button>
+                <button type="button" class="icon-btn hidden" id="btnBackToMenu" title="Menü">
+                    <span class="icon-glyph">🏠</span>
+                </button>
+                <button type="button" class="icon-btn" id="btnSoundToggle" title="Ses Aç/Kapa">
+                    <span class="icon-glyph" id="soundGlyph">🔊</span>
+                </button>
+                <button type="button" class="icon-btn" id="btnLangToggle" title="TR / EN">
+                    <span class="lang-tag" id="langTag">TR</span>
+                </button>
+                <button type="button" class="icon-btn" id="btnFullscreen" title="Tam Ekran">
+                    <span class="icon-glyph" id="fullscreenGlyph">⛶</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- VIEW 1: MAIN MENU (PURE / NO REGISTRATION) -->
+        <main id="viewMenu" class="view view-menu active">
+            <div class="menu-hero-card menu-hero-pure">
+                <div class="menu-logo-area">
+                    <img src="assets/images/carpanga-logo.png" alt="Çarpanga" class="hero-logo">
+                    <h1 class="hero-title" data-i18n="game_name">Çarpanga</h1>
+                    <p class="hero-subtitle" data-i18n="game_subtitle">Çarpma Temelli Zeka ve Strateji Oyunu</p>
+                </div>
+
+                <div class="menu-grid menu-grid-pure">
+                    <div class="menu-primary-actions">
+                        <button type="button" class="menu-btn btn-duel" id="btnMenuDuel">
+                            <span class="menu-btn-icon">⚔️</span>
+                            <span class="menu-btn-body">
+                                <strong data-i18n="menu_play_multiplayer">Düello (2 Kişilik)</strong>
+                                <small data-i18n="menu_desc_multiplayer">Aynı ekranda iki oyuncu karşılıklı oynar (her hamle 30 sn)</small>
+                            </span>
+                        </button>
+
+                        <button type="button" class="menu-btn btn-single" id="btnMenuSingle">
+                            <span class="menu-btn-icon">🤖</span>
+                            <span class="menu-btn-body">
+                                <strong data-i18n="menu_play_singleplayer">Bilgisayara Karşı</strong>
+                                <small data-i18n="menu_desc_singleplayer">Basit, Orta, Zor veya Uzman yapay zeka (her hamle 30 sn)</small>
+                            </span>
+                        </button>
+
+                        <button type="button" class="menu-btn btn-timed" id="btnMenuTimed">
+                            <span class="menu-btn-icon">⏱️</span>
+                            <span class="menu-btn-body">
+                                <strong data-i18n="menu_play_online_play">Meydan Okuma (Süreli)</strong>
+                                <small data-i18n="menu_desc_timed">Her hamle için 30 saniye süreli mücadele</small>
+                            </span>
+                        </button>
+
+                        <button type="button" class="menu-btn btn-tutorial" id="btnMenuTutorial">
+                            <span class="menu-btn-icon">🎓</span>
+                            <span class="menu-btn-body">
+                                <strong data-i18n="menu_how_to_play">Nasıl Oynanır?</strong>
+                                <small data-i18n="menu_desc_tutorial">Adım adım etkileşimli oyun anlatımı</small>
+                            </span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- VIEW 2: GAME ARENA -->
+        <main id="viewGame" class="view view-game">
+            <div class="arena-layout" id="arenaLayout">
+                <!-- Player 1 (Blue) Panel -->
+                <section class="player-panel p1-panel" id="panelP1">
+                    <div class="player-card p1-card">
+                        <div class="player-avatar p1-avatar">1</div>
+                        <div class="player-meta">
+                            <div class="player-name" id="p1DisplayName">1. Oyuncu</div>
+                            <div class="player-sub" id="p1SubInfo">Mavi Oyuncu</div>
+                        </div>
+                        <div class="turn-indicator" id="p1TurnBadge">SIRA</div>
+                    </div>
+                    <div class="player-timer-track hidden" id="p1TimerTrack" aria-hidden="true">
+                        <div class="player-timer-fill" id="p1TimerFill"></div>
+                    </div>
+                    <div class="digit-pad" id="padP1" aria-label="1. Oyuncu Rakamları"></div>
+                </section>
+
+                <!-- Center 6x6 Multiplication Board -->
+                <section class="board-stage">
+                    <div class="board-wrapper" id="boardWrapper">
+                        <div class="board-grid" id="boardGrid"></div>
+
+                        <!-- Tutorial Fullscreen Overlay inside Board Stage -->
+                        <div class="tutorial-full-overlay hidden" id="tutorialFullOverlay">
+                            <p id="tutorialFullText"></p>
+                            <div class="tutorial-overlay-actions">
+                                <span class="tutorial-continue-hint" id="tutorialContinueHint">Devam Et &gt;&gt;</span>
+                                <button type="button" class="btn-secondary tutorial-home-btn" id="btnOverlayReturnHome">
+                                    🏠 <span data-i18n="tutorial_return_home">Anasayfaya Dön</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Helper / Instruction Ribbon -->
+                    <div class="helper-bar" id="helperBar">
+                        <span id="helperBarText">Başlangıç hamlesi: 1–9 arası bir rakam seçin.</span>
+                        <div class="helper-timer-pill hidden" id="helperTimerPill">
+                            ⏱ <strong id="helperTimerValue">30 sn</strong>
+                        </div>
+                        <button type="button" class="tutorial-next-btn hidden" id="btnTutorialNext">Devam Et &gt;&gt;</button>
+                    </div>
+
+                    <!-- Tutorial Navigation / Return Home Bar -->
+                    <div class="tutorial-exit-bar hidden" id="tutorialExitBar">
+                        <span class="tutorial-step-badge" id="tutorialStepBadge">Adım 1 / 18</span>
+                        <button type="button" class="btn-secondary tutorial-home-btn" id="btnTutorialReturnHome">
+                            🏠 <span data-i18n="tutorial_return_home">Anasayfaya Dön</span>
+                        </button>
+                    </div>
+
+                    <!-- Hints Bar -->
+                    <div class="hints-bar" id="hintsBar">
+                        <button type="button" class="hint-btn hint-available" id="btnHintAvailable">
+                            <span class="hint-dot"></span>
+                            <span id="lblHintAvailable">Olası Hamleler x 3</span>
+                        </button>
+                        <button type="button" class="hint-btn hint-fatal" id="btnHintFatal">
+                            <span class="hint-dot"></span>
+                            <span id="lblHintFatal">Tehlikeli Hamleler x 3</span>
+                        </button>
+                        <button type="button" class="hint-btn hint-auto" id="btnHintAuto">
+                            <span class="hint-dot"></span>
+                            <span id="lblHintAuto">Hamle Öner x 1</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Player 2 (Red / Bot) Panel -->
+                <section class="player-panel p2-panel" id="panelP2">
+                    <div class="player-card p2-card">
+                        <div class="player-avatar p2-avatar">2</div>
+                        <div class="player-meta">
+                            <div class="player-name" id="p2DisplayName">2. Oyuncu</div>
+                            <div class="player-sub" id="p2SubInfo">Kırmızı Oyuncu</div>
+                        </div>
+                        <div class="turn-indicator" id="p2TurnBadge">SIRA</div>
+                    </div>
+                    <div class="player-timer-track hidden" id="p2TimerTrack" aria-hidden="true">
+                        <div class="player-timer-fill" id="p2TimerFill"></div>
+                    </div>
+                    <div class="digit-pad" id="padP2" aria-label="2. Oyuncu Rakamları"></div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL 1: BOT DIFFICULTY PICKER (1-TAP START, NO REGISTRATION) -->
+    <div class="modal-backdrop hidden" id="modalDifficulty">
+        <div class="modal-card modal-diff-card" role="dialog" aria-modal="true" aria-labelledby="diffModalTitle">
+            <div class="modal-header">
+                <h2 id="diffModalTitle">Bilgisayara Karşı — Zorluk Seçin</h2>
+                <button type="button" class="modal-close" data-close="modalDifficulty">✕</button>
+            </div>
+            <div class="modal-body">
+                <p class="diff-modal-hint" data-i18n="diff_modal_hint">Oynamak istediğiniz yapay zeka seviyesine dokunun, oyun hemen başlar.</p>
+                <div class="diff-select-grid" id="diffSelectGrid">
+                    <button type="button" class="diff-choice-btn" data-level="1">
+                        <span class="diff-choice-icon">🌱</span>
+                        <span class="diff-choice-text">
+                            <strong data-i18n="maingame_level_easy">Basit</strong>
+                            <small data-i18n="diff_desc_easy">Yeni başlayanlar için temel hamleler</small>
+                        </span>
+                    </button>
+                    <button type="button" class="diff-choice-btn" data-level="2">
+                        <span class="diff-choice-icon">🎯</span>
+                        <span class="diff-choice-text">
+                            <strong data-i18n="maingame_level_medium">Orta</strong>
+                            <small data-i18n="diff_desc_medium">Dengeli ve eğlenceli strateji</small>
+                        </span>
+                    </button>
+                    <button type="button" class="diff-choice-btn" data-level="3">
+                        <span class="diff-choice-icon">🔥</span>
+                        <span class="diff-choice-text">
+                            <strong data-i18n="maingame_level_hard">Zor</strong>
+                            <small data-i18n="diff_desc_hard">Tehditleri gören güçlü rakip</small>
+                        </span>
+                    </button>
+                    <button type="button" class="diff-choice-btn" data-level="4">
+                        <span class="diff-choice-icon">👑</span>
+                        <span class="diff-choice-text">
+                            <strong data-i18n="maingame_level_master">Uzman</strong>
+                            <small data-i18n="diff_desc_master">En yüksek seviye usta yapay zeka</small>
+                        </span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: GAME ENDED / CONFIRMATION POPUP -->
+    <div class="modal-backdrop hidden" id="modalGamePopup">
+        <div class="modal-card modal-popup-card" role="dialog" aria-modal="true">
+            <div class="popup-icon" id="popupIcon">🏆</div>
+            <h2 class="popup-title" id="popupTitle">Tebrikler!</h2>
+            <p class="popup-summary" id="popupSummary"></p>
+            <div class="popup-actions" id="popupActions"></div>
+        </div>
+    </div>
+
+    <script defer src="js/i18n.js"></script>
+    <script defer src="js/sound.js"></script>
+    <script defer src="js/game-engine.js"></script>
+    <script defer src="js/tutorial.js"></script>
+    <script defer src="js/app.js"></script>
+</body>
+</html>

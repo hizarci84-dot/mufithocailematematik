@@ -92,6 +92,27 @@ export const STUDIO_PRODUCTS: StudioProduct[] = [
     allowModalPreview: true,
   },
   {
+    id: 'carpanga-oyunu',
+    title: 'Çarpanga Oyunu',
+    subtitle: 'Çarpma Temelli Zeka ve Strateji Oyunu • 1–2 Oyuncu',
+    description:
+      '1–9 arası rakamların çarpımıyla 6×6 oyun tahtasında yatay, dikey veya çapraz 3 kutuyu art arda ele geçirmeye dayalı strateji oyunu. Düello, yapay zeka (4 seviye), 30 saniyelik meydan okuma ve adım adım eğitim modu içerir.',
+    category: 'Oyun',
+    status: 'active',
+    badge: 'Yeni • Etkileşimli Oyun',
+    accentColor: '#3296DC',
+    highlights: [
+      'Düello (2 Kişilik), Bilgisayara Karşı (Basit–Uzman AI) ve 30 sn Süreli Mod',
+      'Olası Hamleler, Tehlikeli Hamleler ve Hamle Öner strateji ipuçları',
+      'TR / EN dil seçimi, masa döndürme modu, ses efektleri ve tam ekran',
+    ],
+    actionLabel: 'Oyunu Aç',
+    href: 'carpanga/',
+    openInPlayer: true,
+    allowModalPreview: true,
+    inlineEmbedHeight: 760,
+  },
+  {
     id: 'yeni-uygulama-ve-urunler',
     title: 'Yeni Uygulamalar & Dijital Ürünler',
     subtitle: 'Üst Sınıf Portalları, Sınav Araçları ve Eğitim Paketleri',

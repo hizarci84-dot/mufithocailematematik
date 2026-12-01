@@ -124,9 +124,13 @@ export function StudioPlayerModal({
   const title = topic ? topic.title : target.customTitle || 'Uygulama';
   const isFav = topic ? favorites.includes(topic.id) : false;
   const isLocalCustomApp = Boolean(target.customUrl && !target.customUrl.startsWith('http'));
-  const customDownloadFile = isLocalCustomApp && target.customUrl
-    ? target.customUrl.split('/').pop() || 'Geometri_Studyo.html'
-    : null;
+  const canDownloadStandaloneHtml = Boolean(
+    isLocalCustomApp && target.customUrl?.toLowerCase().endsWith('.html')
+  );
+  const customDownloadFile =
+    canDownloadStandaloneHtml && target.customUrl
+      ? target.customUrl.split('/').pop() || 'Geometri_Studyo.html'
+      : null;
 
   const readyAnimations = topic ? topic.animations.filter((a) => !a.isDraft) : [];
   const readyLabs = topic ? topic.labs.filter((l) => !l.isDraft) : [];
@@ -177,7 +181,7 @@ export function StudioPlayerModal({
       }
       return;
     }
-    if (isLocalCustomApp && target.customUrl && customDownloadFile) {
+    if (canDownloadStandaloneHtml && target.customUrl && customDownloadFile) {
       trackHtmlDownload(target.customProductId || title, customDownloadFile, 'modal');
       setDownloading(true);
       try {
@@ -335,7 +339,11 @@ export function StudioPlayerModal({
                           <Link2 className="h-3.5 w-3.5 text-[var(--accent-terracotta)]" />
                         )}
                         <span>
-                          {copiedKind === 'html' ? 'HTML Linki Kopyalandı!' : 'Doğrudan HTML Linki'}
+                          {copiedKind === 'html'
+                            ? 'Bağlantı Kopyalandı!'
+                            : activeVariant || canDownloadStandaloneHtml
+                              ? 'Doğrudan HTML Linki'
+                              : 'Doğrudan Uygulama Linki'}
                         </span>
                       </button>
                     )}
@@ -360,7 +368,7 @@ export function StudioPlayerModal({
             )}
 
             {/* Standalone HTML Download */}
-            {((!isDraft && activeVariant) || isLocalCustomApp) && (
+            {((!isDraft && activeVariant) || canDownloadStandaloneHtml) && (
               <button
                 type="button"
                 onClick={handleDownload}
@@ -519,6 +527,7 @@ export function StudioPlayerModal({
                 }}
                 className="h-full w-full border-0"
                 allow="fullscreen"
+                allowFullScreen
               />
             </>
           )}
