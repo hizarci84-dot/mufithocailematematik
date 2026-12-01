@@ -170,9 +170,9 @@
     .dock {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
       width: 84px;
-      padding: 8px 6px;
+      padding: 6px;
       background: var(--ui-surface);
       border-right: 1px solid var(--ui-border);
       overflow-y: auto;
@@ -197,8 +197,8 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
-      padding: 7px 4px;
+      gap: 2px;
+      padding: 5px 4px;
       border-radius: 11px;
       border: 1px solid transparent;
       background: transparent;
@@ -214,8 +214,8 @@
     }
 
     .tool-btn svg {
-      width: 19px;
-      height: 19px;
+      width: 18px;
+      height: 18px;
       flex-shrink: 0;
     }
 
@@ -248,13 +248,13 @@
     .color-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 5px;
-      padding: 2px 6px;
+      gap: 4px;
+      padding: 2px 8px;
     }
 
     .swatch {
-      width: 22px;
-      height: 22px;
+      width: 20px;
+      height: 20px;
       border-radius: 50%;
       border: 2px solid #fff;
       box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.22);
@@ -328,7 +328,11 @@
       gap: 8px;
       z-index: 12;
       max-width: calc(100% - 24px);
+      max-height: calc(100% - 24px);
+      overflow-y: auto;
+      scrollbar-width: none;
     }
+    .floating-panels::-webkit-scrollbar { display: none; }
 
     .mini-panel {
       background: rgba(255, 253, 248, 0.96);
@@ -597,6 +601,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17a9 9 0 0 1 18 0Z"/><path d="M8 17a4 4 0 0 1 8 0"/><path d="M12 8v2.5M6.5 11l1.7 1.7M17.5 11l-1.7 1.7"/></svg>
           <span>Açıölçer</span>
         </button>
+        <button type="button" class="tool-btn" id="btnToggleSetSquare" title="Gönyeyi aç veya kapat (45°–45°–90° / 30°–60°–90°)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4v16h14Z"/><path d="M8.5 11.5v5h5Z"/><path d="M5 17h3v3"/></svg>
+          <span>Gönye</span>
+        </button>
 
         <div class="divider"></div>
         <span class="dock-group-label">Renkler</span>
@@ -646,6 +654,25 @@
             </div>
           </div>
 
+          <div class="mini-panel" id="setSquarePanel" style="display:none;">
+            <div class="mini-panel-title">
+              <span>Gönye</span>
+              <span id="setSquareAngleReadout" style="font-family:'JetBrains Mono',monospace; color:var(--cobalt);">0°</span>
+            </div>
+            <div class="mini-panel-row">
+              <span>Boyut</span>
+              <input type="range" id="setSquareSizeSlider" min="180" max="420" value="280" />
+            </div>
+            <div class="mini-panel-row">
+              <button type="button" class="mini-btn on" id="btnSetSquare45">45°–45°–90°</button>
+              <button type="button" class="mini-btn" id="btnSetSquare3060">30°–60°–90°</button>
+            </div>
+            <div class="mini-panel-row">
+              <button type="button" class="mini-btn" id="btnSetSquareFlip">Ters Çevir</button>
+              <button type="button" class="mini-btn" id="btnSetSquareResetAngle">0° Yap</button>
+            </div>
+          </div>
+
           <div class="mini-panel" id="bgImagePanel" style="display:none;">
             <div class="mini-panel-title">
               <span>Arka Plan Soru Görseli</span>
@@ -673,6 +700,7 @@
         <li><strong>Pergel Kullanımı:</strong> Mavi <strong>iğne halkasından</strong> tutarak pergelin merkezini taşıyın (nokta ve kesişimlere yapışır). Kırmızı <strong>kalem ucundan</strong> yarıçapı açıp kapatın; üstteki <strong>yay çizme başlığını</strong> sürükleyerek çember yayı çizin veya panelden tek tıkla <strong>Tam Çember Çiz</strong> deyin.</li>
         <li><strong>Cetvel Kullanımı:</strong> Cetveli gövdesinden sürükleyip iki ucundaki yuvarlak tutamaçlardan döndürün. <strong>Doğru Parçası</strong> veya <strong>Kalem</strong> ile cetvelin dereceli üst kenarına yaklaştığınızda çizgi cetvel kenarına mıknatıslanır ve uzunluğu cm cinsinden gösterir.</li>
         <li><strong>Açıölçer (İletki):</strong> Merkez artısını ölçmek istediğiniz açının köşesine yerleştirin, dış kenardaki tutamaçla hizalayın. Sağ alttaki panelden iletkiyi büyütüp küçültebilir ve sayıları açıp kapatabilirsiniz.</li>
+        <li><strong>Gönye (45°–45°–90° / 30°–60°–90°):</strong> Gövdesinden sürükleyerek dik (90°) köşesini noktalara, kesişimlere veya cetvel kenarına oturtun; hipotenüs dışındaki tutamaçtan döndürün. Sağ alttaki panelden <strong>45°–45°–90°</strong> / <strong>30°–60°–90°</strong> tipi seçebilir ve <strong>Ters Çevir</strong> ile yönünü değiştirebilirsiniz. Doğru parçası veya kalem seçiliyken gönyenin 3 kenarına da otomatik yaslanarak dikme ve özel açılar çizebilirsiniz.</li>
         <li><strong>Akıllı Kesişim Yakalama:</strong> Yayların birbirini veya doğruları kestiği gerçek kesişim noktalarına hem nokta koyabilir hem de doğru parçası ve pergel iğnesini tam isabetle oturtabilirsiniz.</li>
         <li><strong>Soru Görseli &amp; İndirme:</strong> Bilgisayar veya telefondan soru fotoğrafı yükleyip (ya da tuvale sürükleyip bırakarak) doğrudan üzerinde ölçüm yapabilir, bitince <strong>PNG İndir</strong> ile kaydedebilirsiniz.</li>
       </ul>
@@ -757,6 +785,16 @@
         numbers: true,
       };
 
+      const setsquare = {
+        visible: false,
+        x: 340,
+        y: 440,
+        size: 280,
+        variant: '45', // '45' | '3060'
+        angle: 0,
+        flipped: false,
+      };
+
       // Active interaction
       let dragState = null;
       let hoverSnap = null;
@@ -771,6 +809,9 @@
       const protractorPanel = document.getElementById('protractorPanel');
       const protractorAngleReadout = document.getElementById('protractorAngleReadout');
       const protractorSizeSlider = document.getElementById('protractorSizeSlider');
+      const setSquarePanel = document.getElementById('setSquarePanel');
+      const setSquareAngleReadout = document.getElementById('setSquareAngleReadout');
+      const setSquareSizeSlider = document.getElementById('setSquareSizeSlider');
       const bgImagePanel = document.getElementById('bgImagePanel');
 
       function pushUndo() {
@@ -824,6 +865,14 @@
 
       function clamp(v, lo, hi) {
         return Math.max(lo, Math.min(hi, v));
+      }
+
+      function closestPointOnSeg(px, py, x1, y1, x2, y2) {
+        const dx = x2 - x1, dy = y2 - y1;
+        const len2 = dx * dx + dy * dy;
+        if (len2 < 1e-6) return { x: x1, y: y1 };
+        const t = clamp(((px - x1) * dx + (py - y1) * dy) / len2, 0, 1);
+        return { x: x1 + t * dx, y: y1 + t * dy };
       }
 
       function normAngle(a) {
@@ -916,8 +965,15 @@
         cachedIntersections = pts;
       }
 
-      function snapPoint(x, y, options = { allowRulerEdge: true }) {
+      function snapPoint(
+        x,
+        y,
+        options = { allowRulerEdge: true, allowSetSquareVertices: true, allowSetSquareEdge: true }
+      ) {
         if (!snapOn) return { x, y, label: null };
+        const allowRulerEdge = options.allowRulerEdge !== false;
+        const allowSetSquareVertices = options.allowSetSquareVertices !== false;
+        const allowSetSquareEdge = options.allowSetSquareEdge !== false;
         let best = { x, y, d: SNAP_DIST, label: null };
 
         // Points & Line endpoints & Arc centers
@@ -945,25 +1001,51 @@
           if (d < best.d) best = { x: pt.x, y: pt.y, d, label: 'Kesişim' };
         }
 
+        // Set square vertices (existing points/intersections keep priority on ties)
+        if (allowSetSquareVertices && setsquare.visible) {
+          for (const v of getSetSquareVertices()) {
+            const d = dist(x, y, v.x, v.y);
+            if (d < best.d - (best.label ? 0.5 : 0)) {
+              best = { x: v.x, y: v.y, d, label: v.label };
+            }
+          }
+        }
+
         if (best.label) return { x: best.x, y: best.y, label: best.label };
 
-        // Ruler magnetic top edge snap
-        if (options.allowRulerEdge && ruler.visible) {
+        // Magnetic edge snap: Ruler and/or Set Square (pick closest when both active)
+        let edgeSnap = null;
+        if (allowRulerEdge && ruler.visible) {
           const cosA = Math.cos(ruler.angle);
           const sinA = Math.sin(ruler.angle);
           const edgeCx = ruler.x + (ruler.width / 2) * sinA;
           const edgeCy = ruler.y - (ruler.width / 2) * cosA;
           const along = (x - edgeCx) * cosA + (y - edgeCy) * sinA;
           const perp = (x - edgeCx) * (-sinA) + (y - edgeCy) * cosA;
-          if (along >= -ruler.length / 2 - 12 && along <= ruler.length / 2 + 12 && Math.abs(perp) <= 15) {
+          const dEdge = Math.abs(perp);
+          if (along >= -ruler.length / 2 - 12 && along <= ruler.length / 2 + 12 && dEdge <= 15) {
             const clampedAlong = clamp(along, -ruler.length / 2, ruler.length / 2);
-            return {
+            edgeSnap = {
               x: edgeCx + clampedAlong * cosA,
               y: edgeCy + clampedAlong * sinA,
+              d: dEdge,
               label: 'Cetvel Kenarı',
             };
           }
         }
+
+        if (allowSetSquareEdge && setsquare.visible) {
+          const [v0, v1, v2] = getSetSquareVertices();
+          for (const [ea, eb] of [[v0, v1], [v0, v2], [v1, v2]]) {
+            const cp = closestPointOnSeg(x, y, ea.x, ea.y, eb.x, eb.y);
+            const dEdge = dist(x, y, cp.x, cp.y);
+            if (dEdge <= 15 && (!edgeSnap || dEdge < edgeSnap.d)) {
+              edgeSnap = { x: cp.x, y: cp.y, d: dEdge, label: 'Gönye Kenarı' };
+            }
+          }
+        }
+
+        if (edgeSnap) return { x: edgeSnap.x, y: edgeSnap.y, label: edgeSnap.label };
 
         return { x, y, label: null };
       }
@@ -1006,6 +1088,59 @@
         return r <= protractor.radius + 4 && ly <= 16 && ly >= -protractor.radius - 4;
       }
 
+      function getSetSquareDims() {
+        const legV = setsquare.size;
+        const legH =
+          setsquare.variant === '3060'
+            ? setsquare.size / Math.sqrt(3)
+            : setsquare.size;
+        const dir = setsquare.flipped ? -1 : 1;
+        return { legH, legV, dir };
+      }
+
+      function localToSetSquareWorld(lx, ly) {
+        const cosA = Math.cos(setsquare.angle);
+        const sinA = Math.sin(setsquare.angle);
+        return {
+          x: setsquare.x + lx * cosA - ly * sinA,
+          y: setsquare.y + lx * sinA + ly * cosA,
+        };
+      }
+
+      function getSetSquareVertices() {
+        const { legH, legV, dir } = getSetSquareDims();
+        const c1 = localToSetSquareWorld(dir * legH, 0);
+        const c2 = localToSetSquareWorld(0, -legV);
+        return [
+          { x: setsquare.x, y: setsquare.y, label: '90° Köşesi' },
+          { x: c1.x, y: c1.y, label: setsquare.variant === '3060' ? '60° Köşesi' : '45° Köşesi' },
+          { x: c2.x, y: c2.y, label: setsquare.variant === '3060' ? '30° Köşesi' : '45° Köşesi' },
+        ];
+      }
+
+      function getSetSquareRotateHandle() {
+        const { legH, legV, dir } = getSetSquareDims();
+        const hyp = Math.hypot(legH, legV) || 1;
+        const mx = (dir * legH) / 2;
+        const my = -legV / 2;
+        const nx = (dir * legV) / hyp;
+        const ny = -legH / hyp;
+        return localToSetSquareWorld(mx + nx * 22, my + ny * 22);
+      }
+
+      function pointInSetSquare(px, py) {
+        const { legH, legV, dir } = getSetSquareDims();
+        const dx = px - setsquare.x;
+        const dy = py - setsquare.y;
+        const cosA = Math.cos(-setsquare.angle);
+        const sinA = Math.sin(-setsquare.angle);
+        const lx = dx * cosA - dy * sinA;
+        const ly = dx * sinA + dy * cosA;
+        const sx = dir * lx;
+        const sy = -ly;
+        return sx >= 0 && sy >= 0 && sx / legH + sy / legV <= 1;
+      }
+
       function getCompassGeometry() {
         const px = compass.x + compass.radius * Math.cos(compass.armAngle);
         const py = compass.y + compass.radius * Math.sin(compass.armAngle);
@@ -1045,14 +1180,37 @@
           }
         }
 
-        // 3. Ruler
+        // 3. Set Square (Gönye)
+        if (setsquare.visible) {
+          const rot = getSetSquareRotateHandle();
+          if (dist(x, y, rot.x, rot.y) <= 18) return { kind: 'setsquare-rotate' };
+          if (pointInSetSquare(x, y)) {
+            if (activeTool === 'line' || activeTool === 'pen' || activeTool === 'point') {
+              const s = snapPoint(x, y, {
+                allowRulerEdge: false,
+                allowSetSquareVertices: true,
+                allowSetSquareEdge: true,
+              });
+              if (s.label === 'Gönye Kenarı' || s.label?.includes('Köşesi')) {
+                return null;
+              }
+            }
+            return { kind: 'setsquare-move' };
+          }
+        }
+
+        // 4. Ruler
         if (ruler.visible) {
           const rh = getRulerHandles();
           if (dist(x, y, rh.leftRot.x, rh.leftRot.y) <= 18) return { kind: 'ruler-rotate', side: -1 };
           if (dist(x, y, rh.rightRot.x, rh.rightRot.y) <= 18) return { kind: 'ruler-rotate', side: 1 };
           if (pointInRuler(x, y)) {
             // Allow drawing right along top 14px margin if using line/pen!
-            const s = snapPoint(x, y, { allowRulerEdge: true });
+            const s = snapPoint(x, y, {
+              allowRulerEdge: true,
+              allowSetSquareVertices: false,
+              allowSetSquareEdge: false,
+            });
             if ((activeTool === 'line' || activeTool === 'pen') && s.label === 'Cetvel Kenarı') {
               return null;
             }
@@ -1064,11 +1222,8 @@
       }
 
       function distPointToSeg(px, py, x1, y1, x2, y2) {
-        const dx = x2 - x1, dy = y2 - y1;
-        const len2 = dx * dx + dy * dy;
-        if (len2 < 1e-6) return dist(px, py, x1, y1);
-        const t = clamp(((px - x1) * dx + (py - y1) * dy) / len2, 0, 1);
-        return dist(px, py, x1 + t * dx, y1 + t * dy);
+        const cp = closestPointOnSeg(px, py, x1, y1, x2, y2);
+        return dist(px, py, cp.x, cp.y);
       }
 
       function findItemIndexAt(x, y) {
@@ -1107,13 +1262,28 @@
         measureChip.classList.toggle('dark-mode-chip', isDark);
 
         const msgs = {
-          select: 'Seç / Taşı: Pergel, cetvel, açıölçer veya harf noktalarını sürükleyin',
-          line: 'Doğru Parçası: İki nokta arası sürükleyin (Cetvel kenarına otomatik yaslanır)',
-          pen: 'Kalem: Serbest çizim yapın veya cetvel kenarından çizgi çekin',
+          select: 'Seç / Taşı: Pergel, cetvel, açıölçer, gönye veya harf noktalarını sürükleyin',
+          line: 'Doğru Parçası: İki nokta arası sürükleyin (Cetvel/Gönye kenarına otomatik yaslanır)',
+          pen: 'Kalem: Serbest çizim yapın veya cetvel/gönye kenarından çizgi çekin',
           point: 'Nokta / Harf: Kesişimlere, uçlara veya boşluğa tıklayarak adlandırılmış nokta koyun',
           eraser: 'Silgi: Silmek istediğiniz çizgi, yay veya noktanın üzerine dokunun',
         };
         hintChip.textContent = msgs[activeTool] || '';
+      }
+
+      const ANGLE_SNAP_TARGETS = [
+        0,
+        Math.PI / 6, Math.PI / 4, Math.PI / 3, Math.PI / 2,
+        (2 * Math.PI) / 3, (3 * Math.PI) / 4, (5 * Math.PI) / 6, Math.PI,
+        -Math.PI / 6, -Math.PI / 4, -Math.PI / 3, -Math.PI / 2,
+        (-2 * Math.PI) / 3, (-3 * Math.PI) / 4, (-5 * Math.PI) / 6, -Math.PI,
+      ];
+
+      function snapRotationAngle(angle, targets = ANGLE_SNAP_TARGETS, threshold = 0.028) {
+        for (const st of targets) {
+          if (Math.abs(normAngle(angle - st)) < threshold) return st;
+        }
+        return angle;
       }
 
       // Pointer Events
@@ -1145,6 +1315,10 @@
             dragState = { ...instHit, ox: pos.x - protractor.x, oy: pos.y - protractor.y };
           } else if (instHit.kind === 'protractor-rotate') {
             dragState = { ...instHit, baseAngle: Math.atan2(pos.y - protractor.y, pos.x - protractor.x), startProtAngle: protractor.angle };
+          } else if (instHit.kind === 'setsquare-move') {
+            dragState = { ...instHit, ox: pos.x - setsquare.x, oy: pos.y - setsquare.y };
+          } else if (instHit.kind === 'setsquare-rotate') {
+            dragState = { ...instHit, baseAngle: Math.atan2(pos.y - setsquare.y, pos.x - setsquare.x), startSetAngle: setsquare.angle };
           }
           render();
           return;
@@ -1232,7 +1406,11 @@
         if (dragState.kind === 'compass-move') {
           const rawX = pos.x - dragState.ox;
           const rawY = pos.y - dragState.oy;
-          const snapped = snapPoint(rawX, rawY, { allowRulerEdge: false });
+          const snapped = snapPoint(rawX, rawY, {
+            allowRulerEdge: false,
+            allowSetSquareVertices: true,
+            allowSetSquareEdge: false,
+          });
           compass.x = snapped.x;
           compass.y = snapped.y;
           hoverSnap = snapped.label ? snapped : null;
@@ -1275,12 +1453,11 @@
 
         if (dragState.kind === 'ruler-rotate') {
           const a = Math.atan2(pos.y - ruler.y, pos.x - ruler.x);
-          let nextA = dragState.startRulerAngle + (a - dragState.baseAngle);
-          // Gentle magnetic snap near 0°, ±45°, ±90°
-          const snapTargets = [0, Math.PI / 4, Math.PI / 2, -Math.PI / 4, -Math.PI / 2, Math.PI, -Math.PI];
-          for (const st of snapTargets) {
-            if (Math.abs(normAngle(nextA - st)) < 0.03) { nextA = st; break; }
-          }
+          const nextA = snapRotationAngle(
+            dragState.startRulerAngle + (a - dragState.baseAngle),
+            [0, Math.PI / 4, Math.PI / 2, -Math.PI / 4, -Math.PI / 2, Math.PI, -Math.PI],
+            0.03
+          );
           ruler.angle = nextA;
           const deg = Math.round((nextA * 180) / Math.PI);
           measureChip.style.display = 'block';
@@ -1292,7 +1469,11 @@
         if (dragState.kind === 'protractor-move') {
           const rawX = pos.x - dragState.ox;
           const rawY = pos.y - dragState.oy;
-          const snapped = snapPoint(rawX, rawY, { allowRulerEdge: false });
+          const snapped = snapPoint(rawX, rawY, {
+            allowRulerEdge: false,
+            allowSetSquareVertices: true,
+            allowSetSquareEdge: false,
+          });
           protractor.x = snapped.x;
           protractor.y = snapped.y;
           hoverSnap = snapped.label ? snapped : null;
@@ -1309,6 +1490,33 @@
           protractorAngleReadout.textContent = `${deg}°`;
           measureChip.style.display = 'block';
           measureChip.textContent = `Açıölçer Döndürme: ${deg}°`;
+          render();
+          return;
+        }
+
+        if (dragState.kind === 'setsquare-move') {
+          const rawX = pos.x - dragState.ox;
+          const rawY = pos.y - dragState.oy;
+          const snapped = snapPoint(rawX, rawY, {
+            allowRulerEdge: true,
+            allowSetSquareVertices: false,
+            allowSetSquareEdge: false,
+          });
+          setsquare.x = snapped.x;
+          setsquare.y = snapped.y;
+          hoverSnap = snapped.label ? snapped : null;
+          render();
+          return;
+        }
+
+        if (dragState.kind === 'setsquare-rotate') {
+          const a = Math.atan2(pos.y - setsquare.y, pos.x - setsquare.x);
+          const nextA = snapRotationAngle(dragState.startSetAngle + (a - dragState.baseAngle));
+          setsquare.angle = nextA;
+          const deg = Math.round(((nextA * 180) / Math.PI + 360) % 360);
+          setSquareAngleReadout.textContent = `${deg}°`;
+          measureChip.style.display = 'block';
+          measureChip.textContent = `Gönye Açısı: ${deg}°`;
           render();
           return;
         }
@@ -1696,6 +1904,196 @@
         ctx.restore();
       }
 
+      function drawSetSquareOverlay() {
+        const isDark = PAPER_OPTIONS[paperIdx].dark;
+        const mainStroke = isDark ? '#5EEAD4' : '#0F766E';
+        const innerStroke = isDark ? 'rgba(94, 234, 212, 0.68)' : 'rgba(15, 118, 110, 0.68)';
+        const tickStroke = isDark ? '#99F6E4' : '#115E59';
+        const textInk = isDark ? '#CCFBF1' : '#064E3B';
+        const labelTint = isDark ? 'rgba(204, 251, 241, 0.92)' : 'rgba(15, 118, 110, 0.85)';
+        const knobCenterBg = isDark ? '#0F131B' : '#FFFFFF';
+
+        const { legH, legV, dir } = getSetSquareDims();
+        const hyp = Math.hypot(legH, legV) || 1;
+        const inradius = (legH * legV) / (legH + legV + hyp);
+        const inset = clamp(inradius * 0.62, 14, 38);
+        const ix1 = legH - inset * ((hyp + legH) / legV);
+        const iy2 = legV - inset * ((hyp + legV) / legH);
+        const wCut = ix1 - inset;
+        const hCut = iy2 - inset;
+        const hasCutout = inradius > 24 && wCut > 12 && hCut > 12;
+
+        ctx.save();
+        ctx.translate(setsquare.x, setsquare.y);
+        ctx.rotate(setsquare.angle);
+
+        // Semi-transparent emerald-teal glass fill with inner triangle cutout
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(dir * legH, 0);
+        ctx.lineTo(0, -legV);
+        ctx.closePath();
+        if (hasCutout) {
+          ctx.moveTo(dir * inset, -inset);
+          ctx.lineTo(dir * ix1, -inset);
+          ctx.lineTo(dir * inset, -iy2);
+          ctx.closePath();
+        }
+        ctx.fillStyle = isDark ? 'rgba(20, 184, 166, 0.24)' : 'rgba(204, 251, 241, 0.66)';
+        ctx.fill('evenodd');
+
+        // Crisp outer and inner borders
+        ctx.strokeStyle = mainStroke;
+        ctx.lineWidth = 2;
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(dir * legH, 0);
+        ctx.lineTo(0, -legV);
+        ctx.closePath();
+        ctx.stroke();
+
+        if (hasCutout) {
+          ctx.lineWidth = 1.4;
+          ctx.strokeStyle = innerStroke;
+          ctx.beginPath();
+          ctx.moveTo(dir * inset, -inset);
+          ctx.lineTo(dir * ix1, -inset);
+          ctx.lineTo(dir * inset, -iy2);
+          ctx.closePath();
+          ctx.stroke();
+        }
+
+        // Scale ticks (cm / mm) along both perpendicular legs (starting at 90° corner)
+        const pxPerMm = PX_PER_CM / 10;
+        const cmTickLen = Math.min(13, inset * 0.36);
+        const halfTickLen = cmTickLen * 0.72;
+        const mmTickLen = cmTickLen * 0.44;
+        const numOff = inset * 0.68;
+        const showNums = inset >= 23;
+
+        ctx.strokeStyle = tickStroke;
+        ctx.fillStyle = textInk;
+        ctx.font = '700 10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        const maxHorizMm = Math.max(0, Math.floor((legH - 22) / pxPerMm));
+        for (let mm = 1; mm <= maxHorizMm; mm++) {
+          const xPos = dir * mm * pxPerMm;
+          const isCm = mm % 10 === 0;
+          const isHalf = mm % 5 === 0;
+          const tLen = isCm ? cmTickLen : isHalf ? halfTickLen : mmTickLen;
+          ctx.lineWidth = isCm ? 1.5 : 0.85;
+          ctx.beginPath();
+          ctx.moveTo(xPos, 0);
+          ctx.lineTo(xPos, -tLen);
+          ctx.stroke();
+          if (isCm && showNums && mm * pxPerMm <= legH - 28) {
+            ctx.fillText(String(mm / 10), xPos, -numOff);
+          }
+        }
+
+        const maxVertMm = Math.max(0, Math.floor((legV - 24) / pxPerMm));
+        for (let mm = 1; mm <= maxVertMm; mm++) {
+          const yPos = -mm * pxPerMm;
+          const isCm = mm % 10 === 0;
+          const isHalf = mm % 5 === 0;
+          const tLen = isCm ? cmTickLen : isHalf ? halfTickLen : mmTickLen;
+          ctx.lineWidth = isCm ? 1.5 : 0.85;
+          ctx.beginPath();
+          ctx.moveTo(0, yPos);
+          ctx.lineTo(dir * tLen, yPos);
+          ctx.stroke();
+          if (isCm && showNums && mm * pxPerMm <= legV - 30) {
+            ctx.fillText(String(mm / 10), dir * numOff, yPos);
+          }
+        }
+
+        // Right-angle square & dot at (0, 0)
+        const sq = clamp(inset * 0.36, 9, 13);
+        ctx.strokeStyle = mainStroke;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(dir * sq, 0);
+        ctx.lineTo(dir * sq, -sq);
+        ctx.lineTo(0, -sq);
+        ctx.stroke();
+        ctx.fillStyle = mainStroke;
+        ctx.beginPath();
+        ctx.arc(dir * sq * 0.48, -sq * 0.48, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Crosshair anchor ring on 90° corner
+        ctx.fillStyle = knobCenterBg;
+        ctx.strokeStyle = mainStroke;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(0, 0, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Rim label along hypotenuse (kept upright at any rotation)
+        const mx = (dir * legH) / 2;
+        const my = -legV / 2;
+        const outNx = (dir * legV) / hyp;
+        const outNy = -legH / hyp;
+        const rimX = mx - outNx * (inset * 0.48);
+        const rimY = my - outNy * (inset * 0.48);
+        let txtAng = Math.atan2(legV, dir * legH);
+        if (Math.cos(setsquare.angle + txtAng) < 0) txtAng += Math.PI;
+        ctx.save();
+        ctx.translate(rimX, rimY);
+        ctx.rotate(txtAng);
+        ctx.fillStyle = labelTint;
+        ctx.font = '800 9.5px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(
+          setsquare.variant === '3060' ? 'GÖNYE • 30°–60°–90°' : 'GÖNYE • 45°–45°–90°',
+          0,
+          0
+        );
+        ctx.restore();
+
+        // Interior corner angle readouts inside spacious cutouts
+        if (hasCutout && wCut >= 60 && hCut >= 80) {
+          ctx.fillStyle = labelTint;
+          ctx.font = '800 9.5px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const degC1 = setsquare.variant === '3060' ? '60°' : '45°';
+          const degC2 = setsquare.variant === '3060' ? '30°' : '45°';
+          ctx.fillText('90°', dir * (inset + wCut * 0.18), -(inset + hCut * 0.12));
+          ctx.fillText(degC1, dir * (inset + wCut * 0.62), -(inset + hCut * 0.12));
+          ctx.fillText(degC2, dir * (inset + wCut * 0.18), -(inset + hCut * 0.56));
+        }
+
+        // Rotate knob outward from hypotenuse midpoint
+        const knobX = mx + outNx * 22;
+        const knobY = my + outNy * 22;
+        ctx.strokeStyle = mainStroke;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(mx, my);
+        ctx.lineTo(knobX, knobY);
+        ctx.stroke();
+
+        ctx.fillStyle = knobCenterBg;
+        ctx.strokeStyle = mainStroke;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(knobX, knobY, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = mainStroke;
+        ctx.beginPath();
+        ctx.arc(knobX, knobY, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
       function drawCompassOverlay() {
         const cg = getCompassGeometry();
         ctx.save();
@@ -1840,13 +2238,14 @@
           ctx.restore();
         }
 
-        // Instrument Overlays (order: Ruler -> Protractor -> Compass)
+        // Instrument Overlays (order: Ruler -> Set Square -> Protractor -> Compass)
         if (ruler.visible) drawRulerOverlay();
+        if (setsquare.visible) drawSetSquareOverlay();
         if (protractor.visible) drawProtractorOverlay();
         if (compass.visible) drawCompassOverlay();
 
         // Snap Ring Feedback
-        if (hoverSnap?.label && !dragState?.kind?.includes('ruler')) {
+        if (hoverSnap?.label && !dragState?.kind?.includes('ruler') && dragState?.kind !== 'setsquare-rotate') {
           ctx.save();
           ctx.strokeStyle = '#D94E34';
           ctx.lineWidth = 2;
@@ -1881,6 +2280,7 @@
       const btnToggleCompass = document.getElementById('btnToggleCompass');
       const btnToggleRuler = document.getElementById('btnToggleRuler');
       const btnToggleProtractor = document.getElementById('btnToggleProtractor');
+      const btnToggleSetSquare = document.getElementById('btnToggleSetSquare');
 
       btnToggleCompass.addEventListener('click', () => {
         compass.visible = !compass.visible;
@@ -1914,6 +2314,20 @@
         }
         btnToggleProtractor.classList.toggle('inst-active', protractor.visible);
         protractorPanel.style.display = protractor.visible ? 'flex' : 'none';
+        render();
+      });
+
+      btnToggleSetSquare.addEventListener('click', () => {
+        setsquare.visible = !setsquare.visible;
+        if (setsquare.visible) {
+          setsquare.size = clamp(Math.min(setsquare.size, Math.floor(Math.min(cssW, cssH) * 0.68)), 180, 420);
+          setSquareSizeSlider.value = setsquare.size;
+          const { legH, legV, dir } = getSetSquareDims();
+          setsquare.x = clamp(Math.round(cssW / 2 - (dir * legH) / 2), 40, cssW - 40);
+          setsquare.y = clamp(Math.round(cssH / 2 + legV / 2), Math.min(legV + 20, cssH - 30), cssH - 28);
+        }
+        btnToggleSetSquare.classList.toggle('inst-active', setsquare.visible);
+        setSquarePanel.style.display = setsquare.visible ? 'flex' : 'none';
         render();
       });
 
@@ -1966,6 +2380,48 @@
       document.getElementById('btnProtractorResetAngle').addEventListener('click', () => {
         protractor.angle = 0;
         protractorAngleReadout.textContent = '0°';
+        render();
+      });
+
+      // Set Square (Gönye) panel controls
+      setSquareSizeSlider.addEventListener('input', () => {
+        setsquare.size = Number(setSquareSizeSlider.value);
+        render();
+      });
+
+      const btnSetSquare45 = document.getElementById('btnSetSquare45');
+      const btnSetSquare3060 = document.getElementById('btnSetSquare3060');
+      const btnSetSquareFlip = document.getElementById('btnSetSquareFlip');
+
+      function syncSetSquareTypeButtons() {
+        btnSetSquare45.classList.toggle('on', setsquare.variant === '45');
+        btnSetSquare3060.classList.toggle('on', setsquare.variant === '3060');
+      }
+
+      btnSetSquare45.addEventListener('click', () => {
+        setsquare.variant = '45';
+        syncSetSquareTypeButtons();
+        render();
+      });
+
+      btnSetSquare3060.addEventListener('click', () => {
+        setsquare.variant = '3060';
+        syncSetSquareTypeButtons();
+        render();
+      });
+
+      btnSetSquareFlip.addEventListener('click', () => {
+        const { legH, dir } = getSetSquareDims();
+        setsquare.x += dir * legH * Math.cos(setsquare.angle);
+        setsquare.y += dir * legH * Math.sin(setsquare.angle);
+        setsquare.flipped = !setsquare.flipped;
+        btnSetSquareFlip.classList.toggle('on', setsquare.flipped);
+        render();
+      });
+
+      document.getElementById('btnSetSquareResetAngle').addEventListener('click', () => {
+        setsquare.angle = 0;
+        setSquareAngleReadout.textContent = '0°';
         render();
       });
 

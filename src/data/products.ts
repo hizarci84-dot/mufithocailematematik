@@ -74,16 +74,16 @@ export const STUDIO_PRODUCTS: StudioProduct[] = [
   {
     id: 'geometri-pergel-cetvel-studyosu',
     title: 'Türkçe Geometri & Pergel–Cetvel Stüdyosu',
-    subtitle: 'Etkileşimli Pergel, Cetvel, Açıölçer ve Kesişim Yakalama Aracı',
+    subtitle: 'Etkileşimli Pergel, Cetvel, Açıölçer, Gönye ve Kesişim Yakalama Aracı',
     description:
-      'Sıfırdan geliştirilmiş %100 Türkçe geometri çizim laboratuvarı: cm ölçekli cetvel, yay ve çember çizen pergel, döndürülebilir/ölçeklenebilir açıölçer, kesişim yakalama ve soru görseli ekleme.',
+      'Sıfırdan geliştirilmiş %100 Türkçe geometri çizim laboratuvarı: cm ölçekli cetvel, 45°–45°–90° ve 30°–60°–90° gönye, yay ve çember çizen pergel, döndürülebilir/ölçeklenebilir açıölçer, kesişim yakalama ve soru görseli ekleme.',
     category: 'Araç',
     status: 'active',
     badge: 'Yeni • %100 Türkçe',
     accentColor: '#D94E34',
     highlights: [
-      'Türkçe Pergel, Cetvel (cm), Açıölçer (0°–180°), Doğru Parçası ve Kalem',
-      'Gerçek kesişim noktalarına ve cetvel kenarına otomatik mıknatıslanma',
+      'Türkçe Pergel, Cetvel (cm), Açıölçer (0°–180°), Gönye (30°/45°/60°/90°) ve Kalem',
+      'Gerçek kesişim noktalarına, cetvel ve gönye kenarlarına otomatik mıknatıslanma',
       'Soru fotoğrafı yükleme, koyu tahta modu ve PNG / tek dosya HTML çıktısı',
     ],
     actionLabel: 'Stüdyoyu Aç',
