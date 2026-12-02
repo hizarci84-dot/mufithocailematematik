@@ -334,7 +334,7 @@ export function ProductsShowcase({ onOpenAppUrl }: ProductsShowcaseProps) {
                     loading="lazy"
                     allow="fullscreen"
                     allowFullScreen
-                    className="block h-[660px] max-h-[82dvh] w-full overflow-hidden border-0 md:h-[var(--embed-h)] md:max-h-none"
+                    className="block h-[650px] max-h-[86dvh] w-full overflow-hidden border-0 md:h-[var(--embed-h)] md:max-h-none"
                     style={
                       { '--embed-h': `${embedHeight}px` } as React.CSSProperties
                     }

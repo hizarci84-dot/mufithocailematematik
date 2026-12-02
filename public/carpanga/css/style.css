@@ -1752,27 +1752,61 @@ button > * {
 }
 
 @media (max-width: 960px) {
+    html, body {
+        height: 100%;
+        overflow: hidden;
+    }
+
+    .app-shell {
+        height: 100dvh;
+        max-height: 100dvh;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .topbar {
+        min-height: 0;
+        padding: 6px 10px;
+        gap: 6px 8px;
+    }
+
     .topbar-status {
         order: 3;
         width: 100%;
         justify-content: center;
+        flex-wrap: nowrap;
+        gap: 6px;
     }
 
     .menu-grid {
         grid-template-columns: 1fr;
     }
 
-    .view-game {
-        height: auto;
-        min-height: calc(100dvh - var(--topbar-h));
-        overflow-y: auto;
+    .view {
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .view-menu {
         padding: 10px;
+        overflow-y: auto;
+    }
+
+    .view-game {
+        flex: 1;
+        height: auto;
+        min-height: 0;
+        overflow: hidden;
+        padding: 6px 8px 8px;
+        align-items: stretch;
     }
 
     .arena-layout {
+        height: 100%;
+        min-height: 0;
         grid-template-columns: 1fr;
-        grid-template-rows: auto auto auto;
-        gap: 10px;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        gap: 6px;
     }
 
     .p2-panel {
@@ -1781,32 +1815,156 @@ button > * {
 
     .board-stage {
         order: 2;
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        gap: 5px;
     }
 
     .p1-panel {
         order: 3;
     }
 
+    .player-panel {
+        padding: 6px 8px;
+        gap: 5px;
+        border-radius: 14px;
+    }
+
+    .player-card {
+        padding: 5px 8px;
+        gap: 8px;
+        border-radius: 10px;
+    }
+
+    .player-avatar {
+        width: 26px;
+        height: 26px;
+        border-radius: 7px;
+        font-size: 0.86rem;
+    }
+
+    .player-name {
+        font-size: 0.88rem;
+    }
+
+    .player-sub {
+        display: none;
+    }
+
+    .turn-indicator {
+        font-size: 0.84rem;
+        padding: 3px 9px;
+        border-width: 1.5px;
+    }
+
+    .player-timer-track {
+        height: 4px;
+    }
+
     .digit-pad {
         grid-template-columns: repeat(9, minmax(0, 1fr));
         grid-template-rows: 1fr;
-        gap: 6px;
+        gap: 4px;
     }
 
     .digit-btn {
-        min-height: 46px;
-        font-size: 1.25rem;
-    }
-
-    .board-wrapper,
-    .helper-bar,
-    .tutorial-exit-bar,
-    .hints-bar {
-        width: min(94vw, 520px);
+        min-height: 36px;
+        border-radius: 9px;
+        border-width: 1.5px;
+        font-size: 1.08rem;
+        box-shadow: 0 2px 0 #cbd5e1;
     }
 
     .board-wrapper {
-        height: min(94vw, 520px);
+        width: min(94vw, 440px);
+        height: min(94vw, 440px);
+        max-width: 100%;
+        max-height: 100%;
+        padding: 6px;
+        border-radius: 15px;
+        flex-shrink: 0;
+    }
+
+    .board-grid {
+        gap: 4px;
+    }
+
+    .grid-cell {
+        border-radius: 8px;
+        font-size: clamp(0.95rem, 3.6vw, 1.55rem);
+        box-shadow: 0 2px 0 rgba(15, 23, 42, 0.12);
+    }
+
+    .helper-bar,
+    .tutorial-exit-bar,
+    .hints-bar {
+        width: 100%;
+        max-width: 520px;
+        flex-shrink: 0;
+    }
+
+    .helper-bar {
+        min-height: 30px;
+        padding: 5px 9px;
+        border-radius: 10px;
+        font-size: 0.76rem;
+        line-height: 1.2;
+        gap: 6px;
+    }
+
+    .helper-timer-pill {
+        padding: 2px 8px;
+        font-size: 0.86rem;
+        border-width: 1.5px;
+    }
+
+    .helper-timer-pill strong {
+        font-size: 0.92rem;
+    }
+
+    .hints-bar {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 5px;
+    }
+
+    .hint-btn {
+        padding: 6px 5px;
+        border-radius: 9px;
+        border-width: 1.5px;
+        font-size: 0.7rem;
+        line-height: 1.15;
+        gap: 4px;
+        text-align: center;
+    }
+
+    .hint-dot {
+        width: 8px;
+        height: 8px;
+    }
+
+    .tutorial-full-overlay {
+        padding: 16px;
+        border-radius: 15px;
+    }
+
+    .tutorial-full-overlay p {
+        font-size: clamp(0.95rem, 3.8vw, 1.25rem);
+        margin-bottom: 10px;
+    }
+
+    .tutorial-exit-bar {
+        gap: 6px;
+    }
+
+    .tutorial-step-badge {
+        font-size: 0.75rem;
+        padding: 5px 10px;
+    }
+
+    .tutorial-home-btn {
+        padding: 6px 10px;
+        font-size: 0.76rem;
     }
 }
 
@@ -1814,11 +1972,217 @@ button > * {
     .hidden-sm, .db-status-btn span:not(.db-dot):not(.db-lock) {
         display: none;
     }
+
+    .topbar {
+        padding: 5px 8px;
+        gap: 4px 6px;
+    }
+
+    .topbar-brand {
+        gap: 7px;
+    }
+
+    .brand-logo {
+        width: 28px;
+        height: 28px;
+    }
+
+    .brand-title {
+        font-size: 1.06rem;
+    }
+
+    .topbar-actions {
+        gap: 4px;
+    }
+
+    .icon-btn {
+        width: 29px;
+        height: 29px;
+        border-radius: 8px;
+        font-size: 0.92rem;
+    }
+
+    .lang-tag {
+        font-size: 0.7rem;
+    }
+
+    .status-pill {
+        padding: 3px 8px;
+        font-size: 0.72rem;
+        gap: 5px;
+        min-width: 0;
+        max-width: 48%;
+        white-space: nowrap;
+        overflow: hidden;
+    }
+
+    #turnBadgeText {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .status-pill.neutral {
+        flex-shrink: 0;
+        max-width: none;
+    }
+
+    .status-pill.timer {
+        padding: 3px 8px;
+        font-size: 0.76rem;
+        min-width: 0;
+        border-width: 1.5px;
+        box-shadow: none;
+        flex-shrink: 0;
+    }
+
+    .status-pill.timer strong {
+        font-size: 0.84rem;
+    }
+
+    .menu-hero-card {
+        padding: 14px 14px 16px;
+        border-radius: 20px;
+    }
+
+    .menu-logo-area {
+        margin-bottom: 12px;
+    }
+
+    .hero-logo {
+        width: 58px;
+        height: 58px;
+        margin-bottom: 4px;
+    }
+
+    .hero-title {
+        font-size: 1.75rem;
+    }
+
+    .hero-subtitle {
+        font-size: 0.84rem;
+        margin-top: 2px;
+    }
+
+    .menu-primary-actions {
+        gap: 8px;
+    }
+
+    .menu-btn {
+        padding: 10px 13px;
+        gap: 11px;
+        border-radius: 13px;
+    }
+
+    .menu-btn-icon {
+        width: 38px;
+        height: 38px;
+        font-size: 1.45rem;
+        border-radius: 10px;
+    }
+
+    .menu-btn-body strong {
+        font-size: 0.98rem;
+    }
+
+    .menu-btn-body small {
+        font-size: 0.74rem;
+        line-height: 1.25;
+    }
+
     .form-row-2 {
         grid-template-columns: 1fr;
     }
-    .hints-bar {
-        grid-template-columns: 1fr;
+
+    .modal-backdrop {
+        padding: 10px;
+    }
+
+    .modal-header {
+        padding: 12px 14px;
+    }
+
+    .modal-header h2 {
+        font-size: 1.05rem;
+    }
+
+    .modal-body {
+        padding: 12px 14px;
+        gap: 10px;
+    }
+
+    .diff-choice-btn {
+        padding: 10px 12px;
+        gap: 10px;
+        border-radius: 12px;
+    }
+
+    .diff-choice-text strong {
+        font-size: 0.95rem;
+    }
+
+    .diff-choice-text small {
+        font-size: 0.75rem;
+    }
+
+    .modal-popup-card {
+        padding: 18px 16px;
+    }
+
+    .popup-icon {
+        font-size: 2.5rem;
+        margin-bottom: 4px;
+    }
+
+    .popup-title {
+        font-size: 1.25rem;
+    }
+}
+
+@media (max-width: 960px) and (max-height: 700px) {
+    .view-game {
+        padding: 4px 6px 6px;
+    }
+
+    .arena-layout {
+        gap: 4px;
+    }
+
+    .player-panel {
+        padding: 4px 6px;
+        gap: 4px;
+    }
+
+    .player-card {
+        padding: 4px 7px;
+    }
+
+    .digit-btn {
+        min-height: 31px;
+        font-size: 1rem;
+    }
+
+    .board-stage {
+        gap: 4px;
+    }
+
+    .board-wrapper {
+        padding: 5px;
+    }
+
+    .board-grid {
+        gap: 3px;
+    }
+
+    .helper-bar {
+        min-height: 26px;
+        padding: 4px 8px;
+        font-size: 0.72rem;
+    }
+
+    .hint-btn {
+        padding: 5px 4px;
+        font-size: 0.66rem;
     }
 }
 

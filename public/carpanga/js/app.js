@@ -129,6 +129,50 @@
         }
     }
 
+    let boardResizeRaf = 0;
+
+    function syncResponsiveBoardSize() {
+        const wrapper = dom.boardWrapper;
+        if (!wrapper) return;
+        const stage = wrapper.parentElement;
+        if (!stage) return;
+
+        if (window.innerWidth > 960) {
+            wrapper.style.width = '';
+            wrapper.style.height = '';
+            return;
+        }
+
+        if (state.view !== 'game') return;
+
+        const stageStyle = window.getComputedStyle(stage);
+        const gapPx = parseFloat(stageStyle.rowGap || stageStyle.gap || '5') || 5;
+        let siblingH = 0;
+        let visibleSiblings = 0;
+        for (const child of stage.children) {
+            if (child === wrapper || child.classList.contains('hidden')) continue;
+            const rect = child.getBoundingClientRect();
+            if (rect.height > 0) {
+                siblingH += rect.height;
+                visibleSiblings++;
+            }
+        }
+
+        const availH = stage.clientHeight - siblingH - gapPx * visibleSiblings;
+        const availW = stage.clientWidth;
+        const side = Math.max(150, Math.floor(Math.min(availW, availH, 520)));
+        wrapper.style.width = `${side}px`;
+        wrapper.style.height = `${side}px`;
+    }
+
+    function scheduleBoardResize() {
+        if (boardResizeRaf) cancelAnimationFrame(boardResizeRaf);
+        boardResizeRaf = requestAnimationFrame(() => {
+            boardResizeRaf = 0;
+            syncResponsiveBoardSize();
+        });
+    }
+
     function switchView(viewName) {
         state.view = viewName;
         dom.viewMenu.classList.toggle('active', viewName === 'menu');
@@ -142,6 +186,8 @@
 
         if (!inGame) {
             clearTimers();
+        } else {
+            scheduleBoardResize();
         }
     }
 
@@ -357,6 +403,7 @@
             }
             updateTimerPill();
         }
+        scheduleBoardResize();
     }
 
     function updatePadButtons(padEl, padPlayer, canClick, availList, prevMover) {
@@ -1000,6 +1047,12 @@
         bindEvents();
         applyTranslations();
         switchView('menu');
+        window.addEventListener('resize', scheduleBoardResize);
+        if (typeof ResizeObserver === 'function' && dom.boardWrapper?.parentElement) {
+            const ro = new ResizeObserver(scheduleBoardResize);
+            ro.observe(dom.boardWrapper.parentElement);
+            ro.observe(document.body);
+        }
     }
 
     document.addEventListener('DOMContentLoaded', init);
