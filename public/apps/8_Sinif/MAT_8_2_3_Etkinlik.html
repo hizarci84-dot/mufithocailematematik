@@ -64,13 +64,13 @@
 
         svg { width: 100%; height: 100%; overflow: hidden; }
 
-        .axis { stroke: white; stroke-width: 2; }
-        .grid { stroke: rgba(255,255,255,0.1); stroke-width: 1; }
+        .axis { stroke: rgba(248, 250, 252, 0.72); stroke-width: 0.1; }
+        .grid { stroke: rgba(148, 163, 184, 0.16); stroke-width: 0.045; }
         
-        .line1 { stroke: var(--secondary); stroke-width: 4; stroke-linecap: round; transition: all 0.2s;}
-        .line2 { stroke: var(--danger); stroke-width: 4; stroke-linecap: round; transition: all 0.2s;}
+        .line1 { stroke: var(--secondary); stroke-width: 0.24; stroke-linecap: round; transition: all 0.2s;}
+        .line2 { stroke: var(--danger); stroke-width: 0.24; stroke-linecap: round; transition: all 0.2s;}
 
-        .lbl { fill: #94A3B8; font-size: 12px; font-weight: 800; font-family: 'Outfit'; }
+        .lbl { fill: #94A3B8; font-size: 0.65px; font-weight: 700; font-family: 'Outfit', sans-serif; }
 
         .status-box {
             background: rgba(0,0,0,0.5); padding: 20px; border-radius: 15px; border: 2px dashed #334155;
@@ -148,10 +148,14 @@
         const theLine2 = document.getElementById('theLine2');
         const gridLines = document.getElementById('gridLines');
 
-        // Draw grid
+        // Draw grid & axis labels
         for(let i=-10; i<=10; i++) {
             gridLines.innerHTML += `<line x1="${i}" y1="-10" x2="${i}" y2="10" class="grid"/>`;
             gridLines.innerHTML += `<line x1="-10" y1="${i}" x2="10" y2="${i}" class="grid"/>`;
+            if ([-8, -4, 4, 8].includes(i)) {
+                gridLines.innerHTML += `<text x="${i}" y="0.9" class="lbl" text-anchor="middle">${i}</text>`;
+                gridLines.innerHTML += `<text x="-0.4" y="${-i + 0.22}" class="lbl" text-anchor="end">${i}</text>`;
+            }
         }
 
         // Fixed y-intercepts to show separation

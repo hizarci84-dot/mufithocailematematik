@@ -6,7 +6,8 @@
     <title>10.7.2 - Bayes Teoremi ve Medikal Risk Simülatörü</title>
     
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800;900&display=swap" rel="stylesheet">
-    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>window.__mjxTypeset=function(els){if(window.MathJax&&typeof window.MathJax.typesetPromise==='function'){return window.MathJax.typesetPromise(els).catch(function(){});}return Promise.resolve();};window.addEventListener('load',function(){window.__mjxTypeset();});</script>
+    <script id="MathJax-script" onload="window.__mjxTypeset&&window.__mjxTypeset()" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 
     <style>
         :root {
@@ -296,7 +297,7 @@
                 let tex = `\\( P(Hasta | Pozitif) = \\frac{${p_pos_H.toFixed(2)} \\cdot ${p_H.toFixed(2)}}{(${p_pos_H.toFixed(2)} \\cdot ${p_H.toFixed(2)}) + (${p_pos_S.toFixed(2)} \\cdot ${p_S.toFixed(2)})} \\approx \\%${(pFinal*100).toFixed(1)} \\)`;
                 
                 mathFormula.innerHTML = tex;
-                MathJax.typesetPromise([mathFormula]);
+                window.__mjxTypeset([mathFormula]);
                 
             }, 1800);
         }
@@ -310,7 +311,7 @@
             
             let tex = `\\( P(H|+) = \\frac{P(+|H) \\cdot P(H)}{P(+|H)P(H) + P(+|S)P(S)} \\)`;
             mathFormula.innerHTML = tex;
-            MathJax.typesetPromise([mathFormula]);
+            window.__mjxTypeset([mathFormula]);
         }
 
         slPrev.addEventListener('input', () => { updateLabels(); renderPopulation(); });

@@ -7,7 +7,8 @@
     
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800;900&display=swap" rel="stylesheet">
     <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
-    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>window.__mjxTypeset=function(els){if(window.MathJax&&typeof window.MathJax.typesetPromise==='function'){return window.MathJax.typesetPromise(els).catch(function(){});}return Promise.resolve();};window.addEventListener('load',function(){window.__mjxTypeset();});</script>
+    <script id="MathJax-script" onload="window.__mjxTypeset&&window.__mjxTypeset()" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 
     <style>
         :root {
@@ -39,28 +40,28 @@
         .controls { background: var(--panel-bg); padding: 25px; border-radius: 12px; display: flex; flex-direction: column; gap: 20px; border: 1px solid rgba(255,255,255,0.05); }
 
         .scale-area {
-            background: #0f172a; border-radius: 12px; padding: 20px;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            border: 2px solid #334155; height: 200px; position: relative;
+            background: #0f172a; border-radius: 12px; padding: 14px;
+            display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+            border: 2px solid #334155; height: 215px; position: relative;
         }
 
         .box {
-            width: 80px; height: 80px; background: #854d0e; border: 2px solid #a16207;
-            position: absolute; bottom: 60px; display: flex; justify-content: center; align-items: center;
+            width: 72px; height: 68px; background: #854d0e; border: 2px solid #a16207;
+            position: absolute; bottom: 36px; display: flex; justify-content: center; align-items: center;
             font-weight: 800; font-size: 1.2rem; box-shadow: 0 10px 15px rgba(0,0,0,0.5);
-            transition: transform 0.1s;
+            transform-origin: bottom center; transition: transform 0.1s;
         }
         .box::after { content: '📦'; font-size: 2rem; }
         
         .scale-base {
-            width: 150px; height: 20px; background: #cbd5e1; position: absolute; bottom: 40px;
+            width: 150px; height: 18px; background: #cbd5e1; position: absolute; bottom: 18px;
             border-radius: 5px; box-shadow: 0 5px 0 #94a3b8;
         }
 
         .screen {
-            background: #020617; border: 2px solid var(--accent1); border-radius: 8px; padding: 10px 15px;
-            text-align: center; color: var(--accent1); font-family: monospace; font-size: 1.8rem; font-weight: bold;
-            box-shadow: inset 0 0 10px rgba(16, 185, 129, 0.5); margin-bottom: 10px; width: 100%;
+            background: #020617; border: 2px solid var(--accent1); border-radius: 8px; padding: 8px 12px;
+            text-align: center; color: var(--accent1); font-family: monospace; font-size: 1.55rem; font-weight: bold;
+            box-shadow: inset 0 0 10px rgba(16, 185, 129, 0.5); width: 100%; position: relative; z-index: 2;
         }
 
         .slider-group label { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 8px; font-size: 0.95rem; }
@@ -72,20 +73,20 @@
 
         .graph-container {
             background: #0b1120; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.2);
-            position: relative; overflow: hidden; min-height: 400px; display: flex; align-items: center; justify-content: center;
+            position: relative; overflow: hidden; height: 420px; display: flex; align-items: center; justify-content: center;
         }
 
         svg { width: 100%; height: 100%; display: block; }
         .grid-line { stroke: rgba(255,255,255,0.1); stroke-width: 1; }
-        .axis-line { stroke: rgba(255,255,255,0.5); stroke-width: 2; }
-        .axis-label { fill: rgba(255,255,255,0.6); font-size: 14px; font-weight: 600; }
+        .axis-line { stroke: rgba(255,255,255,0.55); stroke-width: 2; }
+        .axis-label { fill: rgba(255,255,255,0.72); font-size: 12px; font-weight: 700; }
         
-        .line-p1 { stroke: var(--accent1); stroke-width: 4; fill: none; filter: drop-shadow(0 0 5px var(--accent1)); }
-        .line-p2 { stroke: var(--accent2); stroke-width: 4; fill: none; filter: drop-shadow(0 0 5px var(--accent2)); }
-        .line-p3 { stroke: var(--accent3); stroke-width: 4; fill: none; filter: drop-shadow(0 0 5px var(--accent3)); }
+        .line-p1 { stroke: var(--accent1); stroke-width: 3.5; fill: none; stroke-linecap: round; }
+        .line-p2 { stroke: var(--accent2); stroke-width: 3.5; fill: none; stroke-linecap: round; }
+        .line-p3 { stroke: var(--accent3); stroke-width: 3.5; fill: none; stroke-linecap: round; }
         
-        .current-point { fill: #fff; stroke: var(--primary); stroke-width: 3; filter: drop-shadow(0 0 5px #fff); transition: cx 0.1s, cy 0.1s; }
-        .current-label { fill: white; font-size: 16px; font-weight: 800; transition: x 0.1s, y 0.1s; }
+        .current-point { fill: #fff; stroke: var(--primary); stroke-width: 2.5; }
+        .current-label { fill: white; font-size: 13px; font-weight: 800; }
 
         .math-eq { text-align: center; font-size: 1.1rem; background: rgba(0,0,0,0.3); padding: 15px; border-radius: 8px;}
 
@@ -126,20 +127,18 @@
             </div>
             
             <div class="graph-container">
-                <svg viewBox="-2 -10 18 120" preserveAspectRatio="none" id="graphSvg">
-                    <g transform="scale(1, -1)">
-                        <g id="gridGroup"></g>
-                        <!-- Axes -->
-                        <line x1="0" y1="0" x2="16" y2="0" class="axis-line" />
-                        <line x1="0" y1="0" x2="0" y2="120" class="axis-line" />
-                        
-                        <path id="path1" class="line-p1" d="" />
-                        <path id="path2" class="line-p2" d="" />
-                        <path id="path3" class="line-p3" d="" />
-                        
-                        <circle id="currPt" class="current-point" cx="0" cy="0" r="0.4" style="display:none;" />
-                    </g>
+                <svg viewBox="0 0 580 360" preserveAspectRatio="xMidYMid meet" id="graphSvg">
+                    <g id="gridGroup"></g>
                     <g id="labelsGroup"></g>
+                    <!-- Axes (plot area: x=54..544 for 0..15 kg, y=316..26 for 0..115 TL) -->
+                    <line x1="54" y1="316" x2="554" y2="316" class="axis-line" />
+                    <line x1="54" y1="22" x2="54" y2="316" class="axis-line" />
+                    
+                    <path id="path1" class="line-p1" d="" />
+                    <path id="path2" class="line-p2" d="" />
+                    <path id="path3" class="line-p3" d="" />
+                    
+                    <circle id="currPt" class="current-point" cx="54" cy="316" r="6" style="display:none;" />
                     <text id="currLbl" class="current-label" x="0" y="0" style="display:none;"></text>
                 </svg>
             </div>
@@ -167,50 +166,59 @@
             return 55 + 10 * (x - 10);
         }
 
+        const sx = (kg) => 54 + (kg / 15) * 490;
+        const sy = (tl) => 316 - (tl / 115) * 288;
+
         function drawBaseGraph() {
             let gridHtml = ''; let labelHtml = '';
             
             // X axis: 0 to 15
-            for(let x=1; x<=15; x++) {
-                gridHtml += `<line x1="${x}" y1="0" x2="${x}" y2="120" class="grid-line"/>`;
-                if(x%2===0 || x===5) labelHtml += `<text x="${x}" y="5" class="axis-label" text-anchor="middle">${x}</text>`;
+            for(let x=0; x<=15; x++) {
+                let px = sx(x);
+                gridHtml += `<line x1="${px.toFixed(1)}" y1="26" x2="${px.toFixed(1)}" y2="316" class="grid-line"/>`;
+                if(x > 0 && (x % 5 === 0 || x % 3 === 0)) {
+                    labelHtml += `<text x="${px.toFixed(1)}" y="335" class="axis-label" text-anchor="middle">${x}</text>`;
+                }
             }
+            labelHtml += `<text x="546" y="352" class="axis-label" text-anchor="end" fill="#f59e0b">Ağırlık (kg)</text>`;
             
             // Y axis: 0 to 110
-            for(let y=10; y<=110; y+=10) {
-                gridHtml += `<line x1="0" y1="${y}" x2="16" y2="${y}" class="grid-line"/>`;
-                labelHtml += `<text x="-0.5" y="${-y}" class="axis-label" text-anchor="end" dominant-baseline="middle">${y}</text>`;
+            for(let y=20; y<=100; y+=20) {
+                let py = sy(y);
+                gridHtml += `<line x1="54" y1="${py.toFixed(1)}" x2="544" y2="${py.toFixed(1)}" class="grid-line"/>`;
+                labelHtml += `<text x="44" y="${py.toFixed(1)}" class="axis-label" text-anchor="end" dominant-baseline="middle">${y}₺</text>`;
             }
             
             document.getElementById('gridGroup').innerHTML = gridHtml;
             document.getElementById('labelsGroup').innerHTML = labelHtml;
             
-            // Draw paths
-            path1.setAttribute('d', `M 0 30 L 5 30`);
-            path2.setAttribute('d', `M 5 30 L 10 55`);
-            path3.setAttribute('d', `M 10 55 L 15 105`);
+            // Draw piecewise paths visibly inside viewport
+            path1.setAttribute('d', `M ${sx(0).toFixed(1)} ${sy(30).toFixed(1)} L ${sx(5).toFixed(1)} ${sy(30).toFixed(1)}`);
+            path2.setAttribute('d', `M ${sx(5).toFixed(1)} ${sy(30).toFixed(1)} L ${sx(10).toFixed(1)} ${sy(55).toFixed(1)}`);
+            path3.setAttribute('d', `M ${sx(10).toFixed(1)} ${sy(55).toFixed(1)} L ${sx(15).toFixed(1)} ${sy(105).toFixed(1)}`);
         }
 
         function updateSimulation(val) {
             valW.innerText = `${val.toFixed(1)} kg`;
             weightScreen.innerText = `${val.toFixed(1)} kg`;
             
-            // Visual box squash
-            let squash = 1 - (val / 15) * 0.15; // squash up to 85%
+            let squash = 1 - (val / 15) * 0.15;
             boxElem.style.transform = `scaleY(${squash})`;
-            boxElem.style.bottom = `${60 - (1 - squash)*40}px`;
+            boxElem.style.bottom = '36px';
             
             let y = f(val);
             costScreen.innerText = `Ücret: ${y.toFixed(2)} ₺`;
             
             if(val > 0) {
-                currPt.setAttribute('cx', val);
-                currPt.setAttribute('cy', y);
+                let px = sx(val);
+                let py = sy(y);
+                currPt.setAttribute('cx', px.toFixed(1));
+                currPt.setAttribute('cy', py.toFixed(1));
                 currPt.style.display = 'block';
                 
-                currLbl.setAttribute('x', val + 0.5);
-                currLbl.setAttribute('y', -y - 3);
-                currLbl.textContent = `(${val.toFixed(1)}, ${y.toFixed(1)})`;
+                currLbl.setAttribute('x', Math.min(485, px + 10).toFixed(1));
+                currLbl.setAttribute('y', Math.max(24, py - 12).toFixed(1));
+                currLbl.textContent = `(${val.toFixed(1)} kg, ${y.toFixed(0)}₺)`;
                 currLbl.style.display = 'block';
             } else {
                 currPt.style.display = 'none';

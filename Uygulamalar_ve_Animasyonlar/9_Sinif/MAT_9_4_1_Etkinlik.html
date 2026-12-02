@@ -8,7 +8,8 @@
     
     <!-- MATHJAX -->
     <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
-    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>window.__mjxTypeset=function(els){if(window.MathJax&&typeof window.MathJax.typesetPromise==='function'){return window.MathJax.typesetPromise(els).catch(function(){});}return Promise.resolve();};window.addEventListener('load',function(){window.__mjxTypeset();});</script>
+    <script id="MathJax-script" onload="window.__mjxTypeset&&window.__mjxTypeset()" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 
     <style>
         :root { --bg:#0F0E17; --primary:#8B5CF6; --secondary:#10B981; --tertiary:#06B6D4; --danger:#F43F5E; --accent:#F59E0B; }
@@ -116,7 +117,7 @@
             document.getElementById('mathOutput').innerHTML = texString;
             clearTimeout(debounceTimer);
             debounceTimer = setTimeout(() => {
-                MathJax.typesetPromise([document.getElementById('mathOutput')]);
+                window.__mjxTypeset([document.getElementById('mathOutput')]);
             }, 50);
         }
 
@@ -171,7 +172,7 @@
                 
                 document.getElementById('mathOutput').innerHTML = `\\( |b-c| < a < b+c \\implies |${b}-${c}| < ${a} < ${b}+${c} \\) <span style="color:#10B981;font-weight:900">Geçerli! ${type}</span>`;
                 clearTimeout(debounceTimer);
-                debounceTimer = setTimeout(() => { MathJax.typesetPromise([document.getElementById('mathOutput')]); }, 50);
+                debounceTimer = setTimeout(() => { window.__mjxTypeset([document.getElementById('mathOutput')]); }, 50);
                 
                 // Labels (Pixel space approx)
                 document.getElementById('lbl_c').setAttribute('x', shiftX*20 + 50 + (c/2)*20);
@@ -203,7 +204,7 @@
                 
                 document.getElementById('mathOutput').innerHTML = `\\( |b-c| < a < b+c \\implies |${b}-${c}| < ${a} < ${b}+${c} \\) <span style="color:#F43F5E;font-weight:900">HATALI! Kapanmaz.</span>`;
                 clearTimeout(debounceTimer);
-                debounceTimer = setTimeout(() => { MathJax.typesetPromise([document.getElementById('mathOutput')]); }, 50);
+                debounceTimer = setTimeout(() => { window.__mjxTypeset([document.getElementById('mathOutput')]); }, 50);
             }
         }
         

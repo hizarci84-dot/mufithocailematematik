@@ -6,7 +6,8 @@
     <title>10.2.6 - Ters Fonksiyon Makinesi</title>
     
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800;900&display=swap" rel="stylesheet">
-    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>window.__mjxTypeset=function(els){if(window.MathJax&&typeof window.MathJax.typesetPromise==='function'){return window.MathJax.typesetPromise(els).catch(function(){});}return Promise.resolve();};window.addEventListener('load',function(){window.__mjxTypeset();});</script>
+    <script id="MathJax-script" onload="window.__mjxTypeset&&window.__mjxTypeset()" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 
     <style>
         :root {
@@ -176,7 +177,7 @@
             eqInv.innerHTML = eqInv_str;
             
             clearTimeout(debounceTimer);
-            debounceTimer = setTimeout(() => { MathJax.typesetPromise([eqF, eqInv]); }, 50);
+            debounceTimer = setTimeout(() => { window.__mjxTypeset([eqF, eqInv]); }, 50);
         }
 
         slA.addEventListener('input', updateParams);

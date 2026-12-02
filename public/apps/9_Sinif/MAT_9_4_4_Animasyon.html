@@ -7,7 +7,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
     
     <!-- MATHJAX -->
-    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>window.__mjxTypeset=function(els){if(window.MathJax&&typeof window.MathJax.typesetPromise==='function'){return window.MathJax.typesetPromise(els).catch(function(){});}return Promise.resolve();};window.addEventListener('load',function(){window.__mjxTypeset();});</script>
+    <script id="MathJax-script" onload="window.__mjxTypeset&&window.__mjxTypeset()" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 
     <style>
         :root { --bg:#0F0E17; --primary:#8B5CF6; --secondary:#10B981; --tertiary:#06B6D4; --danger:#F43F5E; --accent:#F59E0B; }
@@ -123,7 +124,7 @@
         
         function updateMath(texString) {
             document.getElementById('mathOutput').innerHTML = texString;
-            MathJax.typesetPromise([document.getElementById('mathOutput')]);
+            window.__mjxTypeset([document.getElementById('mathOutput')]);
         }
 
         const R = 250;
@@ -168,7 +169,7 @@
         }
 
         async function runSequence() {
-            MathJax.typesetPromise();
+            window.__mjxTypeset();
             await sleep(2000);
             
             explText.innerHTML = "Hipotenüs uzunluğu 1 birim olan bu dik üçgeni yukarı doğru kaldırıyoruz.";
@@ -179,7 +180,7 @@
                 await sleep(40);
             }
             
-            explText.innerHTML = "Açı \( 30^\circ \). Karşı kenar <span style='color:#F43F5E;font-weight:900'>sin(30°) = 0.5</span> değerini alır.";
+            explText.innerHTML = "Açı <b>30°</b>. Karşı kenar <span style='color:#F43F5E;font-weight:900'>sin(30°) = 0.5</span> değerini alır.";
             updateMath(`\\( \\sin(30^\\circ) = \\dfrac{\\textbf{Karşı}}{\\text{Hipotenüs}(1)} = \\)`
               + ` <span style="color:#F43F5E;font-size:1.8rem;font-weight:900">0.5</span>`);
             await sleep(3500);
@@ -196,7 +197,7 @@
             await sleep(3500);
             
             // Animate to 90 deg
-            explText.innerHTML = "Açı \( 90^\circ \) olduğunda Komşu (Kosinüs) tamamen sıfırlanır, Karşı (Sinüs) tam kapasiteye (1) ulaşır.";
+            explText.innerHTML = "Açı <b>90°</b> olduğunda Komşu (Kosinüs) tamamen sıfırlanır, Karşı (Sinüs) tam kapasiteye (1) ulaşır.";
             for(let a=61; a<=90; a++) {
                 drawFrame(a);
                 await sleep(40);

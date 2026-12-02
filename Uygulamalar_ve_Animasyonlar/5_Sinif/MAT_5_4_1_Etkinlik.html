@@ -216,7 +216,7 @@
             CX = W / 2;
             CY = H / 2;
             drawGrid();
-            render();
+            if (typeof updateFromSlider === 'function') updateFromSlider();
         }
 
         function drawGrid() {

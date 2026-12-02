@@ -6,7 +6,8 @@
     <title>10.5.1 - Analitik Uzaklık ve Oran Radarı</title>
     
     <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
-    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>window.__mjxTypeset=function(els){if(window.MathJax&&typeof window.MathJax.typesetPromise==='function'){return window.MathJax.typesetPromise(els).catch(function(){});}return Promise.resolve();};window.addEventListener('load',function(){window.__mjxTypeset();});</script>
+    <script id="MathJax-script" onload="window.__mjxTypeset&&window.__mjxTypeset()" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 
     <style>
         :root {
@@ -79,7 +80,7 @@
         .graph-container {
             flex: 2; position: relative; background: #010a05;
             border-radius: 10px; border: 2px solid var(--primary);
-            overflow: hidden; min-height: 550px;
+            overflow: hidden; height: 470px;
             box-shadow: 0 0 30px rgba(57, 255, 20, 0.2), inset 0 0 50px rgba(0,0,0,1);
             touch-action: none; display: flex; justify-content: center; align-items: center;
         }
@@ -95,19 +96,19 @@
         /* SVG Graph Styling */
         svg { width: 100%; height: 100%; display: block; position: relative; z-index: 10; }
         
-        .svg-grid { stroke: var(--radar-grid); stroke-width: 0.5; }
-        .svg-axis { stroke: var(--radar-axis); stroke-width: 1.5; }
-        .svg-label { fill: var(--text-muted); font-size: 12px; font-family: 'Share Tech Mono'; }
+        .svg-grid { stroke: var(--radar-grid); stroke-width: 0.04; }
+        .svg-axis { stroke: var(--radar-axis); stroke-width: 0.08; }
+        .svg-label { fill: var(--text-muted); font-size: 0.6px; font-family: 'Share Tech Mono', monospace; }
         
-        .line-ab { stroke: var(--primary); stroke-width: 3; filter: drop-shadow(0 0 5px var(--primary)); }
-        .line-triangle { stroke: var(--text-muted); stroke-width: 1.5; stroke-dasharray: 5,5; }
+        .line-ab { stroke: var(--primary); stroke-width: 0.14; }
+        .line-triangle { stroke: var(--text-muted); stroke-width: 0.07; stroke-dasharray: 0.2,0.2; }
         
-        .node { fill: #000; stroke: var(--primary); stroke-width: 2; r: 6; cursor: grab; filter: drop-shadow(0 0 5px var(--primary)); transition: 0.1s; }
-        .node:active { cursor: grabbing; r: 8; fill: var(--primary); }
-        .node-c { fill: var(--accent-yellow); stroke: #000; stroke-width: 2; r: 5; filter: drop-shadow(0 0 8px var(--accent-yellow)); pointer-events: none; }
+        .node { fill: #000; stroke: var(--primary); stroke-width: 0.1; cursor: grab; transition: 0.1s; }
+        .node:active { cursor: grabbing; fill: var(--primary); }
+        .node-c { fill: var(--accent-yellow); stroke: #000; stroke-width: 0.08; pointer-events: none; }
         
-        .node-text { fill: var(--primary); font-size: 14px; font-weight: bold; pointer-events: none; filter: drop-shadow(0 0 2px #000); }
-        .node-c-text { fill: var(--accent-yellow); font-size: 14px; font-weight: bold; pointer-events: none; filter: drop-shadow(0 0 2px #000); }
+        .node-text { fill: var(--primary); font-size: 0.75px; font-weight: bold; pointer-events: none; }
+        .node-c-text { fill: var(--accent-yellow); font-size: 0.75px; font-weight: bold; pointer-events: none; }
 
     </style>
 </head>
@@ -222,7 +223,9 @@
                     // Labels
                     if(i % 2 === 0) {
                         labelHtml += `<text x="${i}" y="0.8" class="svg-label" text-anchor="middle">${i}</text>`;
-                        labelHtml += `<text x="-0.2" y="${-i + 0.3}" class="svg-label" text-anchor="end">${i}</text>`;
+                        if(Math.abs(i) < 10) {
+                            labelHtml += `<text x="-0.2" y="${-i + 0.3}" class="svg-label" text-anchor="end">${i}</text>`;
+                        }
                     }
                 }
             }
@@ -244,7 +247,7 @@
             
             clearTimeout(debounceTimer);
             debounceTimer = setTimeout(() => {
-                MathJax.typesetPromise([document.getElementById('mathDist'), document.getElementById('mathDiv')]);
+                window.__mjxTypeset([document.getElementById('mathDist'), document.getElementById('mathDiv')]);
             }, 100);
         }
 

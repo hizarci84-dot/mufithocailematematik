@@ -7,7 +7,8 @@
     
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800;900&display=swap" rel="stylesheet">
     <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
-    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>window.__mjxTypeset=function(els){if(window.MathJax&&typeof window.MathJax.typesetPromise==='function'){return window.MathJax.typesetPromise(els).catch(function(){});}return Promise.resolve();};window.addEventListener('load',function(){window.__mjxTypeset();});</script>
+    <script id="MathJax-script" onload="window.__mjxTypeset&&window.__mjxTypeset()" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 
     <style>
         :root {
@@ -49,16 +50,16 @@
         .graph-container {
             flex: 2; background: linear-gradient(180deg, #0f172a 0%, #1e293b 80%, #166534 80%, #14532d 100%);
             border-radius: 12px; border: 1px solid rgba(239, 68, 68, 0.3);
-            position: relative; overflow: hidden; min-height: 450px;
+            position: relative; overflow: hidden; height: 450px;
         }
 
         svg { width: 100%; height: 100%; display: block; position: absolute; top:0; left:0; }
-        .grid-line { stroke: var(--grid-color); stroke-width: 1; }
-        .axis-line { stroke: var(--axis-color); stroke-width: 2; }
-        .axis-label { fill: var(--axis-color); font-size: 12px; font-weight: 600; }
+        .grid-line { stroke: var(--grid-color); stroke-width: 0.28; }
+        .axis-line { stroke: var(--axis-color); stroke-width: 0.5; }
+        .axis-label { fill: rgba(226, 232, 240, 0.78); font-size: 2.5px; font-weight: 700; }
         
-        .trajectory-path { stroke: rgba(255,255,255,0.3); stroke-width: 2; fill: none; stroke-dasharray: 5,5; }
-        .live-path { stroke: var(--primary); stroke-width: 4; fill: none; filter: drop-shadow(0 0 5px var(--primary)); }
+        .trajectory-path { stroke: rgba(255,255,255,0.45); stroke-width: 0.6; fill: none; stroke-dasharray: 1.5,1.2; }
+        .live-path { stroke: var(--primary); stroke-width: 1.0; fill: none; stroke-linecap: round; }
         
         .cannon {
             position: absolute; bottom: 20%; left: 5%; width: 40px; height: 30px;
@@ -174,11 +175,15 @@
             let gridHtml = ''; let labelHtml = '';
             for(let x=5; x<=100; x+=10) {
                 gridHtml += `<line x1="${x}" y1="20" x2="${x}" y2="100" class="grid-line" />`;
-                if(x>5) labelHtml += `<text x="${x}" y="83" class="axis-label" text-anchor="middle">${x-5}m</text>`;
+                if(x > 5 && x <= 95 && ((x - 5) % 20 === 0)) {
+                    labelHtml += `<text x="${x}" y="84.5" class="axis-label" text-anchor="middle">${x-5}m</text>`;
+                }
             }
             for(let y=20; y<=100; y+=10) {
                 gridHtml += `<line x1="5" y1="${y}" x2="100" y2="${y}" class="grid-line" />`;
-                if(y>20) labelHtml += `<text x="4" y="${100-y}" class="axis-label" text-anchor="end" dominant-baseline="middle">${y-20}m</text>`;
+                if(y > 20 && y < 100 && ((y - 20) % 20 === 0)) {
+                    labelHtml += `<text x="6.2" y="${100-y}" class="axis-label" text-anchor="start" dominant-baseline="middle">${y-20}m</text>`;
+                }
             }
             document.getElementById('gridGroup').innerHTML = gridHtml;
             document.getElementById('labelsGroup').innerHTML = labelHtml;
@@ -215,7 +220,7 @@
             let b_coef = Math.tan(thetaRad);
             
             document.getElementById('mathEq').innerHTML = `\\( y = ${a_coef.toFixed(3)}x^2 + ${b_coef.toFixed(3)}x \\)`;
-            MathJax.typesetPromise([document.getElementById('mathEq')]);
+            window.__mjxTypeset([document.getElementById('mathEq')]);
         }
 
         function animate() {

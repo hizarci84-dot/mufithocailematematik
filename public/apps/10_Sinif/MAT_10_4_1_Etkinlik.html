@@ -6,7 +6,8 @@
     <title>10.4.1 - Dinamik Birim Çember</title>
     
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800;900&display=swap" rel="stylesheet">
-    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>window.__mjxTypeset=function(els){if(window.MathJax&&typeof window.MathJax.typesetPromise==='function'){return window.MathJax.typesetPromise(els).catch(function(){});}return Promise.resolve();};window.addEventListener('load',function(){window.__mjxTypeset();});</script>
+    <script id="MathJax-script" onload="window.__mjxTypeset&&window.__mjxTypeset()" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 
     <style>
         :root {
@@ -264,7 +265,7 @@
             mathOutput.innerHTML = `\\( \\sin^2(\\alpha) + \\cos^2(\\alpha) = 1 \\)<br><br>\\( \\tan(\\alpha) \\cdot \\cot(\\alpha) = 1 \\)`;
             clearTimeout(debounceTimer);
             debounceTimer = setTimeout(() => {
-                MathJax.typesetPromise([mathOutput]);
+                window.__mjxTypeset([mathOutput]);
             }, 1000);
         }
 

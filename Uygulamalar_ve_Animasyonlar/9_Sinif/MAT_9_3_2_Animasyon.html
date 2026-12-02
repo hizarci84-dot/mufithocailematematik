@@ -8,7 +8,8 @@
     
     <!-- MATHJAX -->
     <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
-    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>window.__mjxTypeset=function(els){if(window.MathJax&&typeof window.MathJax.typesetPromise==='function'){return window.MathJax.typesetPromise(els).catch(function(){});}return Promise.resolve();};window.addEventListener('load',function(){window.__mjxTypeset();});</script>
+    <script id="MathJax-script" onload="window.__mjxTypeset&&window.__mjxTypeset()" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 
     <style>
         :root { --bg:#0F0E17; --primary:#8B5CF6; --secondary:#10B981; --tertiary:#06B6D4; --danger:#F43F5E; --accent:#F59E0B; }
@@ -162,12 +163,11 @@
         }
 
         async function runSequence() {
-            MathJax.typesetPromise();
+            window.__mjxTypeset();
             await sleep(2000);
             
             // AND GATE
-            explText.innerHTML = "<b>VE (\(\land\))</b> kapısı seri bağlı devre gibidir. İki girişin de 1 (Doğru) olması gerekir.";
-            MathJax.typesetPromise([explText]);
+            explText.innerHTML = "<b>VE (∧)</b> kapısı seri bağlı devre gibidir. İki girişin de 1 (Doğru) olması gerekir.";
             
             // p=1, q=0
             setSignal('and', 1, 0, 0, false);
@@ -190,8 +190,7 @@
             document.getElementById('orSection').style.opacity = "1";
             document.getElementById('orSection').style.transform = "translateX(0)";
             
-            explText.innerHTML = "Şimdi <b>VEYA (\(\lor\))</b> kapısına geçiyoruz. Paralel devre gibi davranır.";
-            MathJax.typesetPromise([explText]);
+            explText.innerHTML = "Şimdi <b>VEYA (∨)</b> kapısına geçiyoruz. Paralel devre gibi davranır.";
             await sleep(2000);
             
             // p=0, q=0

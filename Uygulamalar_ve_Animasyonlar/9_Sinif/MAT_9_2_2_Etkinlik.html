@@ -8,7 +8,8 @@
     
     <!-- MATHJAX -->
     <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
-    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>window.__mjxTypeset=function(els){if(window.MathJax&&typeof window.MathJax.typesetPromise==='function'){return window.MathJax.typesetPromise(els).catch(function(){});}return Promise.resolve();};window.addEventListener('load',function(){window.__mjxTypeset();});</script>
+    <script id="MathJax-script" onload="window.__mjxTypeset&&window.__mjxTypeset()" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 
     <style>
         :root { --bg:#0F0E17; --primary:#8B5CF6; --secondary:#10B981; --tertiary:#06B6D4; --danger:#F43F5E; --accent:#F59E0B; }
@@ -73,12 +74,7 @@
             <div class="graph-container">
                 <svg width="100%" height="100%" viewBox="0 0 400 400" id="graphSvg" preserveAspectRatio="xMidYMid meet">
                     <!-- Grid -->
-                    <script>
-                        for(let i=0; i<=400; i+=20) {
-                            document.write(`<line class="grid-line" x1="${i}" y1="0" x2="${i}" y2="400" />`);
-                            document.write(`<line class="grid-line" x1="0" y1="${i}" x2="400" y2="${i}" />`);
-                        }
-                    </script>
+                    <g id="gridLayer"></g>
                     <!-- Axes -->
                     <line class="axis-line" x1="0" y1="200" x2="400" y2="200" />
                     <line class="axis-line" x1="200" y1="0" x2="200" y2="400" />
@@ -135,7 +131,7 @@
             mathOutput.innerHTML = texString;
             clearTimeout(debounceTimer);
             debounceTimer = setTimeout(() => {
-                MathJax.typesetPromise([mathOutput]);
+                window.__mjxTypeset([mathOutput]);
             }, 100);
         }
 
@@ -204,6 +200,19 @@
             }
         }
         
+        (() => {
+            const g = document.getElementById('gridLayer');
+            if (!g) return;
+            for (let i = 0; i <= 400; i += 20) {
+                const v = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                v.setAttribute('class', 'grid-line'); v.setAttribute('x1', i); v.setAttribute('y1', 0); v.setAttribute('x2', i); v.setAttribute('y2', 400);
+                g.appendChild(v);
+                const h = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                h.setAttribute('class', 'grid-line'); h.setAttribute('x1', 0); h.setAttribute('y1', i); h.setAttribute('x2', 400); h.setAttribute('y2', i);
+                g.appendChild(h);
+            }
+        })();
+
         // Init
         updateLab();
     </script>

@@ -8,7 +8,8 @@
     
     <!-- MATHJAX -->
     <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
-    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>window.__mjxTypeset=function(els){if(window.MathJax&&typeof window.MathJax.typesetPromise==='function'){return window.MathJax.typesetPromise(els).catch(function(){});}return Promise.resolve();};window.addEventListener('load',function(){window.__mjxTypeset();});</script>
+    <script id="MathJax-script" onload="window.__mjxTypeset&&window.__mjxTypeset()" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 
     <style>
         :root { --bg:#0F0E17; --primary:#8B5CF6; --secondary:#10B981; --tertiary:#06B6D4; --danger:#F43F5E; --accent:#F59E0B; }
@@ -103,16 +104,14 @@
             
             if(step === 0) {
                 // Reveal 5/12
-                explText.innerHTML = "Sayıların paydalarını eşitlersek: \( \\frac{4}{12} \) ve \( \\frac{6}{12} \). Tam ortalarında \( \\frac{5}{12} \) vardır!";
-                MathJax.typesetPromise();
+                explText.innerHTML = "Sayıların paydalarını eşitlersek: <b>4/12</b> ve <b>6/12</b>. Tam ortalarında <b>5/12</b> vardır!";
                 
                 ptMid.style.opacity = '1';
                 ptMid.style.transform = "translate(-50%, -50%)";
                 
                 await sleep(2500);
                 
-                explText.innerHTML = "Peki \( \\frac{1}{3} \) ile \( \\frac{5}{12} \) arasında başka sayı var mıdır? Bir kez daha zoom yapalım.";
-                MathJax.typesetPromise();
+                explText.innerHTML = "Peki <b>1/3</b> ile <b>5/12</b> arasında başka sayı var mıdır? Bir kez daha zoom yapalım.";
                 btnZoom.disabled = false;
                 step++;
             } 
@@ -142,19 +141,19 @@
                 ptR.style.transition = 'all 1s cubic-bezier(0.2, 0.8, 0.2, 1)';
                 ptMid.style.transition = 'all 1s cubic-bezier(0.2, 0.8, 0.2, 1)';
                 
-                MathJax.typesetPromise([ptR]);
+                window.__mjxTypeset([ptR]);
                 
                 await sleep(500);
                 
                 // Reveal 9/24 (3/8)
                 lblMid.innerHTML = `\\( \\frac{9}{24} \\)`;
-                MathJax.typesetPromise([lblMid]);
+                window.__mjxTypeset([lblMid]);
                 
                 ptMid.style.opacity = '1';
                 ptMid.style.transform = "translate(-50%, -50%)";
                 
-                explText.innerHTML = "İki sayıyı toplayıp ikiye bölersek, tam ortadaki sayıyı buluruz: \( \\frac{9}{24} = \\frac{3}{8} \).";
-                MathJax.typesetPromise();
+                explText.innerHTML = "İki sayıyı toplayıp ikiye bölersek, tam ortadaki sayıyı buluruz: <b>9/24 = 3/8</b>.";
+                window.__mjxTypeset();
                 
                 await sleep(2500);
                 

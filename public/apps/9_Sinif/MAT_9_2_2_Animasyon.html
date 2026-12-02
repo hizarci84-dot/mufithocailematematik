@@ -7,7 +7,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
     
     <!-- MATHJAX -->
-    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>window.__mjxTypeset=function(els){if(window.MathJax&&typeof window.MathJax.typesetPromise==='function'){return window.MathJax.typesetPromise(els).catch(function(){});}return Promise.resolve();};window.addEventListener('load',function(){window.__mjxTypeset();});</script>
+    <script id="MathJax-script" onload="window.__mjxTypeset&&window.__mjxTypeset()" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 
     <style>
         :root { --bg:#0F0E17; --primary:#8B5CF6; --secondary:#10B981; --tertiary:#06B6D4; --danger:#F43F5E; --accent:#F59E0B; }
@@ -69,12 +70,7 @@
                 <rect class="water-glow" id="waterArea" x="0" y="200" width="400" height="200" />
                 
                 <!-- Grid -->
-                <script>
-                    for(let i=0; i<=400; i+=20) {
-                        document.write(`<line class="grid-line" x1="${i}" y1="0" x2="${i}" y2="400" />`);
-                        document.write(`<line class="grid-line" x1="0" y1="${i}" x2="400" y2="${i}" />`);
-                    }
-                </script>
+                <g id="gridLayer"></g>
                 
                 <!-- Axes -->
                 <line class="axis-line" x1="0" y1="200" x2="400" y2="200" />
@@ -116,7 +112,7 @@
         
         function updateMath(texString) {
             mathOutput.innerHTML = texString;
-            MathJax.typesetPromise([mathOutput]);
+            window.__mjxTypeset([mathOutput]);
         }
 
         async function runSequence() {
@@ -125,7 +121,7 @@
             
             // Step 1: Highlight X axis
             explText.innerHTML = "X-eksenini bir <b>su yüzeyi (ayna)</b> olarak düşünün. Mutlak değer fonksiyonu negatifliği (suyun altını) kabul etmez.";
-            MathJax.typesetPromise([explText]);
+            window.__mjxTypeset([explText]);
             
             waterArea.style.opacity = "1";
             waterSurface.style.opacity = "1";
@@ -134,7 +130,7 @@
             
             // Step 2: The Fold
             explText.innerHTML = "Şimdi bu fonksiyonu <b>Mutlak Değer</b> içine alıyoruz. Aşağıdaki Kırmızı kısım yukarı katlanarak yansıyacak!";
-            MathJax.typesetPromise([explText]);
+            window.__mjxTypeset([explText]);
             
             updateMath(`\\( f(x) = |2x - 4| \\)`);
             ruleBox.style.borderColor = "var(--accent)";
@@ -152,11 +148,24 @@
             await sleep(3000);
             
             explText.innerHTML = "İşte karşınızda mutlak değer fonksiyonlarının meşhur <b>'V' Şekli</b>. Negatif olan her sonuç pozitife döndü.";
-            MathJax.typesetPromise([explText]);
+            window.__mjxTypeset([explText]);
             
             await sleep(4000);
             explText.innerHTML = "🔄 Animasyon bitti. Sayfayı yenileyerek tekrar izleyebilirsiniz.";
         }
+
+        (() => {
+            const g = document.getElementById('gridLayer');
+            if (!g) return;
+            for (let i = 0; i <= 400; i += 20) {
+                const v = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                v.setAttribute('class', 'grid-line'); v.setAttribute('x1', i); v.setAttribute('y1', 0); v.setAttribute('x2', i); v.setAttribute('y2', 400);
+                g.appendChild(v);
+                const h = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                h.setAttribute('class', 'grid-line'); h.setAttribute('x1', 0); h.setAttribute('y1', i); h.setAttribute('x2', 400); h.setAttribute('y2', i);
+                g.appendChild(h);
+            }
+        })();
 
         // Auto-start on load
         window.onload = () => {

@@ -7,7 +7,8 @@
     
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800;900&display=swap" rel="stylesheet">
     <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
-    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>window.__mjxTypeset=function(els){if(window.MathJax&&typeof window.MathJax.typesetPromise==='function'){return window.MathJax.typesetPromise(els).catch(function(){});}return Promise.resolve();};window.addEventListener('load',function(){window.__mjxTypeset();});</script>
+    <script id="MathJax-script" onload="window.__mjxTypeset&&window.__mjxTypeset()" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 
     <style>
         :root {
@@ -71,18 +72,18 @@
 
         .graph-container {
             background: #0b1120; border-radius: 12px; border: 1px solid rgba(245, 158, 11, 0.3);
-            position: relative; overflow: hidden; min-height: 350px; display: flex; align-items: center; justify-content: center;
+            position: relative; overflow: hidden; height: 390px; display: flex; align-items: center; justify-content: center;
         }
 
         svg { width: 100%; height: 100%; display: block; }
-        .grid-line { stroke: rgba(245, 158, 11, 0.1); stroke-width: 1; }
-        .axis-line { stroke: rgba(245, 158, 11, 0.5); stroke-width: 2; }
-        .axis-label { fill: rgba(245, 158, 11, 0.6); font-size: 14px; font-weight: 600; }
+        .grid-line { stroke: rgba(245, 158, 11, 0.14); stroke-width: 0.28; }
+        .axis-line { stroke: rgba(245, 158, 11, 0.65); stroke-width: 0.55; }
+        .axis-label { fill: rgba(226, 232, 240, 0.78); font-size: 2.9px; font-weight: 700; }
         
-        .line-path { stroke: var(--primary); stroke-width: 4; fill: none; filter: drop-shadow(0 0 5px var(--primary)); }
+        .line-path { stroke: var(--primary); stroke-width: 1.1; fill: none; stroke-linecap: round; }
         
-        .current-point { fill: var(--danger); stroke: white; stroke-width: 2; }
-        .current-label { fill: white; font-size: 16px; font-weight: 800; filter: drop-shadow(0 2px 2px #000); }
+        .current-point { fill: var(--danger); stroke: white; stroke-width: 0.45; }
+        .current-label { fill: white; font-size: 3.3px; font-weight: 800; }
 
         .math-eq { text-align: center; font-size: 1.2rem; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 8px; margin-top: 10px;}
 
@@ -122,15 +123,15 @@
             </div>
             
             <div class="graph-container">
-                <svg viewBox="0 0 100 100" preserveAspectRatio="none" id="graphSvg">
+                <svg viewBox="-12 -4 116 108" preserveAspectRatio="xMidYMid meet" id="graphSvg">
                     <g transform="scale(1, -1) translate(0, -100)">
                         <g id="gridGroup"></g>
                         <!-- Axes -->
-                        <line x1="5" y1="5" x2="100" y2="5" class="axis-line" />
-                        <line x1="5" y1="5" x2="5" y2="100" class="axis-line" />
+                        <line x1="5" y1="5" x2="98" y2="5" class="axis-line" />
+                        <line x1="5" y1="5" x2="5" y2="98" class="axis-line" />
                         
                         <path id="mainLine" class="line-path" d="" />
-                        <circle id="currPt" class="current-point" cx="5" cy="5" r="2" style="display:none;" />
+                        <circle id="currPt" class="current-point" cx="5" cy="5" r="1.7" style="display:none;" />
                     </g>
                     <!-- Labels without flip -->
                     <g id="labelsGroup"></g>
@@ -168,7 +169,7 @@
             meterDisplay.innerText = `${n.toFixed(2)} ₺`;
             
             document.getElementById('mathEq').innerHTML = `\\( f(x) = ${m}x + ${n} \\)`;
-            MathJax.typesetPromise([document.getElementById('mathEq')]);
+            window.__mjxTypeset([document.getElementById('mathEq')]);
             
             drawBaseGraph();
         }
@@ -182,15 +183,15 @@
             for(let x=0; x<=20; x+=2) {
                 let sx = 5 + (x / 20) * 90;
                 gridHtml += `<line x1="${sx}" y1="5" x2="${sx}" y2="95" class="grid-line"/>`;
-                if(x > 0) labelHtml += `<text x="${sx}" y="98" class="axis-label" text-anchor="middle">${x}km</text>`;
+                if(x > 0 && x % 4 === 0) labelHtml += `<text x="${sx}" y="99" class="axis-label" text-anchor="middle">${x} km</text>`;
             }
             
             // Y axis: 0 to maxY
-            let stepY = maxY > 100 ? 50 : (maxY > 50 ? 20 : 10);
+            let stepY = maxY > 200 ? 100 : (maxY > 100 ? 50 : (maxY > 50 ? 20 : 10));
             for(let y=0; y<=maxY*1.1; y+=stepY) {
                 let sy = 5 + (y / (maxY*1.1)) * 90;
                 gridHtml += `<line x1="5" y1="${sy}" x2="95" y2="${sy}" class="grid-line"/>`;
-                if(y > 0) labelHtml += `<text x="4" y="${100 - sy}" class="axis-label" text-anchor="end" dominant-baseline="middle">${y}₺</text>`;
+                if(y > 0) labelHtml += `<text x="3.5" y="${100 - sy}" class="axis-label" text-anchor="end" dominant-baseline="middle">${y}₺</text>`;
             }
             
             document.getElementById('gridGroup').innerHTML = gridHtml;
@@ -226,6 +227,7 @@
             let sy = 5 + (y / (maxY*1.1)) * 90;
             
             let d = mainLine.getAttribute('d');
+            if (!d) d = `M 5 ${5 + (n / (maxY * 1.1)) * 90}`;
             d += ` L ${sx} ${sy}`;
             mainLine.setAttribute('d', d);
             
@@ -233,9 +235,9 @@
             currPt.setAttribute('cy', sy);
             currPt.style.display = 'block';
             
-            currLbl.setAttribute('x', sx - 15);
-            currLbl.setAttribute('y', 100 - sy - 5);
-            currLbl.textContent = `(${currentKm.toFixed(1)}, ${Math.round(y)})`;
+            currLbl.setAttribute('x', Math.min(82, Math.max(8, sx - 6)));
+            currLbl.setAttribute('y', Math.max(4, 100 - sy - 4));
+            currLbl.textContent = `(${currentKm.toFixed(1)}, ${Math.round(y)}₺)`;
             currLbl.style.display = 'block';
             
             animFrame = requestAnimationFrame(animate);

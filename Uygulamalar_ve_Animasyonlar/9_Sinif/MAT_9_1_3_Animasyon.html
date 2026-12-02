@@ -8,7 +8,8 @@
     
     <!-- MATHJAX INTEGRATION FOR PERFECT MATH RENDERING -->
     <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
-    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>window.__mjxTypeset=function(els){if(window.MathJax&&typeof window.MathJax.typesetPromise==='function'){return window.MathJax.typesetPromise(els).catch(function(){});}return Promise.resolve();};window.addEventListener('load',function(){window.__mjxTypeset();});</script>
+    <script id="MathJax-script" onload="window.__mjxTypeset&&window.__mjxTypeset()" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 
     <style>
         :root { --bg:#0F0E17; --primary:#8B5CF6; --secondary:#10B981; --tertiary:#06B6D4; --danger:#F43F5E; --accent:#F59E0B; }
@@ -112,7 +113,7 @@
         // Re-typeset MathJax dynamically
         function updateMath(texString) {
             mathOutput.innerHTML = texString;
-            MathJax.typesetPromise([mathOutput]);
+            window.__mjxTypeset([mathOutput]);
         }
 
         async function runAnim(type) {
@@ -141,8 +142,8 @@
             await sleep(1000);
             
             if(type === 'add') {
-                explText.innerHTML = "3 ve 5, iki doğal sayıdır (\( \mathbb{N} \)). Şimdi bunları topluyoruz...";
-                MathJax.typesetPromise([explText]);
+                explText.innerHTML = "3 ve 5, iki doğal sayıdır (<b>ℕ</b>). Şimdi bunları topluyoruz...";
+                window.__mjxTypeset([explText]);
                 
                 // Merge
                 p1.style.transform = "translate(-50%, -50%) scale(0)";
@@ -179,8 +180,8 @@
                 await sleep(500);
                 
                 // Shoot out of N to Z
-                explText.innerHTML = "-2 doğal sayı mıdır? HAYIR! Sonuç \( \\mathbb{N} \) kümesinden dışarı fırladı!";
-                MathJax.typesetPromise([explText]);
+                explText.innerHTML = "-2 doğal sayı mıdır? HAYIR! Sonuç <b>ℕ</b> kümesinden dışarı fırladı!";
+                window.__mjxTypeset([explText]);
                 
                 pRes.style.transform = "translate(-50%, -200px) scale(1.5)"; // move up to Z ring
                 ringN.style.boxShadow = "inset 0 0 30px var(--danger)";

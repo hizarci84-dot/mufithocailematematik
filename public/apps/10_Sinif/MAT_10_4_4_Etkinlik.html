@@ -6,7 +6,8 @@
     <title>10.4.4 - Kosinüs Teoremi İspat Makinesi</title>
     
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800;900&display=swap" rel="stylesheet">
-    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>window.__mjxTypeset=function(els){if(window.MathJax&&typeof window.MathJax.typesetPromise==='function'){return window.MathJax.typesetPromise(els).catch(function(){});}return Promise.resolve();};window.addEventListener('load',function(){window.__mjxTypeset();});</script>
+    <script id="MathJax-script" onload="window.__mjxTypeset&&window.__mjxTypeset()" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 
     <style>
         :root {
@@ -89,17 +90,17 @@
         /* SVG Graph Styling */
         svg { width: 100%; height: 100%; display: block; }
         
-        .side-b { stroke: var(--accent-b); stroke-width: 4; stroke-linecap: round; filter: drop-shadow(0 0 5px var(--accent-b)); }
-        .side-c { stroke: var(--accent-c); stroke-width: 4; stroke-linecap: round; filter: drop-shadow(0 0 5px var(--accent-c)); }
-        .side-a { stroke: var(--accent-a); stroke-width: 5; stroke-dasharray: 8,4; stroke-linecap: round; filter: drop-shadow(0 0 8px var(--accent-a)); }
+        .side-b { stroke: var(--accent-b); stroke-width: 0.12; stroke-linecap: round; }
+        .side-c { stroke: var(--accent-c); stroke-width: 0.12; stroke-linecap: round; }
+        .side-a { stroke: var(--accent-a); stroke-width: 0.14; stroke-dasharray: 0.22,0.14; stroke-linecap: round; }
         
-        .label { font-size: 24px; font-weight: 900; fill: white; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8)); text-anchor: middle; dominant-baseline: middle; }
+        .label { font-size: 20px; font-weight: 900; fill: white; text-anchor: middle; dominant-baseline: middle; }
         
-        .angle-arc { fill: rgba(100, 255, 218, 0.2); stroke: var(--primary); stroke-width: 2; }
-        .angle-text { fill: var(--primary); font-size: 18px; font-weight: 800; }
+        .angle-arc { fill: rgba(100, 255, 218, 0.22); stroke: var(--primary); stroke-width: 0.06; }
+        .angle-text { fill: var(--primary); font-size: 16px; font-weight: 800; }
         
         /* Projection Line (Height) */
-        .height-line { stroke: white; stroke-width: 2; stroke-dasharray: 4,4; opacity: 0.5; }
+        .height-line { stroke: white; stroke-width: 0.06; stroke-dasharray: 0.16,0.12; opacity: 0.65; }
 
     </style>
 </head>
@@ -153,9 +154,9 @@
         </div>
         
         <div class="graph-container">
-            <svg viewBox="-200 -300 800 500" id="graphSvg">
+            <svg viewBox="-260 -330 820 480" id="graphSvg">
                 <!-- Group to flip Y so positive Y goes UP visually in math logic, but SVG is Y down -->
-                <g transform="translate(100, 100) scale(40, 40)">
+                <g transform="translate(100, 70) scale(40, 40)">
                     
                     <!-- We draw A at origin (0,0) -->
                     <!-- c is along the positive X axis -->
@@ -250,13 +251,13 @@
             mathEq2.innerHTML = texStr;
             clearTimeout(debounceTimer);
             debounceTimer = setTimeout(() => {
-                MathJax.typesetPromise([mathEq2]);
+                window.__mjxTypeset([mathEq2]);
             }, 50);
             
             if(degA === 90) {
                 alert90.style.display = 'block';
                 // typeset alert as well
-                MathJax.typesetPromise([alert90]);
+                window.__mjxTypeset([alert90]);
             } else {
                 alert90.style.display = 'none';
             }
@@ -331,14 +332,10 @@
             angleLabel.setAttribute('y', ty * 40);
             angleLabel.innerHTML = `${degA}&deg;`;
             
-            // Height Line (Projection of C onto AB)
+            // Height Line (Projection of C onto line AB)
             heightLine.setAttribute('x1', Cx); heightLine.setAttribute('y1', Cy);
             heightLine.setAttribute('x2', Cx); heightLine.setAttribute('y2', 0);
-            if(degA > 90) {
-                // If obtuse, we need to extend the base line
-                lineC.setAttribute('x1', Cx); // extend visual base line? Actually no, lineC is side c.
-                // Draw a dashed extension instead. Let's just keep heightLine going down to X axis.
-            }
+            lineC.setAttribute('x1', 0); lineC.setAttribute('y1', 0);
             
             updateMathjax(b, c, degA, a);
         }

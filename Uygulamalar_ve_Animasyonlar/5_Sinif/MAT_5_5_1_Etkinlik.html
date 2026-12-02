@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>İstatistik Laboratuvarı</title>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         :root {
             --bg: #0F172A;
@@ -151,11 +150,11 @@
             <div class="viz-header">
                 <div class="viz-title">En Sevilen Spor Dalları</div>
                 <div class="tab-group" id="tabs" style="display:none;">
-                    <button class="tab-btn active" onclick="showViz('tally')">Çetele</button>
-                    <button class="tab-btn" onclick="showViz('freq')">Sıklık Tab.</button>
-                    <button class="tab-btn" onclick="showViz('bar')">Sütun G.</button>
-                    <button class="tab-btn" onclick="showViz('dot')">Nokta G.</button>
-                    <button class="tab-btn" onclick="showViz('pie')">Daire G.</button>
+                    <button class="tab-btn active" onclick="showViz('tally', this)">Çetele</button>
+                    <button class="tab-btn" onclick="showViz('freq', this)">Sıklık Tab.</button>
+                    <button class="tab-btn" onclick="showViz('bar', this)">Sütun G.</button>
+                    <button class="tab-btn" onclick="showViz('dot', this)">Nokta G.</button>
+                    <button class="tab-btn" onclick="showViz('pie', this)">Daire G.</button>
                 </div>
             </div>
 
@@ -209,7 +208,7 @@
             document.getElementById('emptyState').style.display = 'none';
             document.getElementById('tabs').style.display = 'flex';
             
-            showViz('tally');
+            showViz('tally', document.querySelectorAll('.tab-btn')[0]);
         }
 
         function getTallyHTML(num) {
@@ -274,47 +273,109 @@
         }
 
         function renderChartJS(type) {
-            let ctx = document.getElementById('myChart').getContext('2d');
-            if(currentChart) currentChart.destroy();
+            const canvas = document.getElementById('myChart');
+            canvas.style.display = 'block';
+            const parentRect = canvas.parentElement.getBoundingClientRect();
+            const cw = Math.max(420, Math.round(parentRect.width - 20));
+            const ch = 360;
+            canvas.width = cw;
+            canvas.height = ch;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, cw, ch);
 
-            document.getElementById('myChart').style.display = 'block';
+            if (type === 'bar') {
+                const padL = 48, padR = 24, padT = 28, padB = 46;
+                const plotW = cw - padL - padR;
+                const plotH = ch - padT - padB;
+                const maxVal = Math.max(10, ...dataValues);
 
-            currentChart = new Chart(ctx, {
-                type: type,
-                data: {
-                    labels: categories,
-                    datasets: [{
-                        label: 'Kişi Sayısı',
-                        data: dataValues,
-                        backgroundColor: colors,
-                        borderRadius: type === 'bar' ? 8 : 0,
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: type === 'pie', labels: { color: '#fff', font: { family: 'Outfit', size: 14 } } }
-                    },
-                    scales: type === 'bar' ? {
-                        y: { beginAtZero: true, ticks: { stepSize: 1, color: '#94A3B8' }, grid: { color: 'rgba(255,255,255,0.1)' } },
-                        x: { ticks: { color: '#fff', font: {family: 'Outfit', size: 14, weight: 'bold'} }, grid: { display: false } }
-                    } : undefined
+                ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+                ctx.lineWidth = 1;
+                ctx.fillStyle = '#94A3B8';
+                ctx.font = '600 13px Outfit, sans-serif';
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+
+                for (let g = 0; g <= 5; g++) {
+                    const v = Math.round((maxVal * g) / 5);
+                    const y = padT + plotH - (g / 5) * plotH;
+                    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(cw - padR, y); ctx.stroke();
+                    ctx.fillText(String(v), padL - 10, y);
                 }
-            });
+
+                const step = plotW / categories.length;
+                const barW = Math.min(72, step * 0.54);
+                categories.forEach((cat, i) => {
+                    const val = dataValues[i];
+                    const h = (val / maxVal) * plotH;
+                    const bx = padL + i * step + (step - barW) / 2;
+                    const by = padT + plotH - h;
+
+                    ctx.fillStyle = colors[i];
+                    ctx.beginPath();
+                    if (ctx.roundRect) ctx.roundRect(bx, by, barW, h, [8, 8, 0, 0]);
+                    else ctx.rect(bx, by, barW, h);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.font = '800 15px Outfit, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'bottom';
+                    ctx.fillText(String(val), bx + barW / 2, by - 6);
+
+                    ctx.fillStyle = '#E2E8F0';
+                    ctx.font = '700 14px Outfit, sans-serif';
+                    ctx.textBaseline = 'top';
+                    ctx.fillText(cat, bx + barW / 2, padT + plotH + 12);
+                });
+            } else {
+                const cx = cw * 0.38;
+                const cy = ch * 0.52;
+                const radius = Math.min(cw * 0.28, ch * 0.4);
+                let startAngle = -Math.PI / 2;
+
+                dataValues.forEach((val, i) => {
+                    const slice = (val / Math.max(1, total)) * Math.PI * 2;
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.arc(cx, cy, radius, startAngle, startAngle + slice);
+                    ctx.closePath();
+                    ctx.fillStyle = colors[i];
+                    ctx.fill();
+                    ctx.strokeStyle = '#0B1120';
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+                    startAngle += slice;
+                });
+
+                const legX = cw * 0.72;
+                categories.forEach((cat, i) => {
+                    const ly = ch * 0.25 + i * 44;
+                    ctx.fillStyle = colors[i];
+                    ctx.beginPath();
+                    ctx.arc(legX, ly, 8, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    const pct = Math.round((dataValues[i] / Math.max(1, total)) * 100);
+                    ctx.fillStyle = '#F8FAFC';
+                    ctx.font = '700 15px Outfit, sans-serif';
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(`${cat}: ${dataValues[i]} (%${pct})`, legX + 18, ly);
+                });
+            }
         }
 
-        function showViz(type) {
-            // Update Tab UI
+        function showViz(type, btnEl) {
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-            event.currentTarget.classList.add('active');
+            const activeBtn = btnEl || document.querySelector(`.tab-btn[onclick*="'${type}'"]`);
+            if (activeBtn) activeBtn.classList.add('active');
 
             // Hide all
             document.getElementById('tallyTable').classList.remove('active');
             document.getElementById('freqTable').classList.remove('active');
             document.getElementById('dotPlot').classList.remove('active');
             document.getElementById('myChart').style.display = 'none';
-            if(currentChart) { currentChart.destroy(); currentChart = null; }
 
             // Show selected
             if(type === 'tally') {

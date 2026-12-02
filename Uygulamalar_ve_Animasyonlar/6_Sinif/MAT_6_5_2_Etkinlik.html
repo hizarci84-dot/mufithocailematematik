@@ -135,7 +135,7 @@
                     Aritmetik ortalama, uç değerlerden (örneğin gruptaki tek bir çok zengin kişiden) çok fazla etkilenir ve grubun tamamını yansıtmaz hale gelir.<br><br>
                     Bu gibi durumlarda veriyi temsil etmek için Ortanca (Medyan) kullanmak gerçeği (25 TL) daha iyi yansıtır.
                 </p>
-                <button class="btn-next" onclick="location.reload()">Görevi Tamamla</button>
+                <button class="btn-next" onclick="resetActivity()">Yeniden Dene</button>
             </div>
 
         </div>
@@ -146,9 +146,20 @@
         let selected = null;
         let correctOpt = 'B';
 
+        function resetActivity() {
+            selected = null;
+            document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected', 'correct', 'wrong'));
+            const fb = document.getElementById('fb');
+            fb.className = 'feedback';
+            fb.style.display = 'none';
+            fb.textContent = '';
+            document.getElementById('checkBtn').disabled = true;
+            document.getElementById('overlay').classList.remove('show');
+        }
+
         function selectOpt(btn, optStr) {
             let btns = document.querySelectorAll('.option-btn');
-            btns.forEach(b => b.classList.remove('selected'));
+            btns.forEach(b => b.classList.remove('selected', 'wrong', 'correct'));
             btn.classList.add('selected');
             selected = optStr;
             document.getElementById('checkBtn').disabled = false;
@@ -157,6 +168,7 @@
         function checkAnswer() {
             let fb = document.getElementById('fb');
             let btns = document.querySelectorAll('.option-btn');
+            btns.forEach(b => b.classList.remove('wrong', 'correct'));
 
             if(selected === correctOpt) {
                 btns.forEach(b => {
@@ -167,6 +179,7 @@
                     document.getElementById('overlay').classList.add('show');
                 }, 1000);
             } else {
+                fb.style.display = "block";
                 btns.forEach(b => {
                     if(b.classList.contains('selected')) b.classList.add('wrong');
                 });
