@@ -1,264 +1,424 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>11.2 - Düzgün Çokgenler Etkinliği</title>
-    
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800;900&display=swap" rel="stylesheet">
-    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
-    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="studio-responsive" content="true" />
+  <title>11.2 - Düzgün Çokgenler</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0F172A;
+      --surface: #1E293B;
+      --panel: #0B1324;
+      --border: rgba(148, 163, 184, 0.22);
+      --sky: #38BDF8;
+      --rose: #F472B6;
+      --amber: #FBBF24;
+      --emerald: #34D399;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+    }
 
-    <style>
-        :root {
-            --bg-color: #0A0A12;
-            --panel-bg: #151522;
-            --primary: #00F0FF; 
-            --secondary: #FF00E4; 
-            --accent: #FFE600; 
-            --text-main: #FFFFFF;
-            --text-muted: #8A8A9E;
-            --grid-line: rgba(0, 240, 255, 0.12);
-        }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Outfit', sans-serif; }
-        
-        body {
-            background-color: var(--bg-color); color: var(--text-main);
-            display: flex; flex-direction: column; align-items: center;
-            min-height: 100vh; padding: 20px; overflow-x: hidden;
-            background-image: 
-                linear-gradient(var(--grid-line) 1px, transparent 1px),
-                linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-            background-size: 30px 30px;
-        }
+    body {
+      background: radial-gradient(circle at top, #172542 0%, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 16px;
+      gap: 10px;
+      overflow-x: hidden;
+    }
 
-        .header {
-            width: 100%; max-width: 1200px; display: flex; justify-content: space-between; align-items: center;
-            padding: 15px 25px; background: rgba(21, 21, 34, 0.85); backdrop-filter: blur(10px);
-            border-radius: 16px; border: 1px solid rgba(0, 240, 255, 0.3);
-            margin-bottom: 20px; box-shadow: 0 0 20px rgba(0, 240, 255, 0.15);
-        }
-        
-        .header-left { display: flex; align-items: center; gap: 15px; font-weight: 800; color: var(--primary); font-size: 1.1rem; }
-        .header-left img { width: 45px; height: 45px; border-radius: 10px; border: 1px solid var(--primary); }
-        .kazanim { background: rgba(0, 240, 255, 0.1); padding: 8px 15px; border-radius: 8px; color: var(--primary); font-weight: 600; font-size: 0.85rem; border: 1px solid rgba(0, 240, 255, 0.3); }
+    .header {
+      width: 100%; max-width: 1180px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding: 10px 16px; background: rgba(30, 41, 59, 0.85); border: 1px solid var(--border); border-radius: 14px;
+    }
 
-        h1 { font-size: 2rem; font-weight: 900; margin-bottom: 8px; text-align: center; text-transform: uppercase; letter-spacing: 1px; text-shadow: 0 0 10px rgba(0, 240, 255, 0.5); }
-        .subtitle { color: var(--text-muted); font-size: 1rem; margin-bottom: 25px; text-align: center; max-width: 900px; }
+    .header-left { display: flex; align-items: center; gap: 10px; font-weight: 800; color: var(--sky); font-size: 0.96rem; }
+    .header-left img { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); background: #fff; padding: 1px; object-fit: cover; }
+    .kazanim {
+      background: rgba(56, 189, 248, 0.12); color: var(--sky); border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+    }
 
-        .workspace { display: flex; flex-direction: row; gap: 20px; width: 100%; max-width: 1200px; }
-        @media (max-width: 900px) { .workspace { flex-direction: column; } }
+    .title-wrap { text-align: center; max-width: 900px; }
+    h1 { font-size: clamp(1.22rem, 2.3vw, 1.62rem); font-weight: 800; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 0.87rem; margin-top: 3px; }
+    .subtitle strong { color: var(--amber); }
 
-        .controls {
-            flex: 1; display: flex; flex-direction: column; gap: 16px; background: var(--panel-bg);
-            padding: 22px; border-radius: 16px; border: 1px solid rgba(0, 240, 255, 0.3);
-            box-shadow: inset 0 0 20px rgba(0,0,0,0.5); min-width: 350px;
-        }
+    .workspace {
+      width: 100%; max-width: 1180px;
+      display: grid; grid-template-columns: 350px 1fr; gap: 14px; align-items: stretch;
+    }
 
-        .slider-group { background: rgba(0,0,0,0.4); padding: 16px; border-radius: 8px; border-left: 4px solid var(--primary); margin-bottom: 10px; }
-        .slider-header { display: flex; justify-content: space-between; margin-bottom: 12px; font-weight: 600; color: var(--text-main); font-size: 1rem; }
-        .slider-val { color: var(--primary); font-family: monospace; font-size: 1.4rem; font-weight: bold; }
-        
-        input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; }
-        input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; }
-        input[type=range]::-webkit-slider-thumb { height: 24px; width: 24px; border-radius: 50%; background: var(--primary); cursor: pointer; -webkit-appearance: none; margin-top: -8px; box-shadow: 0 0 12px var(--primary); }
+    .controls {
+      display: flex; flex-direction: column; gap: 10px;
+      background: var(--surface); padding: 14px; border-radius: 16px; border: 1px solid var(--border);
+    }
 
-        .math-box {
-            background: rgba(0,0,0,0.6); border: 1px dashed var(--secondary); padding: 20px;
-            border-radius: 12px; font-size: 1.1rem; text-align: left; margin-top: auto; color: var(--text-main);
-            line-height: 1.8; min-height: 200px; display: flex; flex-direction: column; justify-content: center;
-            overflow-x: auto; overflow-y: hidden;
-        }
+    .slider-card {
+      background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .slider-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .slider-top label { font-size: 0.84rem; font-weight: 700; color: var(--muted); }
+    .n-badge { font-family: 'JetBrains Mono', monospace; font-size: 1rem; font-weight: 800; color: var(--sky); }
+    .poly-name { font-size: 1.08rem; font-weight: 800; color: var(--text); text-align: center; }
 
-        .visual-container { flex: 2.2; display: flex; flex-direction: column; gap: 15px; }
-        
-        .graph-container {
-            display: flex; width: 100%; height: 500px; position: relative; justify-content: center; align-items: center;
-            background: #0A0A12; border-radius: 16px; border: 2px solid var(--primary);
-            overflow: hidden; box-shadow: 0 0 30px rgba(0, 240, 255, 0.1) inset;
-        }
+    input[type="range"] { width: 100%; accent-color: var(--sky); cursor: pointer; }
 
-        svg { width: 100%; height: 100%; display: block; }
-        
-        .circumcircle { fill: none; stroke: rgba(255,255,255,0.1); stroke-width: 1.5; stroke-dasharray: 5,5; }
-        .polygon-path { fill: rgba(0, 240, 255, 0.1); stroke: var(--primary); stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 0 10px var(--primary)); transition: 0.3s; }
-        .center-point { fill: var(--secondary); r: 4; filter: drop-shadow(0 0 5px var(--secondary)); }
-        .radius-line { stroke: rgba(255, 0, 228, 0.3); stroke-width: 1.5; stroke-dasharray: 4,4; }
-        
-        .angle-arc-int { fill: rgba(255, 230, 0, 0.3); stroke: var(--accent); stroke-width: 1.5; }
-        .angle-text { fill: white; font-size: 14px; font-weight: bold; text-anchor: middle; dominant-baseline: middle; }
+    .toggle-btn {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.72); color: var(--text); font-weight: 700; font-size: 0.86rem;
+      cursor: pointer; transition: background 0.15s, border-color 0.15s;
+    }
+    .toggle-btn.active {
+      background: rgba(56, 189, 248, 0.18); border-color: var(--sky); color: var(--sky);
+    }
 
-    </style>
+    .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .metric {
+      background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 10px; display: flex; flex-direction: column; gap: 3px;
+    }
+    .metric.amber { border-left: 3px solid var(--amber); }
+    .metric.rose { border-left: 3px solid var(--rose); }
+    .metric.sky { border-left: 3px solid var(--sky); }
+    .metric.emerald { border-left: 3px solid var(--emerald); }
+    .metric-label { font-size: 0.74rem; color: var(--muted); font-weight: 700; }
+    .metric-val { font-family: 'JetBrains Mono', monospace; font-size: 1.02rem; font-weight: 800; color: var(--text); }
+
+    .math-box {
+      margin-top: auto;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex; flex-direction: column; gap: 6px; text-align: center;
+    }
+    .formula-line { font-family: 'JetBrains Mono', monospace; font-size: 0.84rem; font-weight: 700; color: var(--amber); }
+    .sum-pair { font-family: 'JetBrains Mono', monospace; font-size: 0.86rem; font-weight: 800; color: var(--emerald); }
+
+    .graph-container {
+      position: relative; background: var(--panel); border-radius: 16px; border: 1px solid var(--border);
+      height: clamp(340px, 64dvh, 495px); overflow: hidden;
+    }
+    .legend-bar {
+      position: absolute; top: 10px; right: 12px; display: flex; gap: 12px; flex-wrap: wrap;
+      background: rgba(15, 23, 42, 0.9); border: 1px solid var(--border);
+      border-radius: 999px; padding: 5px 12px; font-size: 0.75rem; font-weight: 700; z-index: 2;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .sw-dot { width: 9px; height: 9px; border-radius: 50%; }
+
+    .tri-badge {
+      position: absolute; bottom: 12px; left: 14px;
+      background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 999px; padding: 5px 12px; font-size: 0.78rem; font-weight: 700; color: var(--sky);
+    }
+
+    svg { width: 100%; height: 100%; display: block; }
+
+    @media (max-width: 900px) {
+      .workspace { grid-template-columns: 1fr; }
+      .graph-container { height: 325px; order: -1; }
+    }
+  </style>
 </head>
 <body>
-    <div class="header">
-        <div class="header-left">
-            <img src="../../logom.png" alt="Logo" onerror="this.src='https://ui-avatars.com/api/?name=MH&background=00F0FF&color=000'">
-            <span>@mufithocailematematik</span>
-        </div>
-        <div class="kazanim">MAT.11.2. Geometrik Şekiller - Çokgenler</div>
+  <header class="header">
+    <div class="header-left">
+      <img src="../../logom.png" alt="Logo" onerror="this.src='../../logo.png'" />
+      <span>@mufithocailematematik</span>
     </div>
-    
-    <h1>Düzgün Çokgen Analizi</h1>
-    <p class="subtitle">Kenar sayısını (n) değiştirerek düzgün çokgenin iç açısı, dış açısı ve iç açılar toplamı formüllerini interaktif olarak gözlemleyin.</p>
-    
-    <div class="workspace">
-        <div class="controls">
-            <div class="slider-group">
-                <div class="slider-header">
-                    <span>Kenar Sayısı (n)</span>
-                    <span class="slider-val" id="valN">6</span>
-                </div>
-                <input type="range" id="slideN" min="3" max="15" step="1" value="6">
-            </div>
+    <div class="kazanim">MAT.11.2 • Düzgün Çokgen Analizi</div>
+  </header>
 
-            <div class="math-box" id="mathOutput">
-                <!-- Double buffered MathJax rendered Tex -->
-            </div>
+  <div class="title-wrap">
+    <h1>Düzgün Çokgenlerde Açı İlişkileri</h1>
+    <p class="subtitle">Kenar sayısını (<strong>n</strong>) değiştirerek iç açı (<strong>α</strong>), dış açı (<strong>β</strong>) ve <strong>(n − 2)</strong> üçgen ayrımını keşfedin.</p>
+  </div>
+
+  <main class="workspace">
+    <aside class="controls">
+      <div class="slider-card">
+        <div class="slider-top">
+          <label for="sliderN">Kenar Sayısı (n)</label>
+          <span class="n-badge" id="valN">n = 6</span>
         </div>
-        
-        <div class="visual-container">
-            <div class="graph-container">
-                <svg id="polySvg" viewBox="-200 -200 400 400">
-                    <circle cx="0" cy="0" r="150" class="circumcircle" />
-                    <g id="radiiGroup"></g>
-                    <path id="polyPath" class="polygon-path" d="" />
-                    <g id="anglesGroup"></g>
-                    <circle cx="0" cy="0" class="center-point" />
-                </svg>
-            </div>
+        <input type="range" id="sliderN" min="3" max="12" step="1" value="6" />
+        <div class="poly-name" id="polyName">Düzgün Altıgen</div>
+      </div>
+
+      <button type="button" class="toggle-btn" id="btnTriangulate">Üçgenlere Böl (n − 2)</button>
+
+      <div class="metrics-grid">
+        <div class="metric sky">
+          <span class="metric-label">İç Açı Toplamı</span>
+          <span class="metric-val" id="valSumInt">720°</span>
         </div>
+        <div class="metric amber">
+          <span class="metric-label">Bir İç Açı (α)</span>
+          <span class="metric-val" id="valOneInt">120°</span>
+        </div>
+        <div class="metric emerald">
+          <span class="metric-label">Dış Açı Toplamı</span>
+          <span class="metric-val">360°</span>
+        </div>
+        <div class="metric rose">
+          <span class="metric-label">Bir Dış Açı (β)</span>
+          <span class="metric-val" id="valOneExt">60°</span>
+        </div>
+      </div>
+
+      <div class="math-box">
+        <div class="formula-line" id="formulaInt">(6 − 2) × 180° = 4 × 180° = 720°</div>
+        <div class="sum-pair" id="formulaPair">α + β = 120° + 60° = 180°</div>
+      </div>
+    </aside>
+
+    <div class="graph-container">
+      <div class="legend-bar">
+        <span class="legend-item"><span class="sw-dot" style="background:var(--amber)"></span>İç Açı (α)</span>
+        <span class="legend-item"><span class="sw-dot" style="background:var(--rose)"></span>Dış Açı (β)</span>
+      </div>
+      <div class="tri-badge" id="triBadge">6 kenar • n − 2 = 4 üçgen</div>
+
+      <svg id="scene" viewBox="-230 -200 460 400" preserveAspectRatio="xMidYMid meet">
+        <g id="layerTriangles"></g>
+        <g id="layerPoly"></g>
+        <g id="layerAngles"></g>
+        <g id="layerVertices"></g>
+      </svg>
     </div>
+  </main>
 
-    <script>
-        const slideN = document.getElementById('slideN'); 
-        const valN = document.getElementById('valN');
-        const mathOutput = document.getElementById('mathOutput');
-        
-        const polyPath = document.getElementById('polyPath');
-        const radiiGroup = document.getElementById('radiiGroup');
-        const anglesGroup = document.getElementById('anglesGroup');
-        
-        let isTypesetting = false;
-        let pendingTex = null;
+  <script>
+    const NS = 'http://www.w3.org/2000/svg';
+    const sliderN = document.getElementById('sliderN');
+    const valN = document.getElementById('valN');
+    const polyName = document.getElementById('polyName');
+    const valSumInt = document.getElementById('valSumInt');
+    const valOneInt = document.getElementById('valOneInt');
+    const valOneExt = document.getElementById('valOneExt');
+    const formulaInt = document.getElementById('formulaInt');
+    const formulaPair = document.getElementById('formulaPair');
+    const triBadge = document.getElementById('triBadge');
+    const btnTri = document.getElementById('btnTriangulate');
 
-        function renderMathClean(texString) {
-            if (isTypesetting) {
-                pendingTex = texString;
-                return;
-            }
-            isTypesetting = true;
-            
-            let temp = document.createElement('div');
-            temp.style.position = 'absolute';
-            temp.style.top = '-9999px';
-            temp.style.left = '-9999px';
-            temp.style.visibility = 'hidden';
-            temp.innerHTML = texString;
-            document.body.appendChild(temp);
-            
-            MathJax.typesetPromise([temp]).then(() => {
-                mathOutput.innerHTML = temp.innerHTML;
-                if (temp.parentNode) document.body.removeChild(temp);
-                isTypesetting = false;
-                
-                if (pendingTex) {
-                    let next = pendingTex;
-                    pendingTex = null;
-                    renderMathClean(next);
-                }
-            }).catch(err => {
-                if (temp.parentNode) document.body.removeChild(temp);
-                isTypesetting = false;
-            });
+    const layerTriangles = document.getElementById('layerTriangles');
+    const layerPoly = document.getElementById('layerPoly');
+    const layerAngles = document.getElementById('layerAngles');
+    const layerVertices = document.getElementById('layerVertices');
+
+    const NAMES = {
+      3: 'Eşkenar Üçgen',
+      4: 'Kare (Düzgün Dörtgen)',
+      5: 'Düzgün Beşgen',
+      6: 'Düzgün Altıgen',
+      7: 'Düzgün Yedigen',
+      8: 'Düzgün Sekizgen',
+      9: 'Düzgün Dokuzgen',
+      10: 'Düzgün Ongen',
+      11: 'Düzgün Onbirgen',
+      12: 'Düzgün Onikigen'
+    };
+
+    let showTriangles = false;
+
+    function el(tag, attrs, parent) {
+      const node = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+      if (parent) parent.appendChild(node);
+      return node;
+    }
+
+    function fmtDeg(v) {
+      const rounded = Math.round(v * 100) / 100;
+      if (Math.abs(rounded - Math.round(rounded)) < 0.001) return `${Math.round(rounded)}°`;
+      return `${rounded.toFixed(2).replace(/\.?0+$/, '')}°`;
+    }
+
+    function drawWedge(cx, cy, r, a1, a2, ccwSweep, fill, stroke, parent) {
+      const x1 = cx + r * Math.cos(a1);
+      const y1 = cy + r * Math.sin(a1);
+      const x2 = cx + r * Math.cos(a2);
+      const y2 = cy + r * Math.sin(a2);
+      // Compute shortest or specified sweep correctly
+      let diff = ccwSweep ? (a1 - a2) : (a2 - a1);
+      while (diff < 0) diff += 2 * Math.PI;
+      while (diff > 2 * Math.PI) diff -= 2 * Math.PI;
+      const large = diff > Math.PI ? 1 : 0;
+      const sweepFlag = ccwSweep ? 0 : 1;
+      el('path', {
+        d: `M ${cx.toFixed(2)} ${cy.toFixed(2)} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${large} ${sweepFlag} ${x2.toFixed(2)} ${y2.toFixed(2)} Z`,
+        fill,
+        stroke,
+        'stroke-width': 1.8
+      }, parent);
+    }
+
+    function update() {
+      const n = Number(sliderN.value);
+      const sumInt = (n - 2) * 180;
+      const oneInt = sumInt / n;
+      const oneExt = 360 / n;
+
+      valN.textContent = `n = ${n}`;
+      polyName.textContent = NAMES[n] || `Düzgün ${n}-gen`;
+      valSumInt.textContent = `${sumInt}°`;
+      valOneInt.textContent = fmtDeg(oneInt);
+      valOneExt.textContent = fmtDeg(oneExt);
+
+      formulaInt.textContent = `(${n} − 2) × 180° = ${n - 2} × 180° = ${sumInt}°`;
+      formulaPair.textContent = `α + β = ${fmtDeg(oneInt)} + ${fmtDeg(oneExt)} = 180°`;
+      triBadge.textContent = `${n} kenar • ${n - 2} üçgen`;
+
+      layerTriangles.innerHTML = '';
+      layerPoly.innerHTML = '';
+      layerAngles.innerHTML = '';
+      layerVertices.innerHTML = '';
+
+      const R = 136;
+      const da = (2 * Math.PI) / n;
+      const pts = [];
+
+      // Keep V0->V1 horizontal along the bottom
+      for (let i = 0; i < n; i++) {
+        const theta = Math.PI / 2 + Math.PI / n - i * da;
+        pts.push({ x: R * Math.cos(theta), y: R * Math.sin(theta) });
+      }
+
+      // Vertically center the shape's bbox
+      const ys = pts.map(p => p.y);
+      const shiftY = -((Math.min(...ys) + Math.max(...ys)) / 2) - 4;
+      pts.forEach(p => { p.y += shiftY; });
+
+      // Optional (n - 2) triangulation from top-leftmost or V0 vertex
+      const rootIdx = n >= 4 ? Math.floor(n / 2) : 2;
+      if (showTriangles) {
+        const anchor = pts[rootIdx];
+        for (let k = 1; k <= n - 2; k++) {
+          const pA = pts[(rootIdx + k) % n];
+          const pB = pts[(rootIdx + k + 1) % n];
+          const fillCol = k % 2 === 1 ? 'rgba(56, 189, 248, 0.14)' : 'rgba(52, 211, 153, 0.12)';
+          el('polygon', {
+            points: `${anchor.x.toFixed(1)},${anchor.y.toFixed(1)} ${pA.x.toFixed(1)},${pA.y.toFixed(1)} ${pB.x.toFixed(1)},${pB.y.toFixed(1)}`,
+            fill: fillCol,
+            stroke: 'rgba(56, 189, 248, 0.45)',
+            'stroke-width': 1.3,
+            'stroke-dasharray': k < n - 2 ? '5,4' : 'none'
+          }, layerTriangles);
         }
-        
-        function polarToCartesian(centerX, centerY, radius, angleInDegrees) {
-            var angleInRadians = (angleInDegrees - 90) * Math.PI / 180.0;
-            return {
-                x: centerX + (radius * Math.cos(angleInRadians)),
-                y: centerY + (radius * Math.sin(angleInRadians))
-            };
-        }
+      }
 
-        function describeArc(x, y, radius, startAngle, endAngle){
-            var start = polarToCartesian(x, y, radius, endAngle);
-            var end = polarToCartesian(x, y, radius, startAngle);
-            var largeArcFlag = endAngle - startAngle <= 180 ? "0" : "1";
-            var d = [
-                "M", start.x, start.y, 
-                "A", radius, radius, 0, largeArcFlag, 0, end.x, end.y,
-                "L", x, y,
-                "Z"
-            ].join(" ");
-            return d;       
-        }
+      // Main polygon outline
+      el('polygon', {
+        points: pts.map(p => `${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' '),
+        fill: showTriangles ? 'none' : 'rgba(56, 189, 248, 0.08)',
+        stroke: '#38BDF8',
+        'stroke-width': 3.2,
+        'stroke-linejoin': 'round'
+      }, layerPoly);
 
-        function updateVisuals() {
-            let n = parseInt(slideN.value);
-            valN.innerText = n;
-            
-            let R = 150;
-            let d = "";
-            let radiiHtml = "";
-            let anglesHtml = "";
-            
-            let extAngle = 360 / n;
-            let intAngle = 180 - extAngle;
-            let sumAngles = (n - 2) * 180;
-            
-            let vertices = [];
-            
-            for(let i = 0; i < n; i++) {
-                let deg = i * extAngle;
-                let pt = polarToCartesian(0, 0, R, deg);
-                vertices.push(pt);
-                
-                d += (i === 0 ? "M" : "L") + ` ${pt.x} ${pt.y}`;
-                radiiHtml += `<line x1="0" y1="0" x2="${pt.x}" y2="${pt.y}" class="radius-line" />`;
-            }
-            d += " Z";
-            
-            polyPath.setAttribute("d", d);
-            radiiGroup.innerHTML = radiiHtml;
-            
-            // Draw one interior angle arc on the first vertex (top vertex)
-            let v1 = vertices[0];
-            
-            // The top vertex bisector points down towards the center (180 degrees in our polarToCartesian)
-            let startA = 180 - (intAngle / 2);
-            let endA = 180 + (intAngle / 2);
-            
-            let arcPath = describeArc(v1.x, v1.y, 30, startA, endA);
-            anglesHtml += `<path d="${arcPath}" fill="rgba(255, 230, 0, 0.2)" stroke="var(--accent)" stroke-width="2" />`;
-            
-            // Text position on the bisector (180 degrees) slightly further away
-            let textPos = polarToCartesian(v1.x, v1.y, 45, 180);
-            anglesHtml += `<text x="${textPos.x}" y="${textPos.y}" class="angle-text" fill="var(--accent)">${intAngle.toFixed(1)}°</text>`;
-            
-            anglesGroup.innerHTML = anglesHtml;
-            
-            let name = n + "gen";
-            if(n===3) name="Eşkenar Üçgen";
-            if(n===4) name="Kare";
-            if(n===5) name="Düzgün Beşgen";
-            if(n===6) name="Düzgün Altıgen";
-            if(n===8) name="Düzgün Sekizgen";
-            
-            let statusTex = `\\( \\mathbf{${name} \\ (n = ${n})} \\)<br><br>`;
-            statusTex += `\\( \\text{1 Dış Açı: } \\frac{360^\\circ}{n} = \\frac{360^\\circ}{${n}} = \\mathbf{${extAngle.toFixed(1)}^\\circ} \\) <br><br>`;
-            statusTex += `\\( \\text{1 İç Açı: } 180^\\circ - ${extAngle.toFixed(1)}^\\circ = \\mathbf{${intAngle.toFixed(1)}^\\circ} \\) <br><br>`;
-            statusTex += `\\( \\text{İç Açılar Toplamı: } \\)<br> \\( (n-2) \\times 180^\\circ = (${n}-2) \\times 180^\\circ = \\mathbf{${sumAngles}^\\circ} \\)`;
-            
-            renderMathClean(statusTex);
-        }
+      // Exterior + Interior angle showcase at bottom-right corner pts[1]
+      const v0 = pts[0];
+      const v1 = pts[1];
+      const v2 = pts[2];
 
-        slideN.addEventListener('input', updateVisuals);
+      // Horizontal extension to the right from v1
+      const extLen = 62;
+      el('line', {
+        x1: v1.x.toFixed(2), y1: v1.y.toFixed(2),
+        x2: (v1.x + extLen).toFixed(2), y2: v1.y.toFixed(2),
+        stroke: '#F472B6', 'stroke-width': 2.6, 'stroke-dasharray': '5,4'
+      }, layerAngles);
+      el('polygon', {
+        points: `${(v1.x + extLen).toFixed(1)},${v1.y.toFixed(1)} ${(v1.x + extLen - 8).toFixed(1)},${(v1.y - 4).toFixed(1)} ${(v1.x + extLen - 8).toFixed(1)},${(v1.y + 4).toFixed(1)}`,
+        fill: '#F472B6'
+      }, layerAngles);
 
-        window.onload = () => {
-            updateVisuals();
-        };
-    </script>
+      const angNext = Math.atan2(v2.y - v1.y, v2.x - v1.x); // negative (up-right / up-left)
+      const angPrev = Math.atan2(v0.y - v1.y, v0.x - v1.x); // Math.PI (left)
+      const angExt = 0; // straight right
+
+      // Interior wedge: from angNext to angPrev (counter-clockwise sweep? No, in SVG angPrev=PI, angNext is in (-PI, 0), going CCW from PI to -|a| goes UP -> ccwSweep=true)
+      const intR = Math.max(24, Math.min(34, 240 / n + 14));
+      drawWedge(v1.x, v1.y, intR, angPrev, angNext, false, 'rgba(251, 191, 36, 0.34)', '#FBBF24', layerAngles);
+
+      // Wait: check SVG sweep direction from angPrev=PI to angNext in [-PI, 0]:
+      // Increasing angle (CW in screen) from PI goes PI -> 3PI/2 (up!) -> 2PI (=0) -> wait! Let's check:
+      // In screen coordinates (+x right, +y down):
+      // angle = 0 -> right; +PI/2 -> down; +PI -> left; -PI/2 -> up!
+      // Vector v1->v0 points LEFT (angle = PI). Vector v1->v2 points UP (negative angle, e.g. -60° for hexagon!).
+      // To go from LEFT (PI) through UP (-PI/2) to UP-RIGHT (-60°), angle INCREASES in CW screen space! Wait: PI (180°) -> 270° (-90°) -> 300° (-60°)! YES! That is sweepFlag=1 (cw in screen space = decreasing math angle)!
+      // Exterior angle is from RIGHT (angle = 0) UP to v1->v2 (-60°): from 0 to -60° goes CCW in screen space (sweepFlag=0)!
+      // Double check: for n=6, angNext = -Math.PI / 3 (-60°). From PI to -60° via CW (sweep=1): diff = 300° - 180° = 120°! Matches!
+      // From 0 to -60° via CCW (sweep=0): diff = 60°! Matches!
+      const extR = intR + 4;
+      drawWedge(v1.x, v1.y, extR, angExt, angNext, true, 'rgba(244, 114, 182, 0.34)', '#F472B6', layerAngles);
+
+      // Bisector labels so numbers never clash
+      const intMid = angNext + (oneInt * Math.PI / 180) / 2; // Wait: inside polygon is left-up from v1: from angPrev (+PI) CW by oneInt/2! Let's compute mid-angle directly via unit vectors!
+      const uPrevX = Math.cos(angPrev), uPrevY = Math.sin(angPrev);
+      const uNextX = Math.cos(angNext), uNextY = Math.sin(angNext);
+      const bxInt = uPrevX + uNextX, byInt = uPrevY + uNextY;
+      const bLenInt = Math.hypot(bxInt, byInt) || 1;
+      const intLabelDist = intR + 18;
+      const intTxt = el('text', {
+        x: (v1.x + intLabelDist * (bxInt / bLenInt)).toFixed(1),
+        y: (v1.y + intLabelDist * (byInt / bLenInt) + 4).toFixed(1),
+        'text-anchor': 'middle',
+        fill: '#FBBF24',
+        'font-size': 12.5,
+        'font-weight': 800,
+        'font-family': 'JetBrains Mono, monospace'
+      }, layerAngles);
+      intTxt.textContent = fmtDeg(oneInt);
+
+      const uExtX = 1, uExtY = 0;
+      const bxExt = uExtX + uNextX, byExt = uExtY + uNextY;
+      const bLenExt = Math.hypot(bxExt, byExt) || 1;
+      const extLabelDist = extR + 18;
+      const extTxt = el('text', {
+        x: (v1.x + extLabelDist * (bxExt / bLenExt)).toFixed(1),
+        y: (v1.y + extLabelDist * (byExt / bLenExt) + 4).toFixed(1),
+        'text-anchor': 'middle',
+        fill: '#F472B6',
+        'font-size': 12.5,
+        'font-weight': 800,
+        'font-family': 'JetBrains Mono, monospace'
+      }, layerAngles);
+      extTxt.textContent = fmtDeg(oneExt);
+
+      // Vertices
+      pts.forEach((p, idx) => {
+        const isRoot = showTriangles && idx === rootIdx;
+        el('circle', {
+          cx: p.x.toFixed(1),
+          cy: p.y.toFixed(1),
+          r: isRoot ? 6 : 4.2,
+          fill: idx === 1 ? '#FBBF24' : (isRoot ? '#34D399' : '#F8FAFC'),
+          stroke: '#0F172A',
+          'stroke-width': 1.8
+        }, layerVertices);
+      });
+    }
+
+    btnTri.addEventListener('click', () => {
+      showTriangles = !showTriangles;
+      btnTri.classList.toggle('active', showTriangles);
+      update();
+    });
+
+    sliderN.addEventListener('input', update);
+    update();
+  </script>
 </body>
 </html>

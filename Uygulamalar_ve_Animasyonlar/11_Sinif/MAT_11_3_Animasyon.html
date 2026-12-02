@@ -1,284 +1,415 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>11.3 - En Küçük Kareler Doğrusu Animasyonu</title>
-    
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800;900&display=swap" rel="stylesheet">
-    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
-    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="studio-responsive" content="true" />
+  <title>11.3 - En Küçük Kareler Doğrusu</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0F172A;
+      --surface: #1E293B;
+      --panel: #0B1324;
+      --border: rgba(148, 163, 184, 0.22);
+      --sky: #38BDF8;
+      --rose: #F472B6;
+      --amber: #FBBF24;
+      --emerald: #34D399;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+    }
 
-    <style>
-        :root {
-            --bg-color: #0A0A12;
-            --panel-bg: #151522;
-            --primary: #00F0FF; 
-            --secondary: #FF00E4; 
-            --accent: #FFE600; 
-            --error: #FF3333;
-            --text-main: #FFFFFF;
-            --text-muted: #8A8A9E;
-            --grid-line: rgba(0, 240, 255, 0.12);
-        }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Outfit', sans-serif; }
-        
-        body {
-            background-color: var(--bg-color); color: var(--text-main);
-            display: flex; flex-direction: column; align-items: center;
-            min-height: 100vh; padding: 20px; overflow-x: hidden;
-            background-image: 
-                linear-gradient(var(--grid-line) 1px, transparent 1px),
-                linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-            background-size: 30px 30px;
-        }
+    body {
+      background: radial-gradient(circle at top, #172542 0%, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 16px;
+      gap: 10px;
+      overflow-x: hidden;
+    }
 
-        .header {
-            width: 100%; max-width: 1200px; display: flex; justify-content: space-between; align-items: center;
-            padding: 15px 25px; background: rgba(21, 21, 34, 0.85); backdrop-filter: blur(10px);
-            border-radius: 16px; border: 1px solid rgba(0, 240, 255, 0.3);
-            margin-bottom: 20px; box-shadow: 0 0 20px rgba(0, 240, 255, 0.15);
-        }
-        
-        .header-left { display: flex; align-items: center; gap: 15px; font-weight: 800; color: var(--primary); font-size: 1.1rem; }
-        .header-left img { width: 45px; height: 45px; border-radius: 10px; border: 1px solid var(--primary); }
-        .kazanim { background: rgba(0, 240, 255, 0.1); padding: 8px 15px; border-radius: 8px; color: var(--primary); font-weight: 600; font-size: 0.85rem; border: 1px solid rgba(0, 240, 255, 0.3); }
+    .header {
+      width: 100%; max-width: 1160px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding: 10px 16px; background: rgba(30, 41, 59, 0.85); border: 1px solid var(--border); border-radius: 14px;
+    }
 
-        h1 { font-size: 2rem; font-weight: 900; margin-bottom: 8px; text-align: center; text-transform: uppercase; letter-spacing: 1px; text-shadow: 0 0 10px rgba(0, 240, 255, 0.5); }
-        .subtitle { color: var(--text-muted); font-size: 1rem; margin-bottom: 25px; text-align: center; max-width: 900px; }
+    .header-left { display: flex; align-items: center; gap: 10px; font-weight: 800; color: var(--sky); font-size: 0.96rem; }
+    .header-left img { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); background: #fff; padding: 1px; object-fit: cover; }
+    .kazanim {
+      background: rgba(56, 189, 248, 0.12); color: var(--sky); border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+    }
 
-        .workspace { display: flex; flex-direction: row; gap: 20px; width: 100%; max-width: 1200px; align-items: stretch; }
+    .title-wrap { text-align: center; max-width: 920px; }
+    h1 { font-size: clamp(1.22rem, 2.3vw, 1.62rem); font-weight: 800; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 0.87rem; margin-top: 3px; }
+    .subtitle strong { color: var(--amber); }
 
-        .anim-container {
-            flex: 2; display: flex; position: relative; background: #0A0A12; 
-            border-radius: 16px; border: 2px solid var(--primary); overflow: hidden; 
-            box-shadow: 0 0 30px rgba(0, 240, 255, 0.15) inset; height: 500px;
-        }
+    .workspace { width: 100%; max-width: 1160px; display: flex; flex-direction: column; gap: 10px; }
 
-        .side-panel {
-            flex: 1; display: flex; flex-direction: column; background: var(--panel-bg); gap: 20px;
-            border-radius: 16px; border: 1px solid rgba(255, 0, 228, 0.3); padding: 20px;
-            align-items: center; box-shadow: inset 0 0 30px rgba(0,0,0,0.5);
-        }
-        
-        .error-display {
-            background: rgba(0,0,0,0.6); border: 2px dashed var(--error); padding: 20px; border-radius: 12px;
-            width: 100%; text-align: center;
-        }
-        .error-title { color: white; font-weight: 600; font-size: 1.1rem; margin-bottom: 10px; }
-        .error-val { color: var(--error); font-size: 2.5rem; font-weight: 900; font-family: monospace; text-shadow: 0 0 10px var(--error); }
+    .stage-card {
+      position: relative; width: 100%; height: clamp(295px, 53dvh, 405px);
+      background: var(--panel); border: 1px solid var(--border); border-radius: 18px; overflow: hidden;
+    }
 
-        svg { width: 100%; height: 100%; display: block; }
-        
-        .svg-grid { stroke: rgba(255,255,255,0.06); stroke-width: 0.5; }
-        .svg-axis { stroke: rgba(255,255,255,0.3); stroke-width: 1; }
-        
-        .data-point { fill: var(--primary); stroke: #0A0A12; stroke-width: 1.5; filter: drop-shadow(0 0 5px var(--primary)); }
-        .fit-line { stroke: var(--accent); stroke-width: 2; filter: drop-shadow(0 0 8px var(--accent)); }
-        .error-line { stroke: var(--error); stroke-width: 1.5; stroke-dasharray: 4,4; opacity: 0.8; }
-        
-        .btn-play {
-            width: 100%; background: var(--primary); color: #000; border: none; padding: 18px 20px; border-radius: 12px;
-            font-size: 1.2rem; font-weight: 900; cursor: pointer; transition: 0.3s; box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
-            margin-top: auto;
-        }
-        .btn-play:hover { transform: scale(1.02); box-shadow: 0 0 25px rgba(0, 240, 255, 0.7); }
-        .btn-play:disabled { background: #333; color: #666; cursor: not-allowed; box-shadow: none; transform: none; }
-        
-        .status-box {
-            background: rgba(0,0,0,0.6); padding: 15px; border-radius: 12px; font-size: 1rem;
-            color: var(--text-muted); width: 100%; text-align: center;
-        }
+    .legend-bar {
+      position: absolute; top: 10px; left: 14px; display: flex; gap: 12px; flex-wrap: wrap;
+      background: rgba(15, 23, 42, 0.9); border: 1px solid var(--border);
+      border-radius: 999px; padding: 5px 12px; font-size: 0.74rem; font-weight: 700; z-index: 2;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .sw-dot { width: 9px; height: 9px; border-radius: 50%; }
+    .sw-line { width: 14px; height: 3px; border-radius: 2px; }
+    .sw-box { width: 10px; height: 10px; border-radius: 2px; }
 
-    </style>
+    svg { width: 100%; height: 100%; display: block; }
+
+    .controls {
+      width: 100%; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      background: var(--surface); padding: 12px 16px; border-radius: 16px; border: 1px solid var(--border);
+    }
+
+    .btn-play {
+      background: var(--sky); color: #0F172A; border: none;
+      padding: 12px 22px; border-radius: 11px; font-size: 0.92rem; font-weight: 800;
+      cursor: pointer; transition: opacity 0.15s, transform 0.1s; white-space: nowrap;
+    }
+    .btn-play:hover:not(:disabled) { opacity: 0.92; transform: translateY(-1px); }
+    .btn-play:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-sec {
+      background: rgba(15, 23, 42, 0.75); border: 1px solid var(--border); color: var(--text);
+      padding: 10px 14px; border-radius: 10px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-sec.active { background: rgba(244, 114, 182, 0.18); border-color: var(--rose); color: var(--rose); }
+
+    .status-box {
+      flex: 1; min-width: 240px;
+      background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(251, 191, 36, 0.32);
+      border-radius: 11px; padding: 9px 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .status-text { font-size: 0.85rem; font-weight: 700; color: var(--text); }
+    .status-math { font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 700; color: var(--amber); }
+
+    @media (max-width: 720px) {
+      .stage-card { height: clamp(270px, 46dvh, 340px); }
+      .btn-play { width: 100%; }
+    }
+  </style>
 </head>
 <body>
-    <div class="header">
-        <div class="header-left">
-            <img src="../../logom.png" alt="Logo" onerror="this.src='https://ui-avatars.com/api/?name=MH&background=00F0FF&color=000'">
-            <span>@mufithocailematematik</span>
-        </div>
-        <div class="kazanim">MAT.11.3. En Küçük Kareler Doğrusu Animasyonu</div>
+  <header class="header">
+    <div class="header-left">
+      <img src="../../logom.png" alt="Logo" onerror="this.src='../../logo.png'" />
+      <span>@mufithocailematematik</span>
     </div>
-    
-    <h1>En İyi Uyum Doğrusunun Keşfi</h1>
-    <p class="subtitle"><strong>En Küçük Kareler Doğrusu</strong>, serpme diyagramındaki tüm noktaların doğruya olan dikey uzaklıklarının (hataların) kareleri toplamını <strong>en aza indiren (optimize eden)</strong> doğrudur.</p>
-    
-    <div class="workspace">
-        <div class="anim-container">
-            <svg id="scatterSvg" viewBox="0 0 600 500">
-                <!-- Grid background -->
-                <g id="gridGroup"></g>
-                <line x1="50" y1="450" x2="550" y2="450" class="svg-axis" />
-                <line x1="50" y1="50" x2="50" y2="450" class="svg-axis" />
-                
-                <!-- Errors -->
-                <g id="errorsGroup"></g>
-                
-                <!-- Line -->
-                <line id="fitLine" class="fit-line" x1="50" y1="250" x2="550" y2="250" />
-                
-                <!-- Points -->
-                <g id="pointsGroup"></g>
-            </svg>
-        </div>
-        
-        <div class="side-panel">
-            <div class="error-display">
-                <div class="error-title">Toplam Hata Karesi (SSE)</div>
-                <div class="error-val" id="sseVal">0.00</div>
-            </div>
-            
-            <div class="status-box" id="mathOutput">
-                <!-- Status text -->
-                Animasyonu başlatarak doğrunun noktalar arasına nasıl yerleştiğini izleyin.
-            </div>
-            
-            <button class="btn-play" id="btnPlay" onclick="startAnimation()">OPTİMİZASYONU BAŞLAT</button>
-        </div>
+    <div class="kazanim">MAT.11.3 • En Küçük Kareler Doğrusu</div>
+  </header>
+
+  <div class="title-wrap">
+    <h1>En Küçük Kareler Yöntemi (Lineer Regresyon)</h1>
+    <p class="subtitle">Model doğrusu hizalandıkça noktalarla doğrunun dikey farklarından oluşan <strong>hata karelerinin toplamının (SSE)</strong> nasıl küçüldüğünü izleyin.</p>
+  </div>
+
+  <main class="workspace">
+    <div class="stage-card">
+      <div class="legend-bar">
+        <span class="legend-item"><span class="sw-dot" style="background:var(--sky)"></span>Veri Noktası</span>
+        <span class="legend-item"><span class="sw-line" style="background:var(--amber)"></span>Model Doğrusu (ŷ)</span>
+        <span class="legend-item"><span class="sw-box" style="background:rgba(244,114,182,0.45);border:1px solid var(--rose)"></span>Hata Karesi (eᵢ²)</span>
+      </div>
+
+      <svg id="scene" viewBox="0 0 920 385" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <clipPath id="plotClip">
+            <rect x="78" y="56" width="490" height="280" />
+          </clipPath>
+        </defs>
+
+        <g id="layerGrid"></g>
+        <g clip-path="url(#plotClip)">
+          <g id="layerSquares"></g>
+          <g id="layerResiduals"></g>
+          <g id="layerLine"></g>
+        </g>
+        <g id="layerPoints"></g>
+
+        <!-- Right Dashboard Panel -->
+        <rect x="592" y="24" width="304" height="336" rx="16" fill="rgba(15, 23, 42, 0.78)" stroke="rgba(148, 163, 184, 0.22)" />
+        <text x="744" y="54" text-anchor="middle" fill="#94A3B8" font-size="12.5" font-weight="800">HATA ANALİZ PANELİ</text>
+
+        <rect x="614" y="72" width="260" height="60" rx="10" fill="rgba(30,41,59,0.85)" stroke="rgba(251,191,36,0.28)" />
+        <text x="744" y="93" text-anchor="middle" fill="#94A3B8" font-size="11" font-weight="700">ANLIK MODEL DENKLEMİ</text>
+        <text id="eqText" x="744" y="118" text-anchor="middle" fill="#FBBF24" font-family="JetBrains Mono, monospace" font-size="16" font-weight="800">ŷ = 1.00x + 48.0</text>
+
+        <rect x="614" y="148" width="260" height="106" rx="10" fill="rgba(30,41,59,0.85)" stroke="rgba(244,114,182,0.3)" />
+        <text x="744" y="170" text-anchor="middle" fill="#94A3B8" font-size="11" font-weight="700">HATA KARELERİ TOPLAMI (SSE)</text>
+        <text id="sseVal" x="744" y="200" text-anchor="middle" fill="#F472B6" font-family="JetBrains Mono, monospace" font-size="24" font-weight="800">0</text>
+        <rect x="632" y="216" width="224" height="10" rx="5" fill="#0F172A" />
+        <rect id="sseBar" x="632" y="216" width="224" height="10" rx="5" fill="#F472B6" />
+        <text id="sseBestText" x="744" y="243" text-anchor="middle" fill="#34D399" font-size="11.5" font-weight="700">En Küçük Olası SSE: —</text>
+
+        <rect x="614" y="268" width="260" height="72" rx="10" fill="rgba(30,41,59,0.65)" stroke="rgba(148,163,184,0.2)" />
+        <text x="744" y="292" text-anchor="middle" fill="#38BDF8" font-size="12" font-weight="800">Kural: SSE = Σ (yᵢ − ŷᵢ)²</text>
+        <text id="stepNote" x="744" y="316" text-anchor="middle" fill="#E2E8F0" font-size="11.5" font-weight="600">Başlangıç doğrusu yüksek hata veriyor</text>
+      </svg>
     </div>
 
-    <script>
-        const btnPlay = document.getElementById('btnPlay');
-        const sseVal = document.getElementById('sseVal');
-        const fitLine = document.getElementById('fitLine');
-        const pointsGroup = document.getElementById('pointsGroup');
-        const errorsGroup = document.getElementById('errorsGroup');
-        const mathOutput = document.getElementById('mathOutput');
-        
-        // Define some static points that have a clear linear trend
-        const dataPoints = [
-            {x: 100, y: 380},
-            {x: 150, y: 320},
-            {x: 200, y: 340},
-            {x: 250, y: 260},
-            {x: 300, y: 210},
-            {x: 350, y: 240},
-            {x: 400, y: 150},
-            {x: 450, y: 180},
-            {x: 500, y: 100}
-        ];
-        
-        // Target best fit line parameters (y = mx + b in SVG coords)
-        // Calculated roughly for these points: m ≈ -0.65, b ≈ 445
-        const targetM = -0.68;
-        const targetB = 445;
-        
-        // Start line parameters
-        let currentM = 0.2;
-        let currentB = 150;
-        
-        let animActive = false;
+    <div class="controls">
+      <button type="button" class="btn-play" id="btnPlay">OPTİMİZASYONU BAŞLAT</button>
+      <button type="button" class="btn-sec active" id="btnSquares">Hata Kareleri: Açık</button>
+      <button type="button" class="btn-sec" id="btnNewData">Yeni Veri Seti</button>
 
-        function initVisuals() {
-            // Draw grid
-            let gridHtml = '';
-            for(let i=1; i<=10; i++) {
-                let px = 50 + i * (500/10);
-                gridHtml += `<line x1="${px}" y1="50" x2="${px}" y2="450" class="svg-grid" />`;
-                let py = 450 - i * (400/10);
-                gridHtml += `<line x1="50" y1="${py}" x2="550" y2="${py}" class="svg-grid" />`;
-            }
-            document.getElementById('gridGroup').innerHTML = gridHtml;
-            
-            // Draw points
-            let pointsHtml = "";
-            dataPoints.forEach(pt => {
-                pointsHtml += `<circle cx="${pt.x}" cy="${pt.y}" r="4" class="data-point" />`;
-            });
-            pointsGroup.innerHTML = pointsHtml;
-            
-            updateLineAndErrors(currentM, currentB);
-        }
-        
-        function updateLineAndErrors(m, b) {
-            // y1 at x=50, y2 at x=550
-            let y1 = m * 50 + b;
-            let y2 = m * 550 + b;
-            
-            fitLine.setAttribute("y1", y1);
-            fitLine.setAttribute("y2", y2);
-            
-            let sse = 0;
-            let errorsHtml = "";
-            
-            dataPoints.forEach(pt => {
-                let lineY = m * pt.x + b;
-                let error = pt.y - lineY; // vertical distance
-                sse += error * error;
-                
-                errorsHtml += `<line x1="${pt.x}" y1="${pt.y}" x2="${pt.x}" y2="${lineY}" class="error-line" />`;
-            });
-            
-            errorsGroup.innerHTML = errorsHtml;
-            
-            // Scale SSE for display purposes to look like a standard metric
-            let displaySse = sse / 100;
-            sseVal.innerText = displaySse.toFixed(0);
-        }
-        
-        function startAnimation() {
-            if(animActive) return;
-            animActive = true;
-            btnPlay.disabled = true;
-            
-            mathOutput.innerHTML = `Model öğreniyor...<br>Hata karesi (SSE) düşürülüyor.`;
-            
-            // Animate M and B to target
-            let frames = 150;
-            let stepM = (targetM - currentM) / frames;
-            let stepB = (targetB - currentB) / frames;
-            let curFrame = 0;
-            
-            // Easing function for smoother stop
-            function easeOutQuart(x) {
-                return 1 - Math.pow(1 - x, 4);
-            }
-            
-            let startM = currentM;
-            let startB = currentB;
-            
-            function animStep() {
-                curFrame++;
-                let progress = curFrame / frames;
-                let easedProgress = easeOutQuart(progress);
-                
-                currentM = startM + (targetM - startM) * easedProgress;
-                currentB = startB + (targetB - startB) * easedProgress;
-                
-                updateLineAndErrors(currentM, currentB);
-                
-                if(curFrame < frames) {
-                    requestAnimationFrame(animStep);
-                } else {
-                    finishAnimation();
-                }
-            }
-            
-            requestAnimationFrame(animStep);
-        }
-        
-        function finishAnimation() {
-            animActive = false;
-            btnPlay.innerText = "YENİDEN OYNAT";
-            
-            // Reset for next play
-            btnPlay.onclick = () => {
-                currentM = 0.2; currentB = 150;
-                btnPlay.onclick = startAnimation;
-                startAnimation();
-            };
-            
-            btnPlay.disabled = false;
-            
-            mathOutput.innerHTML = `<span style="color:var(--primary); font-weight:bold;">Optimizasyon Tamamlandı!</span><br><br>Doğru, tüm noktalara olan toplam hatayı minimize edecek konuma yerleşti (En Küçük Kareler Doğrusu).`;
-            MathJax.typesetPromise([mathOutput]);
+      <div class="status-box">
+        <span class="status-text" id="statusText">Hazır: Model doğrusu hizalanmayı bekliyor</span>
+        <span class="status-math" id="statusMath">SSE: —</span>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const NS = 'http://www.w3.org/2000/svg';
+    const layerGrid = document.getElementById('layerGrid');
+    const layerSquares = document.getElementById('layerSquares');
+    const layerResiduals = document.getElementById('layerResiduals');
+    const layerLine = document.getElementById('layerLine');
+    const layerPoints = document.getElementById('layerPoints');
+
+    const eqText = document.getElementById('eqText');
+    const sseVal = document.getElementById('sseVal');
+    const sseBar = document.getElementById('sseBar');
+    const sseBestText = document.getElementById('sseBestText');
+    const stepNote = document.getElementById('stepNote');
+    const statusText = document.getElementById('statusText');
+    const statusMath = document.getElementById('statusMath');
+
+    const btnPlay = document.getElementById('btnPlay');
+    const btnSquares = document.getElementById('btnSquares');
+    const btnNewData = document.getElementById('btnNewData');
+
+    const PLOT = { x: 78, y: 56, w: 490, h: 280 };
+    let data = [
+      { x: 1.5, y: 22 },
+      { x: 2.6, y: 31 },
+      { x: 3.8, y: 38 },
+      { x: 5.0, y: 55 },
+      { x: 6.2, y: 59 },
+      { x: 7.4, y: 74 },
+      { x: 8.6, y: 81 }
+    ];
+
+    let showSquares = true;
+    let opt = { m: 7.5, b: 12, sse: 0 };
+    let startPose = { m: 1.0, b: 56, sse: 0 };
+    let cur = { m: 1.0, b: 56 };
+    let rafId = null;
+    let isRunning = false;
+
+    function el(tag, attrs, parent) {
+      const node = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+      if (parent) parent.appendChild(node);
+      return node;
+    }
+
+    function sx(x) { return PLOT.x + (x / 10) * PLOT.w; }
+    function sy(y) { return PLOT.y + PLOT.h - (y / 100) * PLOT.h; }
+
+    function computeOLS(pts) {
+      const n = pts.length;
+      const mx = pts.reduce((s, p) => s + p.x, 0) / n;
+      const my = pts.reduce((s, p) => s + p.y, 0) / n;
+      let num = 0, den = 0;
+      pts.forEach(p => {
+        num += (p.x - mx) * (p.y - my);
+        den += (p.x - mx) * (p.x - mx);
+      });
+      const m = den ? num / den : 0;
+      const b = my - m * mx;
+      return { m, b, sse: calcSSE(pts, m, b) };
+    }
+
+    function calcSSE(pts, m, b) {
+      return pts.reduce((s, p) => {
+        const e = p.y - (m * p.x + b);
+        return s + e * e;
+      }, 0);
+    }
+
+    function drawAxes() {
+      layerGrid.innerHTML = '';
+      for (let gx = 0; gx <= 10; gx += 2) {
+        const px = sx(gx);
+        el('line', { x1: px, y1: PLOT.y, x2: px, y2: PLOT.y + PLOT.h, stroke: 'rgba(148,163,184,0.12)', 'stroke-width': 1 }, layerGrid);
+        const t = el('text', { x: px, y: PLOT.y + PLOT.h + 18, 'text-anchor': 'middle', fill: '#94A3B8', 'font-size': 11, 'font-weight': 700 }, layerGrid);
+        t.textContent = gx;
+      }
+      for (let gy = 0; gy <= 100; gy += 20) {
+        const py = sy(gy);
+        el('line', { x1: PLOT.x, y1: py, x2: PLOT.x + PLOT.w, y2: py, stroke: 'rgba(148,163,184,0.12)', 'stroke-width': 1 }, layerGrid);
+        const t = el('text', { x: PLOT.x - 10, y: py + 4, 'text-anchor': 'end', fill: '#94A3B8', 'font-size': 11, 'font-weight': 700 }, layerGrid);
+        t.textContent = gy;
+      }
+      // Axes
+      el('line', { x1: PLOT.x, y1: PLOT.y + PLOT.h, x2: PLOT.x + PLOT.w, y2: PLOT.y + PLOT.h, stroke: 'rgba(148,163,184,0.6)', 'stroke-width': 2 }, layerGrid);
+      el('line', { x1: PLOT.x, y1: PLOT.y, x2: PLOT.x, y2: PLOT.y + PLOT.h, stroke: 'rgba(148,163,184,0.6)', 'stroke-width': 2 }, layerGrid);
+
+      const xLbl = el('text', { x: PLOT.x + PLOT.w / 2, y: PLOT.y + PLOT.h + 36, 'text-anchor': 'middle', fill: '#38BDF8', 'font-size': 12.5, 'font-weight': 800 }, layerGrid);
+      xLbl.textContent = 'X Değişkeni';
+      const yLbl = el('text', { x: 26, y: PLOT.y + PLOT.h / 2, 'text-anchor': 'middle', fill: '#38BDF8', 'font-size': 12.5, 'font-weight': 800, transform: `rotate(-90 26 ${PLOT.y + PLOT.h / 2})` }, layerGrid);
+      yLbl.textContent = 'Y Değişkeni';
+    }
+
+    function renderState(m, b, isOptimal = false) {
+      layerSquares.innerHTML = '';
+      layerResiduals.innerHTML = '';
+      layerLine.innerHTML = '';
+      layerPoints.innerHTML = '';
+
+      data.forEach(p => {
+        const px = sx(p.x);
+        const py = sy(p.y);
+        const pyHat = sy(m * p.x + b);
+        const topY = Math.min(py, pyHat);
+        const sideLen = Math.abs(py - pyHat);
+
+        if (showSquares && sideLen > 1.5) {
+          el('rect', {
+            x: px.toFixed(1),
+            y: topY.toFixed(1),
+            width: sideLen.toFixed(1),
+            height: sideLen.toFixed(1),
+            fill: isOptimal ? 'rgba(52, 211, 153, 0.18)' : 'rgba(244, 114, 182, 0.2)',
+            stroke: isOptimal ? 'rgba(52, 211, 153, 0.55)' : 'rgba(244, 114, 182, 0.6)',
+            'stroke-width': 1.2
+          }, layerSquares);
         }
 
-        window.onload = () => {
-            initVisuals();
-        };
-    </script>
+        el('line', {
+          x1: px.toFixed(1), y1: py.toFixed(1),
+          x2: px.toFixed(1), y2: pyHat.toFixed(1),
+          stroke: isOptimal ? '#34D399' : '#F472B6',
+          'stroke-width': 2.2,
+          'stroke-dasharray': '4,3'
+        }, layerResiduals);
+      });
+
+      // Regression / Model line
+      el('line', {
+        x1: sx(0).toFixed(1), y1: sy(b).toFixed(1),
+        x2: sx(10).toFixed(1), y2: sy(m * 10 + b).toFixed(1),
+        stroke: isOptimal ? '#34D399' : '#FBBF24',
+        'stroke-width': 3.5,
+        'stroke-linecap': 'round'
+      }, layerLine);
+
+      // Data points on top
+      data.forEach(p => {
+        el('circle', {
+          cx: sx(p.x).toFixed(1), cy: sy(p.y).toFixed(1), r: 6.2,
+          fill: '#38BDF8', stroke: '#0F172A', 'stroke-width': 2
+        }, layerPoints);
+      });
+
+      const sse = calcSSE(data, m, b);
+      const bSign = b >= 0 ? `+ ${b.toFixed(1)}` : `− ${Math.abs(b).toFixed(1)}`;
+      eqText.textContent = `ŷ = ${m.toFixed(2)}x ${bSign}`;
+      eqText.setAttribute('fill', isOptimal ? '#34D399' : '#FBBF24');
+
+      sseVal.textContent = Math.round(sse).toLocaleString('tr-TR');
+      sseVal.setAttribute('fill', isOptimal ? '#34D399' : '#F472B6');
+
+      const ratio = Math.min(1, Math.max(0.06, sse / Math.max(1, startPose.sse)));
+      sseBar.setAttribute('width', (224 * ratio).toFixed(1));
+      sseBar.setAttribute('fill', isOptimal ? '#34D399' : '#F472B6');
+
+      statusMath.textContent = `SSE: ${Math.round(sse).toLocaleString('tr-TR')}`;
+    }
+
+    function resetSimulation() {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      isRunning = false;
+      btnPlay.disabled = false;
+      btnPlay.textContent = 'OPTİMİZASYONU BAŞLAT';
+
+      opt = computeOLS(data);
+      // Choose a clearly suboptimal tilted initial pose opposite or flat relative to OLS
+      const startM = opt.m >= 0 ? -1.5 : 1.5;
+      const startB = 55 - startM * 5;
+      startPose = { m: startM, b: startB, sse: calcSSE(data, startM, startB) };
+      cur = { m: startPose.m, b: startPose.b };
+
+      sseBestText.textContent = `En Küçük Olası SSE: ${Math.round(opt.sse).toLocaleString('tr-TR')}`;
+      stepNote.textContent = 'Başlangıç tahmini yüksek hata üretiyor';
+      statusText.textContent = 'Hazır: Model doğrusu hizalanmayı bekliyor';
+
+      drawAxes();
+      renderState(cur.m, cur.b, false);
+    }
+
+    function runOptimization() {
+      resetSimulation();
+      isRunning = true;
+      btnPlay.disabled = true;
+      btnPlay.textContent = 'OPTİMİZE EDİLİYOR...';
+      stepNote.textContent = 'Eğim ve kesişim hatayı küçültüyor...';
+      statusText.textContent = 'Hata kareleri (SSE) minimize ediliyor...';
+
+      const duration = 2400;
+      const t0 = performance.now();
+
+      function tick(now) {
+        if (!isRunning) return;
+        const p = Math.min(1, (now - t0) / duration);
+        // Smooth cubic ease
+        const ease = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+        cur.m = startPose.m + (opt.m - startPose.m) * ease;
+        cur.b = startPose.b + (opt.b - startPose.b) * ease;
+
+        renderState(cur.m, cur.b, p >= 1);
+
+        if (p < 1) {
+          rafId = requestAnimationFrame(tick);
+        } else {
+          isRunning = false;
+          btnPlay.disabled = false;
+          btnPlay.textContent = 'YENİDEN OYNAT';
+          stepNote.textContent = 'En küçük kareler doğrusu bulundu!';
+          statusText.textContent = 'Optimizasyon tamamlandı: Toplam kare hatası minimum!';
+        }
+      }
+
+      rafId = requestAnimationFrame(tick);
+    }
+
+    btnPlay.addEventListener('click', runOptimization);
+
+    btnSquares.addEventListener('click', () => {
+      showSquares = !showSquares;
+      btnSquares.classList.toggle('active', showSquares);
+      btnSquares.textContent = `Hata Kareleri: ${showSquares ? 'Açık' : 'Kapalı'}`;
+      renderState(cur.m, cur.b, !isRunning && Math.abs(cur.m - opt.m) < 0.01);
+    });
+
+    btnNewData.addEventListener('click', () => {
+      const slope = 5 + Math.random() * 4.5;
+      const intercept = 12 + Math.random() * 14;
+      data = [1.4, 2.6, 3.8, 5.0, 6.2, 7.4, 8.6].map(x => ({
+        x,
+        y: Math.max(8, Math.min(92, slope * x + intercept + (Math.random() - 0.5) * 18))
+      }));
+      resetSimulation();
+    });
+
+    resetSimulation();
+  </script>
 </body>
 </html>

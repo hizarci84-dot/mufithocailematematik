@@ -1,306 +1,400 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>11.3 - Serpme Diyagramı ve Korelasyon Etkinliği</title>
-    
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800;900&display=swap" rel="stylesheet">
-    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="studio-responsive" content="true" />
+  <title>11.3 - Serpme Diyagramı ve Korelasyon</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0F172A;
+      --surface: #1E293B;
+      --panel: #0B1324;
+      --border: rgba(148, 163, 184, 0.22);
+      --sky: #38BDF8;
+      --rose: #F472B6;
+      --amber: #FBBF24;
+      --emerald: #34D399;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+    }
 
-    <style>
-        :root {
-            --bg-color: #0A0A12;
-            --panel-bg: #151522;
-            --primary: #00F0FF; 
-            --secondary: #FF00E4; 
-            --accent: #FFE600; 
-            --text-main: #FFFFFF;
-            --text-muted: #8A8A9E;
-            --grid-line: rgba(0, 240, 255, 0.12);
-        }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Outfit', sans-serif; }
-        
-        body {
-            background-color: var(--bg-color); color: var(--text-main);
-            display: flex; flex-direction: column; align-items: center;
-            min-height: 100vh; padding: 20px; overflow-x: hidden;
-            background-image: 
-                linear-gradient(var(--grid-line) 1px, transparent 1px),
-                linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-            background-size: 30px 30px;
-        }
+    body {
+      background: radial-gradient(circle at top, #172542 0%, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 16px;
+      gap: 10px;
+      overflow-x: hidden;
+    }
 
-        .header {
-            width: 100%; max-width: 1200px; display: flex; justify-content: space-between; align-items: center;
-            padding: 15px 25px; background: rgba(21, 21, 34, 0.85); backdrop-filter: blur(10px);
-            border-radius: 16px; border: 1px solid rgba(0, 240, 255, 0.3);
-            margin-bottom: 20px; box-shadow: 0 0 20px rgba(0, 240, 255, 0.15);
-        }
-        
-        .header-left { display: flex; align-items: center; gap: 15px; font-weight: 800; color: var(--primary); font-size: 1.1rem; }
-        .header-left img { width: 45px; height: 45px; border-radius: 10px; border: 1px solid var(--primary); }
-        .kazanim { background: rgba(0, 240, 255, 0.1); padding: 8px 15px; border-radius: 8px; color: var(--primary); font-weight: 600; font-size: 0.85rem; border: 1px solid rgba(0, 240, 255, 0.3); }
+    .header {
+      width: 100%; max-width: 1180px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding: 10px 16px; background: rgba(30, 41, 59, 0.85); border: 1px solid var(--border); border-radius: 14px;
+    }
 
-        h1 { font-size: 2rem; font-weight: 900; margin-bottom: 8px; text-align: center; text-transform: uppercase; letter-spacing: 1px; text-shadow: 0 0 10px rgba(0, 240, 255, 0.5); }
-        .subtitle { color: var(--text-muted); font-size: 1rem; margin-bottom: 25px; text-align: center; max-width: 900px; }
+    .header-left { display: flex; align-items: center; gap: 10px; font-weight: 800; color: var(--sky); font-size: 0.96rem; }
+    .header-left img { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); background: #fff; padding: 1px; object-fit: cover; }
+    .kazanim {
+      background: rgba(56, 189, 248, 0.12); color: var(--sky); border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+    }
 
-        .workspace { display: flex; flex-direction: row; gap: 20px; width: 100%; max-width: 1200px; }
-        @media (max-width: 900px) { .workspace { flex-direction: column; } }
+    .title-wrap { text-align: center; max-width: 900px; }
+    h1 { font-size: clamp(1.22rem, 2.3vw, 1.62rem); font-weight: 800; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 0.87rem; margin-top: 3px; }
+    .subtitle strong { color: var(--amber); }
 
-        .controls {
-            flex: 1; display: flex; flex-direction: column; gap: 16px; background: var(--panel-bg);
-            padding: 22px; border-radius: 16px; border: 1px solid rgba(0, 240, 255, 0.3);
-            box-shadow: inset 0 0 20px rgba(0,0,0,0.5); min-width: 320px;
-        }
+    .workspace {
+      width: 100%; max-width: 1180px;
+      display: grid; grid-template-columns: 350px 1fr; gap: 14px; align-items: stretch;
+    }
 
-        .slider-group { background: rgba(0,0,0,0.4); padding: 16px; border-radius: 8px; border-left: 4px solid var(--primary); margin-bottom: 10px; }
-        .slider-header { display: flex; justify-content: space-between; margin-bottom: 12px; font-weight: 600; color: var(--text-main); font-size: 1rem; }
-        .slider-val { color: var(--primary); font-family: monospace; font-size: 1.4rem; font-weight: bold; }
-        
-        input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; }
-        input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; }
-        input[type=range]::-webkit-slider-thumb { height: 24px; width: 24px; border-radius: 50%; background: var(--primary); cursor: pointer; -webkit-appearance: none; margin-top: -8px; box-shadow: 0 0 12px var(--primary); }
+    .controls {
+      display: flex; flex-direction: column; gap: 10px;
+      background: var(--surface); padding: 14px; border-radius: 16px; border: 1px solid var(--border);
+    }
 
-        .btn-regen {
-            padding: 12px; background: rgba(0, 240, 255, 0.1); border: 1px solid var(--primary);
-            color: var(--primary); font-weight: 800; border-radius: 8px; cursor: pointer; transition: 0.3s;
-        }
-        .btn-regen:hover { background: rgba(0, 240, 255, 0.3); box-shadow: 0 0 15px rgba(0, 240, 255, 0.4); }
+    .slider-card {
+      background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border);
+      border-radius: 12px; padding: 11px 13px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .slider-top { display: flex; justify-content: space-between; align-items: center; }
+    .slider-top label { font-size: 0.84rem; font-weight: 700; color: var(--muted); }
+    .r-badge { font-family: 'JetBrains Mono', monospace; font-size: 1.05rem; font-weight: 800; color: var(--amber); }
 
-        .math-box {
-            background: rgba(0,0,0,0.6); border: 1px dashed var(--accent); padding: 20px;
-            border-radius: 12px; font-size: 1.1rem; text-align: center; margin-top: auto; color: var(--text-main);
-            line-height: 1.8; min-height: 180px; display: flex; flex-direction: column; justify-content: center; align-items: center;
-        }
+    input[type="range"] { width: 100%; accent-color: var(--amber); cursor: pointer; }
 
-        .visual-container { flex: 2.2; display: flex; flex-direction: column; gap: 15px; }
-        
-        .graph-container {
-            display: flex; width: 100%; height: 500px; position: relative;
-            background: #0A0A12; border-radius: 16px; border: 2px solid var(--primary);
-            overflow: hidden; box-shadow: 0 0 30px rgba(0, 240, 255, 0.15) inset;
-        }
+    .presets { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .preset-btn {
+      padding: 7px 4px; background: rgba(15, 23, 42, 0.78); border: 1px solid var(--border);
+      color: var(--muted); border-radius: 8px; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    .preset-btn.active { background: var(--amber); border-color: var(--amber); color: #0F172A; }
 
-        svg { width: 100%; height: 100%; display: block; }
-        
-        .svg-grid { stroke: rgba(255,255,255,0.06); stroke-width: 1; }
-        .svg-axis { stroke: rgba(255,255,255,0.3); stroke-width: 2; }
-        
-        .data-point { fill: var(--primary); opacity: 0.8; stroke: #0A0A12; stroke-width: 1.5; filter: drop-shadow(0 0 3px var(--primary)); transition: cx 0.2s, cy 0.2s; }
-        .best-fit-line { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 8, 8; filter: drop-shadow(0 0 6px var(--accent)); transition: 0.2s; }
-        
-        .svg-label { fill: var(--text-muted); font-size: 14px; font-weight: 600; }
-        .svg-title { fill: var(--text-main); font-size: 16px; font-weight: 800; opacity: 0.9; }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-tool {
+      padding: 9px 10px; background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border);
+      color: var(--text); border-radius: 10px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-tool.active { background: rgba(56, 189, 248, 0.18); border-color: var(--sky); color: var(--sky); }
 
-    </style>
+    .math-box {
+      margin-top: auto;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex; flex-direction: column; gap: 8px; text-align: center;
+    }
+
+    .strength-pill {
+      display: inline-block; align-self: center;
+      padding: 5px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 800;
+    }
+
+    .stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stat-mini {
+      background: rgba(30, 41, 59, 0.85); border-radius: 8px; padding: 7px 8px;
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .stat-k { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+    .stat-v { font-family: 'JetBrains Mono', monospace; font-size: 1rem; font-weight: 800; color: var(--text); }
+    .hint-note { font-size: 0.76rem; color: var(--muted); line-height: 1.4; }
+
+    .graph-container {
+      position: relative; background: var(--panel); border-radius: 16px; border: 1px solid var(--border);
+      height: clamp(340px, 64dvh, 495px); overflow: hidden;
+    }
+    .legend-bar {
+      position: absolute; top: 10px; right: 12px; display: flex; gap: 12px; flex-wrap: wrap;
+      background: rgba(15, 23, 42, 0.9); border: 1px solid var(--border);
+      border-radius: 999px; padding: 5px 12px; font-size: 0.74rem; font-weight: 700; z-index: 2;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .sw-dot { width: 9px; height: 9px; border-radius: 50%; }
+    .sw-line { width: 14px; height: 3px; border-radius: 2px; }
+
+    svg { width: 100%; height: 100%; display: block; }
+
+    @media (max-width: 900px) {
+      .workspace { grid-template-columns: 1fr; }
+      .graph-container { height: 325px; order: -1; }
+    }
+  </style>
 </head>
 <body>
-    <div class="header">
-        <div class="header-left">
-            <img src="../../logom.png" alt="Logo" onerror="this.src='https://ui-avatars.com/api/?name=MH&background=00F0FF&color=000'">
-            <span>@mufithocailematematik</span>
-        </div>
-        <div class="kazanim">MAT.11.3. İstatistik - Serpme Diyagramı ve Korelasyon</div>
+  <header class="header">
+    <div class="header-left">
+      <img src="../../logom.png" alt="Logo" onerror="this.src='../../logo.png'" />
+      <span>@mufithocailematematik</span>
     </div>
-    
-    <h1>Korelasyon Analizi (r)</h1>
-    <p class="subtitle">Korelasyon katsayısını (r) değiştirerek iki değişken (X ve Y) arasındaki ilişkinin yönünü (pozitif/negatif) ve gücünü (zayıf/güçlü) serpme diyagramında inceleyin.</p>
-    
-    <div class="workspace">
-        <div class="controls">
-            <div class="slider-group">
-                <div class="slider-header">
-                    <span>Korelasyon (r)</span>
-                    <span class="slider-val" id="valR">0.80</span>
-                </div>
-                <input type="range" id="slideR" min="-1.0" max="1.0" step="0.05" value="0.80">
-            </div>
+    <div class="kazanim">MAT.11.3 • Serpme Diyagramı ve Korelasyon</div>
+  </header>
 
-            <button class="btn-regen" onclick="generateBaseData()">Rastgele Veri Üret</button>
+  <div class="title-wrap">
+    <h1>Serpme Diyagramı ve Korelasyon (r)</h1>
+    <p class="subtitle">Korelasyon katsayısını (<strong>r</strong>) değiştirerek noktaların <strong>eğilim doğrusu</strong> etrafındaki dağılımını ve yönünü inceleyin.</p>
+  </div>
 
-            <div class="math-box" id="mathOutput">
-                <!-- Status & Math -->
-            </div>
+  <main class="workspace">
+    <aside class="controls">
+      <div class="slider-card">
+        <div class="slider-top">
+          <label for="sliderR">Korelasyon Katsayısı (r)</label>
+          <span class="r-badge" id="valR">+0.85</span>
         </div>
-        
-        <div class="visual-container">
-            <div class="graph-container">
-                <svg id="scatterSvg" viewBox="0 0 500 500">
-                    <g id="gridGroup"></g>
-                    <!-- Axes (from 50 to 450) -->
-                    <line x1="50" y1="450" x2="450" y2="450" class="svg-axis" />
-                    <line x1="50" y1="50" x2="50" y2="450" class="svg-axis" />
-                    <g id="labelsGroup"></g>
-                    
-                    <!-- Line of best fit -->
-                    <line id="bestFitLine" class="best-fit-line" x1="0" y1="0" x2="0" y2="0" />
-                    
-                    <!-- Points -->
-                    <g id="pointsGroup"></g>
-                </svg>
-            </div>
+        <input type="range" id="sliderR" min="-1" max="1" step="0.05" value="0.85" />
+        <div class="presets" id="presets">
+          <button type="button" class="preset-btn" data-r="-0.95">-0.95</button>
+          <button type="button" class="preset-btn" data-r="-0.60">-0.60</button>
+          <button type="button" class="preset-btn" data-r="0">0.00</button>
+          <button type="button" class="preset-btn" data-r="0.60">+0.60</button>
+          <button type="button" class="preset-btn" data-r="0.95">+0.95</button>
         </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn-tool active" id="btnTrend">Eğilim Doğrusu: Açık</button>
+        <button type="button" class="btn-tool" id="btnSample">Yeni Örneklem</button>
+      </div>
+
+      <div class="math-box">
+        <span class="strength-pill" id="strengthPill">Güçlü Pozitif İlişki</span>
+        <div class="stats-row">
+          <div class="stat-mini">
+            <span class="stat-k">Örneklem r</span>
+            <span class="stat-v" id="sampleR">+0.85</span>
+          </div>
+          <div class="stat-mini">
+            <span class="stat-k">Açıklanan Oran (R²)</span>
+            <span class="stat-v" id="valR2">%72.3</span>
+          </div>
+        </div>
+        <p class="hint-note" id="hintNote">X artarken Y belirgin biçimde yükseliyor.</p>
+      </div>
+    </aside>
+
+    <div class="graph-container">
+      <div class="legend-bar">
+        <span class="legend-item"><span class="sw-dot" style="background:var(--amber)"></span>Veri Noktaları (n = 36)</span>
+        <span class="legend-item"><span class="sw-line" style="background:var(--sky)"></span>Eğilim Doğrusu</span>
+      </div>
+
+      <svg id="scene" viewBox="0 0 640 440" preserveAspectRatio="xMidYMid meet">
+        <g id="layerGrid"></g>
+        <g id="layerLine"></g>
+        <g id="layerPoints"></g>
+      </svg>
     </div>
+  </main>
 
-    <script>
-        const slideR = document.getElementById('slideR'); 
-        const valR = document.getElementById('valR');
-        const mathOutput = document.getElementById('mathOutput');
-        
-        const gridGroup = document.getElementById('gridGroup');
-        const labelsGroup = document.getElementById('labelsGroup');
-        const pointsGroup = document.getElementById('pointsGroup');
-        const bestFitLine = document.getElementById('bestFitLine');
-        
-        let isTypesetting = false;
-        let pendingTex = null;
-        
-        // Base standard normal values for X and Noise
-        let N = 40;
-        let base_x = [];
-        let base_noise = [];
+  <script>
+    const NS = 'http://www.w3.org/2000/svg';
+    const sliderR = document.getElementById('sliderR');
+    const valR = document.getElementById('valR');
+    const presets = document.getElementById('presets');
+    const btnTrend = document.getElementById('btnTrend');
+    const btnSample = document.getElementById('btnSample');
+    const strengthPill = document.getElementById('strengthPill');
+    const sampleR = document.getElementById('sampleR');
+    const valR2 = document.getElementById('valR2');
+    const hintNote = document.getElementById('hintNote');
 
-        // Box-Muller transform for normal distribution
-        function randomNormal() {
-            let u = 0, v = 0;
-            while(u === 0) u = Math.random();
-            while(v === 0) v = Math.random();
-            return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
-        }
+    const layerGrid = document.getElementById('layerGrid');
+    const layerLine = document.getElementById('layerLine');
+    const layerPoints = document.getElementById('layerPoints');
 
-        function generateBaseData() {
-            base_x = [];
-            base_noise = [];
-            for(let i=0; i<N; i++) {
-                base_x.push(randomNormal());
-                base_noise.push(randomNormal());
-            }
-            updateVisuals();
-        }
+    const PLOT = { x: 64, y: 46, w: 542, h: 342 };
+    let showTrend = true;
+    let zx = [];
+    let zOrth = [];
 
-        function renderMathClean(texString) {
-            if (isTypesetting) {
-                pendingTex = texString;
-                return;
-            }
-            isTypesetting = true;
-            
-            let temp = document.createElement('div');
-            temp.style.position = 'absolute';
-            temp.style.top = '-9999px';
-            temp.style.left = '-9999px';
-            temp.style.visibility = 'hidden';
-            temp.innerHTML = texString;
-            document.body.appendChild(temp);
-            
-            MathJax.typesetPromise([temp]).then(() => {
-                mathOutput.innerHTML = temp.innerHTML;
-                if (temp.parentNode) document.body.removeChild(temp);
-                isTypesetting = false;
-                
-                if (pendingTex) {
-                    let next = pendingTex;
-                    pendingTex = null;
-                    renderMathClean(next);
-                }
-            }).catch(err => {
-                if (temp.parentNode) document.body.removeChild(temp);
-                isTypesetting = false;
-            });
-        }
+    function el(tag, attrs, parent) {
+      const node = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+      if (parent) parent.appendChild(node);
+      return node;
+    }
 
-        function drawGrid() {
-            let gridHtml = '';
-            let labelHtml = '';
-            
-            for(let i=1; i<=10; i++) {
-                let px = 50 + i * (400/10);
-                gridHtml += `<line x1="${px}" y1="50" x2="${px}" y2="450" class="svg-grid" />`;
-                labelHtml += `<text x="${px}" y="470" class="svg-label" text-anchor="middle">${i*10}</text>`;
-                
-                let py = 450 - i * (400/10);
-                gridHtml += `<line x1="50" y1="${py}" x2="450" y2="${py}" class="svg-grid" />`;
-                labelHtml += `<text x="40" y="${py+5}" class="svg-label" text-anchor="end">${i*10}</text>`;
-            }
-            
-            labelHtml += `<text x="450" y="485" class="svg-title" text-anchor="end">X Değişkeni</text>`;
-            labelHtml += `<text x="20" y="30" class="svg-title" text-anchor="start">Y Değişkeni</text>`;
+    function sx(val) { return PLOT.x + (val / 100) * PLOT.w; }
+    function sy(val) { return PLOT.y + PLOT.h - (val / 100) * PLOT.h; }
 
-            gridGroup.innerHTML = gridHtml;
-            labelsGroup.innerHTML = labelHtml;
-        }
+    function randn() {
+      let u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+    }
 
-        function updateVisuals() {
-            let r = parseFloat(slideR.value);
-            valR.innerText = (r > 0 ? "+" : "") + r.toFixed(2);
-            
-            // X and Y arrays
-            let x_vals = [];
-            let y_vals = [];
-            
-            for(let i=0; i<N; i++) {
-                // y = r*x + sqrt(1-r^2)*noise
-                let curX = base_x[i];
-                let curY = r * curX + Math.sqrt(1 - r*r) * base_noise[i];
-                x_vals.push(curX);
-                y_vals.push(curY);
-            }
-            
-            // Map standard normal (-3 to 3 approx) to SVG coords (50 to 450, center 250)
-            let pointsHtml = "";
-            let scale = 60; // scale factor
-            
-            // We want points strictly within bounds roughly
-            for(let i=0; i<N; i++) {
-                let svgX = 250 + x_vals[i] * scale;
-                let svgY = 250 - y_vals[i] * scale; // inverted Y
-                
-                // clamp just in case
-                if(svgX < 50) svgX = 50; if(svgX > 450) svgX = 450;
-                if(svgY < 50) svgY = 50; if(svgY > 450) svgY = 450;
-                
-                pointsHtml += `<circle cx="${svgX}" cy="${svgY}" r="5" class="data-point" />`;
-            }
-            pointsGroup.innerHTML = pointsHtml;
-            
-            // Best fit line (standardized variables => slope = r)
-            // Passes through (0,0) in standard normal space => (250, 250) in SVG
-            // Line: Y = r * X
-            let x1 = -3, y1 = r * x1;
-            let x2 = 3, y2 = r * x2;
-            
-            bestFitLine.setAttribute("x1", 250 + x1*scale);
-            bestFitLine.setAttribute("y1", 250 - y1*scale);
-            bestFitLine.setAttribute("x2", 250 + x2*scale);
-            bestFitLine.setAttribute("y2", 250 - y2*scale);
-            
-            // Math Output Analysis
-            let status = "";
-            if(Math.abs(r) < 0.3) status = "Zayıf";
-            else if(Math.abs(r) < 0.7) status = "Orta Şiddetli";
-            else if(Math.abs(r) < 1.0) status = "Güçlü";
-            else status = "Mükemmel";
-            
-            let yon = (r > 0) ? "Pozitif" : (r < 0 ? "Negatif" : "");
-            
-            let resText = "";
-            if(r === 0) resText = "İlişki Yok";
-            else resText = `${yon} ve ${status} İlişki`;
-            
-            let tex = `\\( \\text{Korelasyon Katsayısı } (r) = ${r.toFixed(2)} \\) <br><br>`;
-            tex += `<span style="color:var(--accent); font-weight:800; font-size:1.3rem;">${resText}</span>`;
-            
-            renderMathClean(tex);
-        }
+    // Generate standardized orthogonal basis (zx, zOrth) via Gram-Schmidt so any r reproduces exact r!
+    function generateBasis(n = 36) {
+      const rawX = [];
+      const rawE = [];
+      for (let i = 0; i < n; i++) {
+        rawX.push(14 + (i / (n - 1)) * 72 + (Math.random() - 0.5) * 4);
+        rawE.push(randn());
+      }
 
-        slideR.addEventListener('input', updateVisuals);
+      const mx = rawX.reduce((s, v) => s + v, 0) / n;
+      const dx = rawX.map(v => v - mx);
+      const sxStd = Math.sqrt(dx.reduce((s, v) => s + v * v, 0) / n);
+      zx = dx.map(v => v / sxStd);
 
-        window.onload = () => {
-            drawGrid();
-            generateBaseData(); // calls updateVisuals
+      // Center rawE
+      const me = rawE.reduce((s, v) => s + v, 0) / n;
+      const ce = rawE.map(v => v - me);
+
+      // Remove projection onto zx (Gram-Schmidt) so corr(zx, zOrth) = 0
+      const dot = ce.reduce((s, v, i) => s + v * zx[i], 0) / n;
+      let orth = ce.map((v, i) => v - dot * zx[i]);
+      const so = Math.sqrt(orth.reduce((s, v) => s + v * v, 0) / n);
+      orth = orth.map(v => v / so);
+
+      // Clamp rare >2.35 sigma noise softly by uniform scaling of orth before final use? Better: retry once if max(|orth|) > 2.3
+      const maxAbs = Math.max(...orth.map(Math.abs));
+      if (maxAbs > 2.25) return generateBasis(n);
+      zOrth = orth;
+    }
+
+    function drawAxes() {
+      layerGrid.innerHTML = '';
+      for (let t = 0; t <= 100; t += 20) {
+        const px = sx(t);
+        const py = sy(t);
+        el('line', { x1: px, y1: PLOT.y, x2: px, y2: PLOT.y + PLOT.h, stroke: 'rgba(148,163,184,0.12)', 'stroke-width': 1 }, layerGrid);
+        el('line', { x1: PLOT.x, y1: py, x2: PLOT.x + PLOT.w, y2: py, stroke: 'rgba(148,163,184,0.12)', 'stroke-width': 1 }, layerGrid);
+
+        const tx = el('text', { x: px, y: PLOT.y + PLOT.h + 18, 'text-anchor': 'middle', fill: '#94A3B8', 'font-size': 11, 'font-weight': 700 }, layerGrid);
+        tx.textContent = t;
+        const ty = el('text', { x: PLOT.x - 10, y: py + 4, 'text-anchor': 'end', fill: '#94A3B8', 'font-size': 11, 'font-weight': 700 }, layerGrid);
+        ty.textContent = t;
+      }
+
+      el('line', { x1: PLOT.x, y1: PLOT.y + PLOT.h, x2: PLOT.x + PLOT.w, y2: PLOT.y + PLOT.h, stroke: 'rgba(148,163,184,0.6)', 'stroke-width': 2 }, layerGrid);
+      el('line', { x1: PLOT.x, y1: PLOT.y, x2: PLOT.x, y2: PLOT.y + PLOT.h, stroke: 'rgba(148,163,184,0.6)', 'stroke-width': 2 }, layerGrid);
+
+      const xTitle = el('text', { x: PLOT.x + PLOT.w / 2, y: 428, 'text-anchor': 'middle', fill: '#38BDF8', 'font-size': 13, 'font-weight': 800 }, layerGrid);
+      xTitle.textContent = 'Değişken X';
+
+      const yTitle = el('text', { x: 20, y: PLOT.y + PLOT.h / 2, 'text-anchor': 'middle', fill: '#38BDF8', 'font-size': 13, 'font-weight': 800, transform: `rotate(-90 20 ${PLOT.y + PLOT.h / 2})` }, layerGrid);
+      yTitle.textContent = 'Değişken Y';
+    }
+
+    function updateStrengthUI(r) {
+      const ar = Math.abs(r);
+      let label, bg, fg, hint;
+
+      if (ar < 0.15) {
+        label = 'Doğrusal İlişki Yok';
+        bg = 'rgba(148,163,184,0.2)'; fg = '#CBD5E1';
+        hint = 'Noktalar rastgele dağılmıştır; belirgin bir eğilim görülmez.';
+      } else if (ar < 0.45) {
+        label = r > 0 ? 'Zayıf Pozitif İlişki' : 'Zayıf Negatif İlişki';
+        bg = 'rgba(251,191,36,0.18)'; fg = '#FBBF24';
+        hint = r > 0 ? 'X arttıkça Y hafifçe artma eğilimindedir.' : 'X arttıkça Y hafifçe azalma eğilimindedir.';
+      } else if (ar < 0.75) {
+        label = r > 0 ? 'Orta Pozitif İlişki' : 'Orta Negatif İlişki';
+        bg = 'rgba(56,189,248,0.18)'; fg = '#38BDF8';
+        hint = r > 0 ? 'X ve Y birlikte artar; orta düzey saçılım vardır.' : 'X artarken Y azalır; orta düzey saçılım vardır.';
+      } else {
+        label = r > 0 ? 'Güçlü Pozitif İlişki' : 'Güçlü Negatif İlişki';
+        bg = r > 0 ? 'rgba(52,211,153,0.2)' : 'rgba(244,114,182,0.2)';
+        fg = r > 0 ? '#34D399' : '#F472B6';
+        hint = ar > 0.98
+          ? 'Noktalar neredeyse eksiksiz tek bir doğru üzerindedir.'
+          : (r > 0 ? 'Noktalar pozitif eğimli doğru etrafında sıkı toplanmıştır.' : 'Noktalar negatif eğimli doğru etrafında sıkı toplanmıştır.');
+      }
+
+      strengthPill.textContent = label;
+      strengthPill.style.background = bg;
+      strengthPill.style.color = fg;
+      hintNote.textContent = hint;
+    }
+
+    function render() {
+      const r = Number(sliderR.value);
+      const rStr = r > 0 ? `+${r.toFixed(2)}` : r.toFixed(2);
+      valR.textContent = rStr;
+      sampleR.textContent = rStr;
+      valR2.textContent = `%${(r * r * 100).toFixed(1)}`;
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.classList.toggle('active', Math.abs(Number(btn.dataset.r) - r) < 0.001);
+      });
+
+      updateStrengthUI(r);
+
+      const scaleXY = 15.5;
+      const noiseFactor = Math.sqrt(Math.max(0, 1 - r * r));
+      const pts = zx.map((xStd, i) => {
+        const yStd = r * xStd + noiseFactor * zOrth[i];
+        return {
+          x: 50 + scaleXY * xStd,
+          y: 50 + scaleXY * yStd
         };
-    </script>
+      });
+
+      layerLine.innerHTML = '';
+      layerPoints.innerHTML = '';
+
+      if (showTrend && Math.abs(r) >= 0.05) {
+        // Exact OLS in display coordinates is slope = r * (sdY / sdX) = r * 1 around (50, 50)
+        const x1 = 10, x2 = 90;
+        const y1 = 50 + r * (x1 - 50);
+        const y2 = 50 + r * (x2 - 50);
+        el('line', {
+          x1: sx(x1).toFixed(1), y1: sy(y1).toFixed(1),
+          x2: sx(x2).toFixed(1), y2: sy(y2).toFixed(1),
+          stroke: '#38BDF8',
+          'stroke-width': 2.6,
+          'stroke-dasharray': Math.abs(r) > 0.96 ? 'none' : '6,4'
+        }, layerLine);
+      }
+
+      pts.forEach(p => {
+        el('circle', {
+          cx: sx(p.x).toFixed(1),
+          cy: sy(p.y).toFixed(1),
+          r: 5.2,
+          fill: '#FBBF24',
+          stroke: '#0F172A',
+          'stroke-width': 1.6
+        }, layerPoints);
+      });
+    }
+
+    sliderR.addEventListener('input', render);
+
+    presets.addEventListener('click', (e) => {
+      const btn = e.target.closest('.preset-btn');
+      if (!btn) return;
+      sliderR.value = btn.dataset.r;
+      render();
+    });
+
+    btnTrend.addEventListener('click', () => {
+      showTrend = !showTrend;
+      btnTrend.classList.toggle('active', showTrend);
+      btnTrend.textContent = `Eğilim Doğrusu: ${showTrend ? 'Açık' : 'Kapalı'}`;
+      render();
+    });
+
+    btnSample.addEventListener('click', () => {
+      generateBasis();
+      render();
+    });
+
+    generateBasis();
+    drawAxes();
+    render();
+  </script>
 </body>
 </html>

@@ -5956,19 +5956,19 @@ export const CATALOG_TOPICS: TopicModule[] = [
     "color": "#06B6D4",
     "icon": "🌀",
     "title": "Dönme Dolap ve Sinüsoidal Dalgalar",
-    "description": "Bir kabinin zamana (t) göre yerden yüksekliği h(t) = R · sin(ω·t) + h₀ sinüsoidal fonksiyonunu oluşturur.",
-    "kazanim": "MAT.11.1.1. Trigonometrik Fonksiyonlar - Dönme Dolap Modeli",
+    "description": "Sarı kabinin yerden yüksekliği h(t) = R · sin(ω·t) + h₀ formülüyle zamana bağlı sinüs dalgası çizer.",
+    "kazanim": "MAT.11.1.1 • Dönme Dolap ve Sinüs Modeli",
     "tags": [
       "dönme",
       "dolap",
       "sinüsoidal",
       "dalgalar",
+      "sarı",
       "kabinin",
-      "zamana",
       "yerden",
       "yüksekliği",
       "sin",
-      "fonksiyonunu"
+      "formülüyle"
     ],
     "animations": [
       {
@@ -6001,8 +6001,8 @@ export const CATALOG_TOPICS: TopicModule[] = [
     "color": "#06B6D4",
     "icon": "🌀",
     "title": "Trigonometrik Denklem Öteleme ve Kesişim",
-    "description": "Adım 1: sin(x)'in π/6 kadar sağa ötelenmesi. Adım 2: sin(x - π/6) = cos(x) denklemini sağlayan köklerin tespiti.",
-    "kazanim": "MAT.11.1.2. Trigonometrik Denklemlerde Öteleme ve Kesişim",
+    "description": "Adım 1: sin(x) eğrisini π/6 (30°) sağa ötele. Adım 2: sin(x − π/6) = cos(x) denkleminin köklerini bul.",
+    "kazanim": "MAT.11.1.2 • Trigonometrik Denklemlerde Öteleme ve Kesişim",
     "tags": [
       "trigonometrik",
       "denklem",
@@ -6010,9 +6010,9 @@ export const CATALOG_TOPICS: TopicModule[] = [
       "kesişim",
       "adım",
       "sin",
-      "kadar",
+      "eğrisini",
       "sağa",
-      "ötelenmesi",
+      "ötele",
       "cos"
     ],
     "animations": [
@@ -6046,19 +6046,19 @@ export const CATALOG_TOPICS: TopicModule[] = [
     "color": "#06B6D4",
     "icon": "🌀",
     "title": "Üstel Büyüme ve Logaritma",
-    "description": "Her saat başı ikiye katlanan bakterilerin çoğalması N(t) = 2ᵗ (üstel fonksiyon) ile modellenir. Bakteri sayısının hedeflenen sayıya ulaşması için gereken süre ise t = log₂(N) (logaritma) ile hesaplanır.",
-    "kazanim": "MAT.11.1.3. Üstel Büyüme ve Logaritma Modeli",
+    "description": "Her saat 2 katına çıkan büyüme N(t) = 2ᵗ ile; hedeflenen sayıya ulaşma süresi ise tersi t = log₂(N) ile bulunur.",
+    "kazanim": "MAT.11.1.3 • Üstel Büyüme ve Logaritma Modeli",
     "tags": [
       "üstel",
       "büyüme",
       "logaritma",
       "her",
       "saat",
-      "başı",
-      "ikiye",
-      "katlanan",
-      "bakterilerin",
-      "çoğalması"
+      "katına",
+      "çıkan",
+      "hedeflenen",
+      "sayıya",
+      "ulaşma"
     ],
     "animations": [
       {
@@ -6091,19 +6091,19 @@ export const CATALOG_TOPICS: TopicModule[] = [
     "color": "#06B6D4",
     "icon": "🌀",
     "title": "Fonksiyonlarda İşlemler",
-    "description": "(f+g)(x) = f(x) + g(x) bağıntısının grafik üzerinde nasıl oluştuğunu izleyin. Her bir x noktası için f ve g fonksiyonlarının y değerleri (dikey çubuklar) üst üste eklenerek h grafiğini oluşturur.",
-    "kazanim": "MAT.11.1.4. Fonksiyonlarda Noktasal Toplama (Animasyon)",
+    "description": "Her x noktası için h(x) = f(x) + g(x) değeri, f ve g fonksiyonlarının yönlü yüksekliklerinin uç uca eklenmesiyle oluşur.",
+    "kazanim": "MAT.11.1.4 • Fonksiyonlarda Noktasal Toplama",
     "tags": [
       "fonksiyonlarda",
       "işlemler",
-      "bağıntısının",
-      "grafik",
-      "üzerinde",
-      "oluştuğunu",
-      "izleyin",
       "her",
       "noktası",
-      "fonksiyonlarının"
+      "değeri",
+      "fonksiyonlarının",
+      "yönlü",
+      "yüksekliklerinin",
+      "uca",
+      "eklenmesiyle"
     ],
     "animations": [
       {
@@ -6136,19 +6136,19 @@ export const CATALOG_TOPICS: TopicModule[] = [
     "color": "#8B5CF6",
     "icon": "📐",
     "title": "Dış Açılar ve Düzgün Çokgen",
-    "description": "Çizici (lazer), her kenarın sonunda tam olarak \"Dış Açı\" kadar döner. Tüm kenarlar çizildiğinde, toplam dönüş tam bir tur (360°) oluşturur.",
-    "kazanim": "MAT.11.2. Çokgen Çizimi ve Dış Açı Toplamı Animasyonu",
+    "description": "Çokgenin çevresini dolaşırken her köşede yapılan dış açı dönüşleri bir araya geldiğinde daima 1 tam tur (360°) oluşturur.",
+    "kazanim": "MAT.11.2 • Çokgen Çizimi ve Dış Açı Toplamı",
     "tags": [
       "dış",
       "açılar",
       "düzgün",
       "çokgen",
-      "çizici",
-      "lazer",
+      "çokgenin",
+      "çevresini",
+      "dolaşırken",
       "her",
-      "kenarın",
-      "sonunda",
-      "tam"
+      "köşede",
+      "yapılan"
     ],
     "animations": [
       {
@@ -6181,19 +6181,19 @@ export const CATALOG_TOPICS: TopicModule[] = [
     "color": "#10B981",
     "icon": "📊",
     "title": "En Küçük Kareler Doğrusu",
-    "description": "En Küçük Kareler Doğrusu , serpme diyagramındaki tüm noktaların doğruya olan dikey uzaklıklarının (hataların) kareleri toplamını en aza indiren (optimize eden) doğrudur.",
-    "kazanim": "MAT.11.3. En Küçük Kareler Doğrusu Animasyonu",
+    "description": "Model doğrusu hizalandıkça noktalarla doğrunun dikey farklarından oluşan hata karelerinin toplamının (SSE) nasıl küçüldüğünü izleyin.",
+    "kazanim": "MAT.11.3 • En Küçük Kareler Doğrusu",
     "tags": [
       "küçük",
       "kareler",
       "doğrusu",
-      "serpme",
-      "diyagramındaki",
-      "tüm",
-      "noktaların",
-      "doğruya",
+      "model",
+      "hizalandıkça",
+      "noktalarla",
+      "doğrunun",
       "dikey",
-      "uzaklıklarının"
+      "farklarından",
+      "oluşan"
     ],
     "animations": [
       {

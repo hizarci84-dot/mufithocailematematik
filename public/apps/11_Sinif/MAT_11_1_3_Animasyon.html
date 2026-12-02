@@ -1,396 +1,383 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>11.1.3 - Üstel Büyüme ve Logaritma Animasyonu</title>
-    
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800;900&display=swap" rel="stylesheet">
-    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="studio-responsive" content="true" />
+  <title>11.1.3 - Üstel Büyüme ve Logaritma Animasyonu</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0F172A;
+      --surface: #1E293B;
+      --panel: #0B1324;
+      --border: rgba(148, 163, 184, 0.22);
+      --sky: #38BDF8;
+      --rose: #F472B6;
+      --amber: #FBBF24;
+      --emerald: #34D399;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+    }
 
-    <style>
-        :root {
-            --bg-color: #0A0A12;
-            --panel-bg: #151522;
-            --primary: #00F0FF; 
-            --secondary: #FF00E4; 
-            --accent: #FFE600; 
-            --bacteria: #00FF66; /* Neon Green */
-            --text-main: #FFFFFF;
-            --text-muted: #8A8A9E;
-            --grid-line: rgba(0, 240, 255, 0.12);
-        }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Outfit', sans-serif; }
-        
-        body {
-            background-color: var(--bg-color); color: var(--text-main);
-            display: flex; flex-direction: column; align-items: center;
-            min-height: 100vh; padding: 20px; overflow-x: hidden;
-            background-image: 
-                linear-gradient(var(--grid-line) 1px, transparent 1px),
-                linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-            background-size: 30px 30px;
-        }
+    body {
+      background: radial-gradient(circle at top, #172542 0%, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 16px;
+      gap: 10px;
+      overflow-x: hidden;
+    }
 
-        .header {
-            width: 100%; max-width: 1200px; display: flex; justify-content: space-between; align-items: center;
-            padding: 15px 25px; background: rgba(21, 21, 34, 0.85); backdrop-filter: blur(10px);
-            border-radius: 16px; border: 1px solid rgba(0, 240, 255, 0.3);
-            margin-bottom: 20px; box-shadow: 0 0 20px rgba(0, 240, 255, 0.15);
-        }
-        
-        .header-left { display: flex; align-items: center; gap: 15px; font-weight: 800; color: var(--primary); font-size: 1.1rem; }
-        .header-left img { width: 45px; height: 45px; border-radius: 10px; border: 1px solid var(--primary); }
-        .kazanim { background: rgba(0, 240, 255, 0.1); padding: 8px 15px; border-radius: 8px; color: var(--primary); font-weight: 600; font-size: 0.85rem; border: 1px solid rgba(0, 240, 255, 0.3); }
+    .header {
+      width: 100%; max-width: 1160px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding: 10px 16px; background: rgba(30, 41, 59, 0.85); border: 1px solid var(--border); border-radius: 14px;
+    }
 
-        h1 { font-size: 2rem; font-weight: 900; margin-bottom: 8px; text-align: center; text-transform: uppercase; letter-spacing: 1px; text-shadow: 0 0 10px rgba(0, 240, 255, 0.5); }
-        .subtitle { color: var(--text-muted); font-size: 1rem; margin-bottom: 25px; text-align: center; max-width: 900px; }
+    .header-left { display: flex; align-items: center; gap: 10px; font-weight: 800; color: var(--sky); font-size: 0.96rem; }
+    .header-left img { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); background: #fff; padding: 1px; object-fit: cover; }
+    .kazanim {
+      background: rgba(56, 189, 248, 0.12); color: var(--sky); border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+    }
 
-        .workspace { display: flex; flex-direction: row; gap: 20px; width: 100%; max-width: 1200px; align-items: stretch; }
+    .title-wrap { text-align: center; max-width: 920px; }
+    h1 { font-size: clamp(1.25rem, 2.4vw, 1.65rem); font-weight: 800; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 0.88rem; margin-top: 3px; line-height: 1.4; }
+    .subtitle strong { color: var(--emerald); }
 
-        .petri-container {
-            flex: 1; display: flex; flex-direction: column; background: var(--panel-bg);
-            border-radius: 16px; border: 1px solid rgba(0, 255, 102, 0.3); padding: 20px;
-            align-items: center; justify-content: center; position: relative;
-            box-shadow: inset 0 0 30px rgba(0,0,0,0.5); min-height: 400px;
-        }
+    .workspace {
+      width: 100%; max-width: 1160px;
+      display: grid; grid-template-columns: 360px 1fr; gap: 14px; align-items: stretch;
+    }
 
-        .petri-dish {
-            width: 250px; height: 250px; border-radius: 50%; border: 4px solid rgba(0, 255, 102, 0.5);
-            background: rgba(0, 255, 102, 0.05); position: relative; box-shadow: 0 0 20px rgba(0, 255, 102, 0.2);
-        }
+    .petri-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 10px;
+    }
 
-        .bacterium {
-            width: 10px; height: 10px; background: var(--bacteria); border-radius: 50%;
-            position: absolute; box-shadow: 0 0 8px var(--bacteria);
-            transform: translate(-50%, -50%); transition: 0.3s;
-        }
+    .petri-stats {
+      width: 100%; display: flex; justify-content: space-between; gap: 8px;
+    }
+    .pstat {
+      flex: 1; background: rgba(15, 23, 42, 0.7); border: 1px solid var(--border);
+      border-radius: 10px; padding: 7px 10px; text-align: center;
+    }
+    .pstat span { display: block; font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+    .pstat strong { font-family: 'JetBrains Mono', monospace; font-size: 1.05rem; color: var(--sky); }
+    .pstat.green strong { color: var(--emerald); }
 
-        .anim-container {
-            flex: 1.5; display: flex; position: relative; background: #0A0A12; 
-            border-radius: 16px; border: 2px solid var(--primary); overflow: hidden; 
-            box-shadow: 0 0 30px rgba(0, 240, 255, 0.15) inset;
-        }
+    .petri-dish {
+      width: 224px; height: 224px; border-radius: 50%;
+      border: 3px solid rgba(52, 211, 153, 0.55);
+      background: radial-gradient(circle, rgba(52, 211, 153, 0.1) 0%, rgba(11, 19, 36, 0.9) 85%);
+      position: relative; box-shadow: inset 0 0 24px rgba(52, 211, 153, 0.14);
+    }
 
-        svg { width: 100%; height: 100%; display: block; }
-        .svg-grid { stroke: rgba(255,255,255,0.06); stroke-width: 0.5; }
-        .svg-axis { stroke: var(--axis-line); stroke-width: 1.5; }
-        .path-exp { fill: none; stroke: var(--primary); stroke-width: 2.5; filter: drop-shadow(0 0 5px var(--primary)); stroke-linecap: round;}
-        
-        .scan-line-h { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 4, 4; display: none; }
-        .scan-line-v { stroke: var(--secondary); stroke-width: 1.5; stroke-dasharray: 4, 4; display: none; }
-        .intersect-point { fill: var(--text-main); r: 4; display: none; filter: drop-shadow(0 0 10px white); }
+    .bacterium {
+      width: 10px; height: 10px; background: var(--emerald); border-radius: 50%;
+      position: absolute; transform: translate(-50%, -50%);
+      box-shadow: 0 0 6px rgba(52, 211, 153, 0.85);
+      transition: opacity 0.2s, transform 0.2s;
+    }
 
-        .svg-label { fill: var(--text-muted); font-size: 12px; font-weight: 600; }
-        
-        .controls-row {
-            width: 100%; max-width: 1200px; display: flex; gap: 20px; align-items: center;
-            margin-top: 20px;
-        }
+    .target-row {
+      width: 100%; display: flex; flex-direction: column; gap: 5px;
+    }
+    .target-label { font-size: 0.74rem; color: var(--muted); font-weight: 700; text-align: center; }
+    .target-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .target-btn {
+      padding: 6px 4px; border-radius: 8px; border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.7); color: var(--text); font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    .target-btn.active { border-color: var(--amber); color: var(--amber); background: rgba(251, 191, 36, 0.12); }
 
-        .btn-play {
-            background: var(--primary); color: #0A0A12; border: none; padding: 14px 40px; border-radius: 12px;
-            font-size: 1.2rem; font-weight: 900; cursor: pointer; transition: 0.3s; box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
-        }
-        .btn-play:hover { transform: scale(1.05); box-shadow: 0 0 25px rgba(0, 240, 255, 0.7); }
-        .btn-play:disabled { background: #333; color: #666; cursor: not-allowed; box-shadow: none; transform: none; }
+    .graph-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+      height: clamp(300px, 50dvh, 385px); overflow: hidden; padding: 4px;
+    }
 
-        .status-box {
-            background: rgba(0,0,0,0.6); border: 1px dashed var(--accent); padding: 15px 30px;
-            border-radius: 12px; font-size: 1.3rem; text-align: center; color: var(--accent); flex: 1;
-            min-height: 70px; display: flex; align-items: center; justify-content: center; font-weight: 700;
-        }
+    svg { width: 100%; height: 100%; display: block; }
+    .svg-grid { stroke: rgba(148, 163, 184, 0.14); stroke-width: 1; }
+    .svg-axis { stroke: rgba(148, 163, 184, 0.55); stroke-width: 1.8; }
+    .path-exp { fill: none; stroke: var(--sky); stroke-width: 2.8; stroke-linecap: round; }
+    .scan-line-h { stroke: var(--amber); stroke-width: 2; stroke-dasharray: 5, 4; display: none; }
+    .scan-line-v { stroke: var(--rose); stroke-width: 2; stroke-dasharray: 5, 4; display: none; }
+    .intersect-point { fill: var(--amber); stroke: #0F172A; stroke-width: 2; display: none; }
+    .hour-dot { fill: var(--emerald); stroke: #0F172A; stroke-width: 1.5; }
+    .svg-label { fill: var(--muted); font-size: 12px; font-weight: 700; }
+    .svg-axis-title { fill: var(--sky); font-size: 12px; font-weight: 800; }
 
-        .time-counter {
-            position: absolute; top: 20px; left: 20px; font-size: 1.5rem; font-weight: bold; color: var(--primary);
-        }
-        .bact-counter {
-            position: absolute; top: 20px; right: 20px; font-size: 1.5rem; font-weight: bold; color: var(--bacteria);
-        }
-    </style>
+    .controls-row {
+      width: 100%; max-width: 1160px;
+      display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+      background: var(--surface); padding: 11px 14px; border-radius: 16px; border: 1px solid var(--border);
+    }
+
+    .btn-play {
+      background: var(--sky); color: #0F172A; border: none; padding: 11px 22px; border-radius: 10px;
+      font-size: 0.9rem; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .btn-play:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .status-box {
+      flex: 1; min-width: 240px;
+      background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 12px; padding: 9px 14px; text-align: center;
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .status-title { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
+    .status-math { font-family: 'JetBrains Mono', monospace; font-size: 0.98rem; font-weight: 700; color: var(--amber); }
+
+    @media (max-width: 900px) {
+      .workspace { grid-template-columns: 1fr; }
+      .petri-dish { width: 170px; height: 170px; }
+      .graph-card { height: 260px; }
+      .controls-row { flex-direction: column; align-items: stretch; }
+    }
+  </style>
 </head>
 <body>
-    <div class="header">
-        <div class="header-left">
-            <img src="../../logom.png" alt="Logo" onerror="this.src='https://ui-avatars.com/api/?name=MH&background=00F0FF&color=000'">
-            <span>@mufithocailematematik</span>
-        </div>
-        <div class="kazanim">MAT.11.1.3. Üstel Büyüme ve Logaritma Modeli</div>
+  <header class="header">
+    <div class="header-left">
+      <img src="../../logom.png" alt="Logo" onerror="this.src='../../logo.png'" />
+      <span>@mufithocailematematik</span>
     </div>
-    
+    <div class="kazanim">MAT.11.1.3 • Üstel Büyüme ve Logaritma Modeli</div>
+  </header>
+
+  <div class="title-wrap">
     <h1>Bakteri Çoğalması ve Logaritma</h1>
-    <p class="subtitle">Her saat başı ikiye katlanan bakterilerin çoğalması <strong>N(t) = 2ᵗ</strong> (üstel fonksiyon) ile modellenir.<br>Bakteri sayısının hedeflenen sayıya ulaşması için gereken süre ise <strong>t = log₂(N)</strong> (logaritma) ile hesaplanır.</p>
-    
-    <div class="workspace">
-        <div class="petri-container">
-            <div class="time-counter">t: <span id="tVal">0</span> saat</div>
-            <div class="bact-counter">N: <span id="nVal">1</span></div>
-            <div class="petri-dish" id="petriDish"></div>
-        </div>
+    <p class="subtitle">Her saat 2 katına çıkan büyüme <strong>N(t) = 2ᵗ</strong> ile; hedeflenen sayıya ulaşma süresi ise tersi <strong>t = log₂(N)</strong> ile bulunur.</p>
+  </div>
 
-        <div class="anim-container">
-            <svg id="graphSvg" viewBox="0 0 500 400" preserveAspectRatio="xMidYMid meet">
-                <g id="gridGroup"></g>
-                <line x1="40" y1="360" x2="480" y2="360" class="svg-axis" />
-                <line x1="40" y1="40" x2="40" y2="360" class="svg-axis" />
-                <g id="labelsGroup"></g>
-                
-                <path id="pathExp" class="path-exp" d="" />
-                
-                <line id="scanLineH" class="scan-line-h" x1="40" y1="0" x2="40" y2="0" />
-                <line id="scanLineV" class="scan-line-v" x1="0" y1="360" x2="0" y2="360" />
-                <circle id="intersectPoint" class="intersect-point" cx="0" cy="0" />
-            </svg>
+  <div class="workspace">
+    <div class="petri-card">
+      <div class="petri-stats">
+        <div class="pstat"><span>Süre (t)</span><strong id="tVal">0.0 saat</strong></div>
+        <div class="pstat green"><span>Bakteri (N)</span><strong id="nVal">1</strong></div>
+      </div>
+
+      <div class="petri-dish" id="petriDish"></div>
+
+      <div class="target-row">
+        <div class="target-label">Logaritma Sorgusu (t = log₂(N) kaç saat?)</div>
+        <div class="target-pills">
+          <button type="button" class="target-btn" data-n="8">N = 8</button>
+          <button type="button" class="target-btn" data-n="16">N = 16</button>
+          <button type="button" class="target-btn active" data-n="32">N = 32</button>
         </div>
+      </div>
     </div>
 
-    <div class="controls-row">
-        <button class="btn-play" id="btnPlay" onclick="startSimulation()">SİMÜLASYONU BAŞLAT</button>
-        <div class="status-box" id="mathOutput">
-            <!-- Math Output -->
-        </div>
+    <div class="graph-card">
+      <svg id="graphSvg" viewBox="0 0 540 370" preserveAspectRatio="xMidYMid meet">
+        <g id="gridGroup"></g>
+        <line x1="54" y1="322" x2="500" y2="322" class="svg-axis" />
+        <line x1="54" y1="34" x2="54" y2="322" class="svg-axis" />
+        <g id="labelsGroup"></g>
+        <path id="pathExp" class="path-exp" d="" />
+        <g id="hourDotsGroup"></g>
+        <line id="scanLineH" class="scan-line-h" x1="54" y1="0" x2="54" y2="0" />
+        <line id="scanLineV" class="scan-line-v" x1="0" y1="322" x2="0" y2="322" />
+        <circle id="intersectPoint" class="intersect-point" cx="0" cy="0" r="5.5" />
+      </svg>
     </div>
+  </div>
 
-    <script>
-        const btnPlay = document.getElementById('btnPlay');
-        const petriDish = document.getElementById('petriDish');
-        const tVal = document.getElementById('tVal');
-        const nVal = document.getElementById('nVal');
-        const pathExp = document.getElementById('pathExp');
-        
-        const scanLineH = document.getElementById('scanLineH');
-        const scanLineV = document.getElementById('scanLineV');
-        const intersectPoint = document.getElementById('intersectPoint');
-        const mathOutput = document.getElementById('mathOutput');
-        
-        let isTypesetting = false;
-        let pendingTex = null;
-        let animTime = 0; // up to 5 hours
-        let currentBact = 1;
-        let bacteriaNodes = [];
-        let animInterval;
-        
-        // Coordinates: 
-        // Origin at (40, 360).
-        // X axis: 40 to 480 (width 440). Range t = 0 to 6. => scaleX = 440 / 6 = 73.33
-        // Y axis: 360 to 40 (height 320). Range N = 0 to 64. => scaleY = 320 / 64 = 5
-        const originX = 40;
-        const originY = 360;
-        const scaleX = 440 / 6;
-        const scaleY = 320 / 64;
+  <div class="controls-row">
+    <button type="button" class="btn-play" id="btnPlay">SİMÜLASYONU BAŞLAT</button>
+    <div class="status-box">
+      <div class="status-title" id="statusTitle">Üstel model hazır: N(t) = 2ᵗ</div>
+      <div class="status-math" id="statusMath">Başlamak için "Simülasyonu Başlat" butonuna tıklayın</div>
+    </div>
+  </div>
 
-        function getSVGPos(t, N) {
-            return {
-                x: originX + (t * scaleX),
-                y: originY - (N * scaleY)
-            };
+  <script>
+    const btnPlay = document.getElementById('btnPlay');
+    const petriDish = document.getElementById('petriDish');
+    const tVal = document.getElementById('tVal');
+    const nVal = document.getElementById('nVal');
+    const pathExp = document.getElementById('pathExp');
+    const hourDotsGroup = document.getElementById('hourDotsGroup');
+    const scanLineH = document.getElementById('scanLineH');
+    const scanLineV = document.getElementById('scanLineV');
+    const intersectPoint = document.getElementById('intersectPoint');
+    const statusTitle = document.getElementById('statusTitle');
+    const statusMath = document.getElementById('statusMath');
+
+    const ORIGIN_X = 54;
+    const ORIGIN_Y = 322;
+    const PLOT_W = 446;
+    const PLOT_H = 288;
+    const MAX_T = 5.5;
+    const MAX_N = 36;
+    const SCALE_X = PLOT_W / MAX_T;
+    const SCALE_Y = PLOT_H / MAX_N;
+
+    let animTimer = 0;
+    let selectedTargetN = 32;
+    let simDone = false;
+
+    function pos(t, n) {
+      return { x: ORIGIN_X + t * SCALE_X, y: ORIGIN_Y - n * SCALE_Y };
+    }
+
+    function drawGrid() {
+      let g = '';
+      let lbl = '';
+      for (let t = 0; t <= 5; t++) {
+        const x = ORIGIN_X + t * SCALE_X;
+        g += `<line x1="${x}" y1="34" x2="${x}" y2="322" class="svg-grid" />`;
+        lbl += `<text x="${x}" y="341" class="svg-label" text-anchor="middle">${t}</text>`;
+      }
+      lbl += `<text x="515" y="326" class="svg-axis-title" text-anchor="start">t</text>`;
+      lbl += `<text x="515" y="343" class="svg-label" text-anchor="end">(saat)</text>`;
+
+      for (const n of [0, 8, 16, 24, 32]) {
+        const y = ORIGIN_Y - n * SCALE_Y;
+        g += `<line x1="54" y1="${y}" x2="500" y2="${y}" class="svg-grid" />`;
+        lbl += `<text x="44" y="${y + 4}" class="svg-label" text-anchor="end">${n}</text>`;
+      }
+      lbl += `<text x="54" y="22" class="svg-axis-title" fill="var(--emerald)">N (Bakteri Sayısı)</text>`;
+
+      document.getElementById('gridGroup').innerHTML = g;
+      document.getElementById('labelsGroup').innerHTML = lbl;
+    }
+
+    function renderBacteriaCount(count) {
+      petriDish.innerHTML = '';
+      const center = petriDish.clientWidth / 2 || 112;
+      const maxR = center - 16;
+      const goldenAngle = 2.3999632;
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.className = 'bacterium';
+        if (i === 0) {
+          el.style.left = `${center}px`;
+          el.style.top = `${center}px`;
+        } else {
+          const r = maxR * Math.sqrt(i / Math.max(count, 1));
+          const a = i * goldenAngle;
+          el.style.left = `${center + r * Math.cos(a)}px`;
+          el.style.top = `${center + r * Math.sin(a)}px`;
         }
+        petriDish.appendChild(el);
+      }
+      nVal.textContent = String(count);
+    }
 
-        function drawGrid() {
-            let gridHtml = '';
-            let labelHtml = '';
-            
-            // X labels (Time 0 to 6)
-            for(let t = 0; t <= 6; t++) {
-                let px = originX + (t * scaleX);
-                gridHtml += `<line x1="${px}" y1="40" x2="${px}" y2="360" class="svg-grid" />`;
-                labelHtml += `<text x="${px}" y="380" class="svg-label" text-anchor="middle">${t}</text>`;
-            }
-            labelHtml += `<text x="470" y="390" class="svg-label" fill="var(--primary)" font-weight="800">t (saat)</text>`;
-            
-            // Y labels (N 0, 10, 20... 60)
-            for(let N = 0; N <= 60; N += 10) {
-                let py = originY - (N * scaleY);
-                gridHtml += `<line x1="40" y1="${py}" x2="480" y2="${py}" class="svg-grid" />`;
-                labelHtml += `<text x="30" y="${py + 4}" class="svg-label" text-anchor="end">${N}</text>`;
-            }
-            labelHtml += `<text x="25" y="25" class="svg-label" fill="var(--bacteria)" font-weight="800">N</text>`;
+    function drawCurveAndMilestones(maxT) {
+      let d = '';
+      for (let t = 0; t <= maxT; t += 0.04) {
+        const p = pos(t, Math.pow(2, t));
+        d += (t === 0 ? 'M' : 'L') + ` ${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
+      }
+      const pEnd = pos(maxT, Math.pow(2, maxT));
+      d += ` L ${pEnd.x.toFixed(1)} ${pEnd.y.toFixed(1)}`;
+      pathExp.setAttribute('d', d);
 
-            document.getElementById('gridGroup').innerHTML = gridHtml;
-            document.getElementById('labelsGroup').innerHTML = labelHtml;
+      let dots = '';
+      for (let hr = 0; hr <= Math.floor(maxT + 0.001); hr++) {
+        const p = pos(hr, Math.pow(2, hr));
+        dots += `<circle cx="${p.x}" cy="${p.y}" r="4.2" class="hour-dot" />`;
+      }
+      hourDotsGroup.innerHTML = dots;
+    }
+
+    function showLogarithmLookup(targetN) {
+      const tHit = Math.log2(targetN);
+      const pt = pos(tHit, targetN);
+
+      scanLineH.setAttribute('x1', ORIGIN_X);
+      scanLineH.setAttribute('y1', pt.y);
+      scanLineH.setAttribute('x2', pt.x);
+      scanLineH.setAttribute('y2', pt.y);
+      scanLineH.style.display = 'block';
+
+      scanLineV.setAttribute('x1', pt.x);
+      scanLineV.setAttribute('x2', pt.x);
+      scanLineV.setAttribute('y1', pt.y);
+      scanLineV.setAttribute('y2', ORIGIN_Y);
+      scanLineV.style.display = 'block';
+
+      intersectPoint.setAttribute('cx', pt.x);
+      intersectPoint.setAttribute('cy', pt.y);
+      intersectPoint.style.display = 'block';
+
+      statusTitle.textContent = `Logaritma ile ters soru: "${targetN} bakteri kaçıncı saatte oluştu?"`;
+      statusMath.textContent = `2ᵗ = ${targetN}   ⇔   t = log₂(${targetN}) = ${tHit} saat`;
+    }
+
+    function startSimulation() {
+      clearInterval(animTimer);
+      simDone = false;
+      btnPlay.disabled = true;
+      scanLineH.style.display = 'none';
+      scanLineV.style.display = 'none';
+      intersectPoint.style.display = 'none';
+
+      renderBacteriaCount(1);
+      tVal.textContent = '0.0 saat';
+      drawCurveAndMilestones(0);
+      statusTitle.textContent = 'Aşama 1: Üstel Büyüme — her saat bakteri sayısı 2 ile çarpılır';
+      statusMath.textContent = 't = 0 saat → N = 2⁰ = 1';
+
+      let frame = 0;
+      const totalFrames = 180;
+      let lastHr = 0;
+
+      animTimer = setInterval(() => {
+        frame++;
+        const curT = (frame / totalFrames) * 5;
+        const hr = Math.floor(curT);
+        if (hr > lastHr && hr <= 5) {
+          lastHr = hr;
+          const cnt = Math.pow(2, hr);
+          renderBacteriaCount(cnt);
+          statusMath.textContent = `t = ${hr} saat → N = 2^${hr} = ${cnt} bakteri`;
         }
+        tVal.textContent = `${curT.toFixed(1)} saat`;
+        drawCurveAndMilestones(curT);
 
-        function renderMathClean(texString) {
-            if (isTypesetting) {
-                pendingTex = texString;
-                return;
-            }
-            isTypesetting = true;
-            
-            let temp = document.createElement('div');
-            temp.style.position = 'absolute';
-            temp.style.top = '-9999px';
-            temp.style.left = '-9999px';
-            temp.style.visibility = 'hidden';
-            temp.innerHTML = texString;
-            document.body.appendChild(temp);
-            
-            MathJax.typesetPromise([temp]).then(() => {
-                mathOutput.innerHTML = temp.innerHTML;
-                if (temp.parentNode) document.body.removeChild(temp);
-                isTypesetting = false;
-                
-                if (pendingTex) {
-                    let next = pendingTex;
-                    pendingTex = null;
-                    renderMathClean(next);
-                }
-            }).catch(err => {
-                if (temp.parentNode) document.body.removeChild(temp);
-                isTypesetting = false;
-            });
+        if (frame >= totalFrames) {
+          clearInterval(animTimer);
+          simDone = true;
+          showLogarithmLookup(selectedTargetN);
+          btnPlay.textContent = 'TEKRAR OYNAT';
+          btnPlay.disabled = false;
         }
+      }, 22);
+    }
 
-        function initBacteria() {
-            petriDish.innerHTML = '';
-            bacteriaNodes = [];
-            currentBact = 1;
-            addBacterium(125, 125); // center
+    document.querySelectorAll('.target-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedTargetN = parseInt(btn.dataset.n, 10);
+        document.querySelectorAll('.target-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        if (!simDone) {
+          clearInterval(animTimer);
+          simDone = true;
+          drawCurveAndMilestones(5);
+          renderBacteriaCount(selectedTargetN);
+          tVal.textContent = `${Math.log2(selectedTargetN).toFixed(1)} saat`;
+          btnPlay.disabled = false;
+          btnPlay.textContent = 'TEKRAR OYNAT';
         }
+        showLogarithmLookup(selectedTargetN);
+      });
+    });
 
-        function addBacterium(x, y) {
-            let el = document.createElement('div');
-            el.className = 'bacterium';
-            el.style.left = x + 'px';
-            el.style.top = y + 'px';
-            petriDish.appendChild(el);
-            bacteriaNodes.push(el);
-        }
+    btnPlay.addEventListener('click', startSimulation);
 
-        function doubleBacteria() {
-            let count = bacteriaNodes.length;
-            for(let i = 0; i < count; i++) {
-                // Generate a random nearby position within dish (radius ~ 115)
-                let angle = Math.random() * 2 * Math.PI;
-                let r = Math.random() * 100;
-                let nx = 125 + r * Math.cos(angle);
-                let ny = 125 + r * Math.sin(angle);
-                addBacterium(nx, ny);
-            }
-            currentBact = bacteriaNodes.length;
-            nVal.innerText = currentBact;
-        }
-
-        function drawCurve(currentTime) {
-            let d = "";
-            let step = 0.05;
-            for(let t = 0; t <= currentTime; t += step) {
-                let N = Math.pow(2, t);
-                let pos = getSVGPos(t, N);
-                d += (t === 0 ? "M" : "L") + ` ${pos.x.toFixed(1)} ${pos.y.toFixed(1)}`;
-            }
-            // Ensure exact tip is drawn
-            let finalN = Math.pow(2, currentTime);
-            let finalPos = getSVGPos(currentTime, finalN);
-            d += ` L ${finalPos.x.toFixed(1)} ${finalPos.y.toFixed(1)}`;
-            
-            pathExp.setAttribute("d", d);
-        }
-
-        function startSimulation() {
-            btnPlay.disabled = true;
-            animTime = 0;
-            initBacteria();
-            tVal.innerText = "0";
-            scanLineH.style.display = "none";
-            scanLineV.style.display = "none";
-            intersectPoint.style.display = "none";
-            pathExp.setAttribute("d", "");
-            
-            renderMathClean(`\\( \\text{Başlangıç: } N(0) = 2^0 = 1 \\text{ bakteri} \\)`);
-            
-            // Time loop
-            let targetTime = 5; // Go up to t=5 (N=32)
-            
-            let frameRate = 60;
-            let durationSec = 5; // 5 real seconds for 5 simulation hours
-            let frames = frameRate * durationSec;
-            let currentFrame = 0;
-            
-            let lastTick = 0;
-            
-            animInterval = setInterval(() => {
-                currentFrame++;
-                animTime = (currentFrame / frames) * targetTime;
-                
-                // Check if crossed an hour integer
-                let tick = Math.floor(animTime);
-                if(tick > lastTick && tick <= targetTime) {
-                    doubleBacteria();
-                    lastTick = tick;
-                    renderMathClean(`\\( t = ${tick} \\text{ saat } \\Rightarrow N = 2^{${tick}} = ${Math.pow(2, tick)} \\)`);
-                }
-                
-                tVal.innerText = animTime.toFixed(1);
-                drawCurve(animTime);
-                
-                if(currentFrame >= frames) {
-                    clearInterval(animInterval);
-                    finishSimulation();
-                }
-            }, 1000 / frameRate);
-        }
-        
-        function finishSimulation() {
-            renderMathClean(`\\( \\text{Soru: } 32 \\text{ bakteriye ulaşmak ne kadar sürdü? } \\Rightarrow N(t) = 32 \\)`);
-            
-            setTimeout(() => {
-                // Start log sequence
-                let targetN = 32;
-                let targetY = originY - (targetN * scaleY);
-                let targetX = originX + (5 * scaleX);
-                
-                // Show H line scanning from left to curve
-                scanLineH.setAttribute("y1", targetY);
-                scanLineH.setAttribute("y2", targetY);
-                scanLineH.setAttribute("x2", originX);
-                scanLineH.style.display = "block";
-                
-                let scanW = originX;
-                let animH = setInterval(() => {
-                    scanW += 5;
-                    scanLineH.setAttribute("x2", scanW);
-                    if(scanW >= targetX) {
-                        clearInterval(animH);
-                        intersectPoint.setAttribute("cx", targetX);
-                        intersectPoint.setAttribute("cy", targetY);
-                        intersectPoint.style.display = "block";
-                        
-                        setTimeout(() => {
-                            // Drop V line
-                            scanLineV.setAttribute("x1", targetX);
-                            scanLineV.setAttribute("x2", targetX);
-                            scanLineV.setAttribute("y1", targetY);
-                            scanLineV.setAttribute("y2", targetY);
-                            scanLineV.style.display = "block";
-                            
-                            let scanH = targetY;
-                            let animV = setInterval(() => {
-                                scanH += 5;
-                                scanLineV.setAttribute("y2", scanH);
-                                if(scanH >= originY) {
-                                    clearInterval(animV);
-                                    scanLineV.setAttribute("y2", originY);
-                                    
-                                    renderMathClean(`\\( 2^t = 32 \\quad \\Leftrightarrow \\quad \\mathbf{t = \\log_2(32) = 5 \\text{ saat}} \\)`);
-                                    btnPlay.innerText = "TEKRAR OYNAT";
-                                    btnPlay.disabled = false;
-                                }
-                            }, 30);
-                            
-                        }, 500);
-                    }
-                }, 30);
-                
-            }, 2000);
-        }
-
-        window.onload = () => {
-            drawGrid();
-            renderMathClean(`\\( N(t) = 2^t \\text{ modeli hazır. Simülasyonu başlatın.} \\)`);
-            initBacteria();
-        };
-    </script>
+    drawGrid();
+    renderBacteriaCount(1);
+  </script>
 </body>
 </html>
