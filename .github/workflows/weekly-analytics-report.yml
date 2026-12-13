@@ -2,8 +2,8 @@ name: Haftalık GA4 Kullanım Raporu
 
 on:
   schedule:
-    # Her Pazar Türkiye saati 20:00 (UTC+3 sabit -> UTC 17:00)
-    - cron: "0 17 * * 0"
+    # Her Pazar UTC 11:00 (TR 14:00) — GitHub Actions Pazar kuyruk gecikmesi (~5-6 sa) ile Pazar akşamı 19:00-20:00 TRT civarı ulaşır
+    - cron: "0 11 * * 0"
   workflow_dispatch:
     inputs:
       days:
