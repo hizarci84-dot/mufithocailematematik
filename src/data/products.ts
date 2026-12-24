@@ -112,6 +112,26 @@ export const STUDIO_PRODUCTS: StudioProduct[] = [
     allowModalPreview: true,
   },
   {
+    id: 'calisma-kagidi-ureteci',
+    title: 'QR Kodlu Sonsuz Çalışma Kağıdı Üreteci',
+    subtitle: 'A4 Yazdırılabilir PDF • 16 Konu, A/B Çift Form & Otomatik Cevap Anahtarı',
+    description:
+      '5–11. sınıf müfredatından seçtiğiniz konuda tek tıkla sonsuz yeni soru, A/B çift grup sınav formu ve ayrı sayfa cevap anahtarı oluşturun. Kağıt köşesindeki QR kod, öğrencileri doğrudan konunun canlı animasyonuna yönlendirir.',
+    category: 'Araç',
+    status: 'active',
+    badge: 'Yeni • Öğretmen Aracı',
+    accentColor: '#1D4ED8',
+    highlights: [
+      '16 müfredat konusu (5–11. sınıf) • Kolay / Orta / Zor seviye & tek soru yenileme',
+      'Kopya önleyen A & B Grubu çift form + ayrı sayfada düzenli cevap anahtarı',
+      'Gerçek taranabilir SVG QR kod (konu animasyonu linki) & kusursuz A4 PDF yazdırma',
+    ],
+    actionLabel: 'Üreteci Aç',
+    href: 'apps/araclar/calisma_kagidi_ureteci.html',
+    openInPlayer: true,
+    allowModalPreview: true,
+  },
+  {
     id: 'carpanga-oyunu',
     title: 'Çarpanga Oyunu',
     subtitle: 'Çarpma Temelli Zeka ve Strateji Oyunu • 1–2 Oyuncu',

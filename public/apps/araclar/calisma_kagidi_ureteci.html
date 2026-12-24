@@ -1,0 +1,2441 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="studio-responsive" content="true" />
+  <title>QR Kodlu Sonsuz Çalışma Kağıdı Üreteci | @mufithocailematematik</title>
+  <link rel="icon" type="image/png" href="../../logo.png" />
+  <style>
+    :root {
+      --bg-canvas: #F5F1E8;
+      --bg-paper: #FFFDF8;
+      --ui-surface: #FFFFFF;
+      --ui-linen: #EDE7DA;
+      --ui-border: #DDD4C3;
+      --ink: #191A1E;
+      --muted: #5F5A50;
+      --cobalt: #1D4ED8;
+      --terracotta: #D94E34;
+      --teal: #0F766E;
+      --amber: #B45309;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: var(--bg-canvas);
+      color: var(--ink);
+      overflow: hidden;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Top Brand & Action Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      background: var(--ui-surface);
+      border-bottom: 1px solid var(--ui-border);
+      flex-shrink: 0;
+      z-index: 25;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand img {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--ui-border);
+      background: #14171d;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--terracotta);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 1px solid var(--ui-border);
+      background: var(--bg-canvas);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-pill:hover {
+      border-color: var(--ink);
+    }
+
+    .btn-pill.terra {
+      background: var(--terracotta);
+      color: #fff;
+      border-color: var(--terracotta);
+    }
+
+    .btn-pill.primary {
+      background: var(--cobalt);
+      color: #fff;
+      border-color: var(--cobalt);
+    }
+
+    .btn-pill.terra:hover, .btn-pill.primary:hover {
+      filter: brightness(1.07);
+    }
+
+    /* Main Workspace */
+    .workspace {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Left Teacher Control Sidebar */
+    .controls {
+      width: 340px;
+      background: var(--ui-surface);
+      border-right: 1px solid var(--ui-border);
+      padding: 12px 14px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex-shrink: 0;
+      z-index: 15;
+    }
+
+    .ctrl-card {
+      background: var(--bg-canvas);
+      border: 1px solid var(--ui-border);
+      border-radius: 14px;
+      padding: 11px 12px;
+    }
+
+    .ctrl-heading {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .grade-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+
+    .g-pill {
+      padding: 4px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--ui-border);
+      background: var(--ui-surface);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .g-pill.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    select, input[type="text"] {
+      width: 100%;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid var(--ui-border);
+      background: var(--ui-surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    select:focus, input[type="text"]:focus {
+      border-color: var(--cobalt);
+    }
+
+    .seg-grid {
+      display: grid;
+      gap: 5px;
+    }
+
+    .seg-3 { grid-template-columns: repeat(3, 1fr); }
+    .seg-4 { grid-template-columns: repeat(4, 1fr); }
+    .seg-2 { grid-template-columns: repeat(2, 1fr); }
+
+    .seg-btn {
+      padding: 7px 5px;
+      border-radius: 8px;
+      border: 1px solid var(--ui-border);
+      background: var(--ui-surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.73rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.14s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--cobalt);
+      color: #fff;
+      border-color: var(--cobalt);
+    }
+
+    .seg-btn.active-terra {
+      background: var(--terracotta);
+      color: #fff;
+      border-color: var(--terracotta);
+    }
+
+    .field-lbl {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+      margin-top: 8px;
+    }
+
+    .field-lbl:first-child {
+      margin-top: 0;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: var(--ui-surface);
+      border: 1px solid var(--ui-border);
+      margin-top: 7px;
+      cursor: pointer;
+    }
+
+    .toggle-row span {
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .toggle-row small {
+      display: block;
+      font-size: 0.67rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--terracotta);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .qr-link-preview {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(15, 118, 110, 0.08);
+      border: 1px solid rgba(15, 118, 110, 0.24);
+      font-size: 0.72rem;
+      line-height: 1.4;
+    }
+
+    .qr-link-preview a {
+      color: var(--teal);
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .qr-link-preview a:hover {
+      text-decoration: underline;
+    }
+
+    /* Right Live A4 Preview Stage */
+    .preview-stage {
+      flex: 1;
+      min-width: 0;
+      overflow-y: auto;
+      padding: 24px 20px 44px;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(217, 78, 52, 0.05), transparent 40%),
+        var(--ui-linen);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    /* Realistic A4 Sheet */
+    .a4-sheet {
+      width: 210mm;
+      max-width: 100%;
+      min-height: 297mm;
+      background: #FFFFFF;
+      color: #111318;
+      border: 1px solid #D5CCB9;
+      border-radius: 4px;
+      box-shadow: 0 18px 44px -18px rgba(25, 22, 16, 0.25);
+      padding: 13mm 14mm 12mm;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Worksheet Header */
+    .ws-header {
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 9px;
+      border-bottom: 2px solid #191A1E;
+      margin-bottom: 10px;
+    }
+
+    .ws-head-left {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .ws-kicker-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .ws-school {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #475569;
+    }
+
+    .ws-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: #191A1E;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .ws-badge.group {
+      background: #D94E34;
+    }
+
+    .ws-badge.code {
+      background: #EDE7DA;
+      color: #191A1E;
+      border: 1px solid #CFC4B0;
+    }
+
+    .ws-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #111318;
+      line-height: 1.2;
+    }
+
+    .ws-subtitle {
+      font-size: 11px;
+      font-weight: 600;
+      color: #52525B;
+      margin-top: 2px;
+    }
+
+    .ws-student-fields {
+      display: grid;
+      grid-template-columns: 2.1fr 0.9fr 1fr 0.75fr;
+      gap: 8px;
+      margin-top: 9px;
+      padding-top: 7px;
+      border-top: 1px dashed #CBD5E1;
+      font-size: 11px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .ws-field {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .ws-field-line {
+      flex: 1;
+      border-bottom: 1px solid #64748B;
+      height: 13px;
+    }
+
+    /* Top-Right QR Box on A4 Paper */
+    .ws-qr-box {
+      width: 112px;
+      flex-shrink: 0;
+      border: 1.5px solid #191A1E;
+      border-radius: 8px;
+      padding: 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: #FFFFFF;
+    }
+
+    .ws-qr-box svg {
+      width: 84px;
+      height: 84px;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .ws-qr-cap {
+      font-size: 8.5px;
+      font-weight: 800;
+      color: #191A1E;
+      line-height: 1.15;
+      margin-top: 3px;
+    }
+
+    .ws-qr-sub {
+      font-size: 7.5px;
+      font-weight: 600;
+      color: #D94E34;
+      margin-top: 1px;
+    }
+
+    /* Question Grid */
+    .q-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px 14px;
+      flex: 1;
+      align-content: start;
+    }
+
+    .q-grid.cols-1 {
+      grid-template-columns: 1fr;
+    }
+
+    .q-item {
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      padding: 8px 10px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      break-inside: avoid;
+      page-break-inside: avoid;
+      background: #FFFFFF;
+    }
+
+    .q-item.space-compact { min-height: 76px; }
+    .q-item.space-medium  { min-height: 108px; }
+    .q-item.space-wide    { min-height: 146px; }
+
+    .q-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .q-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: #191A1E;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .q-body {
+      flex: 1;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #111318;
+      font-weight: 500;
+    }
+
+    .q-body .math {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      font-weight: 700;
+      color: #0F172A;
+      white-space: nowrap;
+    }
+
+    .q-work-dots {
+      flex: 1;
+      margin-top: 6px;
+      border-radius: 4px;
+      background-image: radial-gradient(#CBD5E1 0.8px, transparent 0.8px);
+      background-size: 12px 12px;
+      min-height: 18px;
+    }
+
+    /* Per-question reroll button (Screen only!) */
+    .q-reroll {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      height: 22px;
+      padding: 0 7px;
+      border-radius: 6px;
+      border: 1px solid var(--ui-border);
+      background: var(--bg-canvas);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.14s ease;
+    }
+
+    .q-item:hover .q-reroll {
+      opacity: 1;
+    }
+
+    .q-reroll:hover {
+      background: var(--terracotta);
+      color: #fff;
+      border-color: var(--terracotta);
+    }
+
+    /* Inline Mathematical Typesetting */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 2px;
+      line-height: 1.05;
+      font-size: 0.92em;
+    }
+
+    .frac .num {
+      border-bottom: 1.3px solid #111318;
+      padding: 0 3px 1px;
+      text-align: center;
+    }
+
+    .frac .den {
+      padding: 1px 3px 0;
+      text-align: center;
+    }
+
+    .rad {
+      display: inline-flex;
+      align-items: baseline;
+      white-space: nowrap;
+    }
+
+    .rad-in {
+      border-top: 1.3px solid #111318;
+      padding: 0 2px;
+      margin-left: -1px;
+    }
+
+    sup {
+      font-size: 0.72em;
+      line-height: 0;
+    }
+
+    /* Sheet Footer */
+    .ws-footer {
+      margin-top: 10px;
+      padding-top: 6px;
+      border-top: 1px solid #CBD5E1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 9.5px;
+      font-weight: 600;
+      color: #64748B;
+    }
+
+    /* Inline / Separate Answer Key */
+    .ans-inline {
+      margin-top: 12px;
+      padding-top: 8px;
+      border-top: 1.5px dashed #94A3B8;
+    }
+
+    .ans-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #191A1E;
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ans-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px 10px;
+    }
+
+    .ans-cell {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1px solid #E2E8F0;
+      background: #F8FAFC;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .ans-cell .an {
+      color: #D94E34;
+      font-weight: 800;
+      min-width: 18px;
+    }
+
+    .ans-sheet {
+      min-height: auto;
+      padding-bottom: 14mm;
+    }
+
+    /* Mobile Sidebar Toggle */
+    .mobile-toggle {
+      display: none;
+    }
+
+    @media (max-width: 960px) {
+      .topbar {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 8px 10px;
+        gap: 7px;
+      }
+
+      .brand {
+        width: 100%;
+      }
+
+      .brand img {
+        width: 28px;
+        height: 28px;
+      }
+
+      .brand-title {
+        font-size: 0.88rem;
+      }
+
+      .top-actions {
+        width: 100%;
+        display: grid;
+        grid-template-columns: auto 1fr 1fr;
+        gap: 6px;
+      }
+
+      .top-actions .btn-pill {
+        justify-content: center;
+        padding: 0 9px;
+        height: 34px;
+        font-size: 0.74rem;
+      }
+
+      .controls {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: min(340px, 90vw);
+        transform: translateX(-104%);
+        transition: transform 0.24s ease;
+        box-shadow: 12px 0 32px rgba(0, 0, 0, 0.22);
+      }
+
+      .controls.open {
+        transform: translateX(0);
+      }
+
+      .mobile-toggle {
+        display: inline-flex;
+      }
+
+      .brand-sub {
+        display: none;
+      }
+
+      .preview-stage {
+        padding: 12px 8px 28px;
+      }
+
+      .a4-sheet {
+        padding: 14px 12px;
+        min-height: auto;
+      }
+
+      .ws-student-fields {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .q-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .ans-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    /* ==================== SURGICAL A4 PRINT STYLES ==================== */
+    @page {
+      size: A4 portrait;
+      margin: 10mm;
+    }
+
+    @media print {
+      html, body {
+        width: auto;
+        height: auto;
+        overflow: visible !important;
+        background: #FFFFFF !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .topbar, .controls, .q-reroll, .mobile-toggle {
+        display: none !important;
+      }
+
+      .app-shell, .workspace, .preview-stage {
+        display: block !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #FFFFFF !important;
+        height: auto !important;
+      }
+
+      .a4-sheet {
+        width: 100% !important;
+        max-width: none !important;
+        min-height: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .a4-sheet:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      .ws-header {
+        padding-bottom: 6px !important;
+        margin-bottom: 7px !important;
+      }
+
+      .ws-student-fields {
+        margin-top: 6px !important;
+        padding-top: 5px !important;
+        grid-template-columns: 2.1fr 0.9fr 1fr 0.75fr !important;
+      }
+
+      .q-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 7px 11px !important;
+      }
+
+      .q-grid.cols-1 {
+        grid-template-columns: 1fr !important;
+      }
+
+      .q-item {
+        padding: 6px 9px !important;
+      }
+
+      .q-item.space-compact { min-height: 58px !important; }
+      .q-item.space-medium  { min-height: 86px !important; }
+      .q-item.space-wide    { min-height: 118px !important; }
+
+      .ws-footer {
+        margin-top: 7px !important;
+        padding-top: 5px !important;
+      }
+
+      .ans-grid {
+        grid-template-columns: repeat(4, 1fr) !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="../../logo.png" alt="Logo" onerror="this.style.display='none'" />
+        <div>
+          <div class="brand-title">QR Kodlu Sonsuz Çalışma Kağıdı Üreteci</div>
+          <div class="brand-sub">@mufithocailematematik • A4 Yazdırılabilir PDF &amp; Animasyon Bağlantılı</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn-pill mobile-toggle" id="btnMobileCtrl">⚙ Ayarlar</button>
+        <button class="btn-pill terra" id="btnRegen">🎲 Yeni Sorular Üret</button>
+        <button class="btn-pill primary" id="btnPrint">🖨️ A4 Yazdır / PDF</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- Left Teacher Controls -->
+      <aside class="controls" id="controlsPanel">
+        <!-- Grade & Topic -->
+        <div class="ctrl-card">
+          <div class="ctrl-heading">
+            <span>1. Sınıf ve Konu Seçimi</span>
+            <span class="mono" id="topicCountBadge">16 Konu</span>
+          </div>
+
+          <div class="grade-pills" id="gradePills">
+            <button class="g-pill active" data-g="all">Tümü</button>
+            <button class="g-pill" data-g="5">5</button>
+            <button class="g-pill" data-g="6">6</button>
+            <button class="g-pill" data-g="7">7</button>
+            <button class="g-pill" data-g="8">8 (LGS)</button>
+            <button class="g-pill" data-g="9">9</button>
+            <button class="g-pill" data-g="10">10</button>
+            <button class="g-pill" data-g="11">11</button>
+          </div>
+
+          <select id="topicSelect" aria-label="Konu Seç"></select>
+
+          <div class="qr-link-preview" id="qrPreviewInfo"></div>
+        </div>
+
+        <!-- Difficulty & Layout -->
+        <div class="ctrl-card">
+          <div class="ctrl-heading"><span>2. Zorluk ve Kağıt Düzeni</span></div>
+
+          <label class="field-lbl">Zorluk Seviyesi</label>
+          <div class="seg-grid seg-3" id="diffGroup">
+            <button class="seg-btn" data-val="easy">Kolay</button>
+            <button class="seg-btn active" data-val="medium">Orta</button>
+            <button class="seg-btn" data-val="hard">Zor</button>
+          </div>
+
+          <label class="field-lbl">Soru Sayısı</label>
+          <div class="seg-grid seg-4" id="countGroup">
+            <button class="seg-btn" data-val="8">8</button>
+            <button class="seg-btn" data-val="12">12</button>
+            <button class="seg-btn active" data-val="16">16</button>
+            <button class="seg-btn" data-val="20">20</button>
+          </div>
+
+          <label class="field-lbl">Sütun &amp; Çözüm Boşluğu</label>
+          <div class="seg-grid seg-2" id="colsGroup" style="margin-bottom:6px;">
+            <button class="seg-btn active" data-val="2">2 Sütun (Klasik)</button>
+            <button class="seg-btn" data-val="1">1 Sütun (Geniş)</button>
+          </div>
+          <div class="seg-grid seg-3" id="spaceGroup">
+            <button class="seg-btn" data-val="compact">Dar</button>
+            <button class="seg-btn active" data-val="medium">Orta</button>
+            <button class="seg-btn" data-val="wide">Geniş</button>
+          </div>
+        </div>
+
+        <!-- Teacher Pro Options -->
+        <div class="ctrl-card">
+          <div class="ctrl-heading"><span>3. Öğretmen Seçenekleri</span></div>
+
+          <label class="field-lbl">Cevap Anahtarı Konumu</label>
+          <div class="seg-grid seg-3" id="ansModeGroup">
+            <button class="seg-btn active" data-val="page">Ayrı Sayfa</button>
+            <button class="seg-btn" data-val="inline">Altında</button>
+            <button class="seg-btn" data-val="none">Gizle</button>
+          </div>
+
+          <label class="toggle-row">
+            <div>
+              <span>A &amp; B Grubu (Çift Form)</span>
+              <small>Kopya korumalı 2 farklı kağıt + ayrı cevap anahtarları</small>
+            </div>
+            <input type="checkbox" id="chkDualAB" />
+          </label>
+
+          <label class="toggle-row">
+            <div>
+              <span>Animasyon QR Kodu</span>
+              <small>Öğrenci okutunca ilgili konu animasyonu açılır</small>
+            </div>
+            <input type="checkbox" id="chkQr" checked />
+          </label>
+
+          <label class="toggle-row">
+            <div>
+              <span>Noktalı Çözüm Alanı</span>
+              <small>Her sorunun altında düzenli kare/nokta kılavuzu</small>
+            </div>
+            <input type="checkbox" id="chkDots" checked />
+          </label>
+        </div>
+
+        <!-- Custom Header Fields -->
+        <div class="ctrl-card">
+          <div class="ctrl-heading"><span>4. Üst Başlık Bilgileri</span></div>
+          <label class="field-lbl" for="inpSchool">Okul / Kurum Adı (İsteğe bağlı)</label>
+          <input type="text" id="inpSchool" placeholder="Örn: Cumhuriyet Ortaokulu" />
+
+          <label class="field-lbl" for="inpTeacher">Öğretmen / Alt İmza</label>
+          <input type="text" id="inpTeacher" value="Müfit Hoca ile Matematik" />
+
+          <label class="field-lbl" for="inpCustomTitle">Kağıt Başlığı (Boşsa konu adı kullanılır)</label>
+          <input type="text" id="inpCustomTitle" placeholder="Örn: Hafta Sonu Kazanım Pekiştirme" />
+        </div>
+      </aside>
+
+      <!-- Live A4 Preview Stage -->
+      <main class="preview-stage" id="previewStage"></main>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  const SITE_BASE = 'https://hizarci84-dot.github.io/mufithocailematematik/';
+
+  // =========================================================================
+  // 1. PURE-JS ISO/IEC 18004 QR CODE ENCODER (Byte Mode, ECC Level M, V1–V8)
+  //    Zero external libraries — 100% offline & crisp vector SVG output!
+  // =========================================================================
+  const QR = (() => {
+    // GF(256) with primitive polynomial 0x11D
+    const EXP = new Uint8Array(512);
+    const LOG = new Uint8Array(256);
+    {
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        EXP[i] = x;
+        LOG[x] = i;
+        x = (x << 1) ^ (x & 0x80 ? 0x11D : 0);
+      }
+      for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+    }
+    const gfMul = (a, b) => (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+
+    function rsGenPoly(ecLen) {
+      let poly = [1];
+      for (let i = 0; i < ecLen; i++) {
+        const next = new Array(poly.length + 1).fill(0);
+        const factor = EXP[i];
+        for (let j = 0; j < poly.length; j++) {
+          next[j] ^= poly[j];
+          next[j + 1] ^= gfMul(poly[j], factor);
+        }
+        poly = next;
+      }
+      return poly;
+    }
+
+    function rsEncode(data, ecLen) {
+      const gen = rsGenPoly(ecLen);
+      const rem = new Uint8Array(ecLen);
+      for (const b of data) {
+        const factor = b ^ rem[0];
+        for (let i = 0; i < ecLen - 1; i++) rem[i] = rem[i + 1];
+        rem[ecLen - 1] = 0;
+        if (factor !== 0) {
+          for (let i = 0; i < ecLen; i++) rem[i] ^= gfMul(gen[i + 1], factor);
+        }
+      }
+      return rem;
+    }
+
+    // ISO/IEC 18004 Level M specs for Versions 1..8
+    // { v, size, dataCodewords, ecPerBlock, blocks: [[count, dataCw], ...], align: [...] }
+    const SPECS_M = [
+      { v: 1, size: 21, dataCw: 16,  ecPer: 10, blocks: [[1, 16]],          align: [] },
+      { v: 2, size: 25, dataCw: 28,  ecPer: 16, blocks: [[1, 28]],          align: [6, 18] },
+      { v: 3, size: 29, dataCw: 44,  ecPer: 26, blocks: [[1, 44]],          align: [6, 22] },
+      { v: 4, size: 33, dataCw: 64,  ecPer: 18, blocks: [[2, 32]],          align: [6, 26] },
+      { v: 5, size: 37, dataCw: 86,  ecPer: 24, blocks: [[2, 43]],          align: [6, 30] },
+      { v: 6, size: 41, dataCw: 108, ecPer: 16, blocks: [[4, 27]],          align: [6, 34] },
+      { v: 7, size: 45, dataCw: 124, ecPer: 18, blocks: [[4, 31]],          align: [6, 22, 38] },
+      { v: 8, size: 49, dataCw: 154, ecPer: 22, blocks: [[2, 38], [2, 39]], align: [6, 24, 42] },
+    ];
+
+    // Precomputed 15-bit BCH(15,5) format info strings for ECC Level M (00) and masks 0..7, XORed with 0x5412
+    const FORMAT_M = [
+      0x5412, 0x5125, 0x5E7C, 0x5B4B, 0x45F9, 0x40CE, 0x4F97, 0x4AA0,
+    ];
+
+    // 18-bit Golay version info for V7 & V8
+    const VERSION_BITS = { 7: 0x07C94, 8: 0x085BC };
+
+    const MASK_FNS = [
+      (r, c) => (r + c) % 2 === 0,
+      (r, c) => r % 2 === 0,
+      (r, c) => c % 3 === 0,
+      (r, c) => (r + c) % 3 === 0,
+      (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+      (r, c) => ((r * c) % 2) + ((r * c) % 3) === 0,
+      (r, c) => (((r * c) % 2) + ((r * c) % 3)) % 2 === 0,
+      (r, c) => (((r + c) % 2) + ((r * c) % 3)) % 2 === 0,
+    ];
+
+    function encode(text) {
+      const bytes = new TextEncoder().encode(text);
+      // Byte mode header = 4 bits mode (0100) + 8 bits len (for V1..9) = 12 bits => overhead 2 bytes
+      const spec = SPECS_M.find(s => bytes.length + 2 <= s.dataCw);
+      if (!spec) throw new Error('QR payload too long');
+
+      // 1. Build bit stream
+      const bits = [];
+      const pushBits = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+      pushBits(0b0100, 4);        // Byte mode
+      pushBits(bytes.length, 8);  // Character count (V1..V9)
+      for (const b of bytes) pushBits(b, 8);
+
+      const maxBits = spec.dataCw * 8;
+      const termLen = Math.min(4, maxBits - bits.length);
+      pushBits(0, termLen);
+      while (bits.length % 8 !== 0) bits.push(0);
+
+      const dataCws = [];
+      for (let i = 0; i < bits.length; i += 8) {
+        let v = 0;
+        for (let b = 0; b < 8; b++) v = (v << 1) | bits[i + b];
+        dataCws.push(v);
+      }
+      let padToggle = 0;
+      while (dataCws.length < spec.dataCw) {
+        dataCws.push(padToggle === 0 ? 0xEC : 0x11);
+        padToggle ^= 1;
+      }
+
+      // 2. Split into RS blocks & interleave
+      const dataBlocks = [];
+      const ecBlocks = [];
+      let offset = 0;
+      for (const [count, dcw] of spec.blocks) {
+        for (let b = 0; b < count; b++) {
+          const blk = dataCws.slice(offset, offset + dcw);
+          offset += dcw;
+          dataBlocks.push(blk);
+          ecBlocks.push(rsEncode(blk, spec.ecPer));
+        }
+      }
+
+      const finalBytes = [];
+      const maxDataLen = Math.max(...dataBlocks.map(b => b.length));
+      for (let i = 0; i < maxDataLen; i++) {
+        for (const blk of dataBlocks) if (i < blk.length) finalBytes.push(blk[i]);
+      }
+      for (let i = 0; i < spec.ecPer; i++) {
+        for (const ec of ecBlocks) finalBytes.push(ec[i]);
+      }
+
+      // 3. Build function module matrix
+      const N = spec.size;
+      const mod = Array.from({ length: N }, () => new Uint8Array(N));
+      const isFunc = Array.from({ length: N }, () => new Uint8Array(N));
+
+      const setFunc = (r, c, val) => {
+        if (r >= 0 && r < N && c >= 0 && c < N) {
+          mod[r][c] = val ? 1 : 0;
+          isFunc[r][c] = 1;
+        }
+      };
+
+      // Finder patterns + separators
+      const placeFinder = (tr, tc) => {
+        for (let dr = -1; dr <= 7; dr++) {
+          for (let dc = -1; dc <= 7; dc++) {
+            const r = tr + dr, c = tc + dc;
+            if (r < 0 || r >= N || c < 0 || c >= N) continue;
+            const inBox = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+            const dark = inBox && (
+              dr === 0 || dr === 6 || dc === 0 || dc === 6 ||
+              (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4)
+            );
+            setFunc(r, c, dark);
+          }
+        }
+      };
+      placeFinder(0, 0);
+      placeFinder(0, N - 7);
+      placeFinder(N - 7, 0);
+
+      // Timing patterns
+      for (let i = 8; i < N - 8; i++) {
+        setFunc(6, i, i % 2 === 0);
+        setFunc(i, 6, i % 2 === 0);
+      }
+
+      // Alignment patterns
+      const al = spec.align;
+      for (let i = 0; i < al.length; i++) {
+        for (let j = 0; j < al.length; j++) {
+          const r0 = al[i], c0 = al[j];
+          if ((r0 === 6 && c0 === 6) || (r0 === 6 && c0 === N - 7) || (r0 === N - 7 && c0 === 6)) continue;
+          for (let dr = -2; dr <= 2; dr++) {
+            for (let dc = -2; dc <= 2; dc++) {
+              const dark = Math.max(Math.abs(dr), Math.abs(dc)) !== 1;
+              setFunc(r0 + dr, c0 + dc, dark);
+            }
+          }
+        }
+      }
+
+      // Reserve format info cells & dark module
+      for (let i = 0; i <= 8; i++) {
+        if (i !== 6) { setFunc(8, i, 0); setFunc(i, 8, 0); }
+      }
+      for (let i = 0; i < 8; i++) setFunc(8, N - 1 - i, 0);
+      for (let i = 0; i < 7; i++) setFunc(N - 1 - i, 8, 0);
+      setFunc(N - 8, 8, 1); // Dark module
+
+      // Version info for V7+
+      if (VERSION_BITS[spec.v]) {
+        const vb = VERSION_BITS[spec.v];
+        for (let i = 0; i < 18; i++) {
+          const bit = (vb >> i) & 1;
+          const a = Math.floor(i / 3), b = (i % 3) + N - 11;
+          setFunc(a, b, bit);
+          setFunc(b, a, bit);
+        }
+      }
+
+      // 4. Zigzag data placement
+      const streamBits = [];
+      for (const byte of finalBytes) {
+        for (let i = 7; i >= 0; i--) streamBits.push((byte >> i) & 1);
+      }
+
+      let bitIdx = 0;
+      let upward = true;
+      for (let col = N - 1; col >= 1; col -= 2) {
+        if (col === 6) col = 5;
+        for (let step = 0; step < N; step++) {
+          const r = upward ? (N - 1 - step) : step;
+          for (let dc = 0; dc < 2; dc++) {
+            const c = col - dc;
+            if (!isFunc[r][c]) {
+              mod[r][c] = bitIdx < streamBits.length ? streamBits[bitIdx++] : 0;
+            }
+          }
+        }
+        upward = !upward;
+      }
+
+      // 5. Evaluate all 8 masks & pick lowest penalty score
+      const applyFormat = (grid, maskId) => {
+        const fmt = FORMAT_M[maskId];
+        // Bits 14..0 placed per ISO/IEC 18004 Fig. 25
+        const coordsA = [
+          [8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],
+          [7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8],
+        ];
+        const coordsB = [
+          [N-1,8],[N-2,8],[N-3,8],[N-4,8],[N-5,8],[N-6,8],[N-7,8],
+          [8,N-8],[8,N-7],[8,N-6],[8,N-5],[8,N-4],[8,N-3],[8,N-2],[8,N-1],
+        ];
+        for (let i = 0; i < 15; i++) {
+          const bit = (fmt >> (14 - i)) & 1;
+          grid[coordsA[i][0]][coordsA[i][1]] = bit;
+          grid[coordsB[i][0]][coordsB[i][1]] = bit;
+        }
+      };
+
+      const scoreMask = (grid) => {
+        let pen = 0;
+        // Rule 1: consecutive runs >= 5
+        for (let r = 0; r < N; r++) {
+          let run = 1;
+          for (let c = 1; c < N; c++) {
+            if (grid[r][c] === grid[r][c - 1]) { run++; if (run === 5) pen += 3; else if (run > 5) pen += 1; }
+            else run = 1;
+          }
+        }
+        for (let c = 0; c < N; c++) {
+          let run = 1;
+          for (let r = 1; r < N; r++) {
+            if (grid[r][c] === grid[r - 1][c]) { run++; if (run === 5) pen += 3; else if (run > 5) pen += 1; }
+            else run = 1;
+          }
+        }
+        // Rule 2: 2x2 blocks
+        for (let r = 0; r < N - 1; r++) {
+          for (let c = 0; c < N - 1; c++) {
+            const v = grid[r][c];
+            if (v === grid[r][c+1] && v === grid[r+1][c] && v === grid[r+1][c+1]) pen += 3;
+          }
+        }
+        return pen;
+      };
+
+      let bestGrid = null, bestPen = Infinity;
+      for (let m = 0; m < 8; m++) {
+        const g = mod.map(row => new Uint8Array(row));
+        const fn = MASK_FNS[m];
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            if (!isFunc[r][c] && fn(r, c)) g[r][c] ^= 1;
+          }
+        }
+        applyFormat(g, m);
+        const pen = scoreMask(g);
+        if (pen < bestPen) { bestPen = pen; bestGrid = g; }
+      }
+      return bestGrid;
+    }
+
+    function toSvg(text) {
+      const grid = encode(text);
+      const N = grid.length;
+      const q = 4; // standard 4-module quiet zone!
+      const total = N + q * 2;
+      let d = '';
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          if (grid[r][c]) d += `M${c + q},${r + q}h1v1h-1z`;
+        }
+      }
+      return `<svg viewBox="0 0 ${total} ${total}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Konu Animasyonu QR Kodu"><rect width="${total}" height="${total}" fill="#FFFFFF"/><path d="${d}" fill="#111318"/></svg>`;
+    }
+
+    return { encode, toSvg };
+  })();
+
+  // =========================================================================
+  // 2. MATH FORMATTING & RANDOM HELPERS
+  // =========================================================================
+  const ri = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) { const t = a % b; a = b; b = t; } return a || 1; };
+  const lcm = (a, b) => Math.abs(a * b) / gcd(a, b);
+  const trNum = (n) => (n < 0 ? '−' + String(Math.abs(n)).replace('.', ',') : String(n).replace('.', ','));
+  const par = (n) => (n < 0 ? `(${trNum(n)})` : trNum(n));
+  const fracHtml = (n, d) => `<span class="frac"><span class="num">${trNum(n)}</span><span class="den">${trNum(d)}</span></span>`;
+  const radHtml = (x) => `<span class="rad">√<span class="rad-in">${x}</span></span>`;
+  const powHtml = (b, e) => `${b < 0 ? `(${trNum(b)})` : trNum(b)}<sup>${trNum(e)}</sup>`;
+
+  function simpFrac(n, d) {
+    if (d < 0) { n = -n; d = -d; }
+    const g = gcd(n, d);
+    n /= g; d /= g;
+    if (d === 1) return trNum(n);
+    const sign = n < 0 ? '−' : '';
+    return `${sign}${fracHtml(Math.abs(n), d)}`;
+  }
+
+  function simpSqrt(n) {
+    let out = 1, rem = n;
+    for (let k = 2; k * k <= rem; k++) {
+      while (rem % (k * k) === 0) { out *= k; rem /= k * k; }
+    }
+    if (rem === 1) return trNum(out);
+    if (out === 1) return radHtml(rem);
+    return `${out}${radHtml(rem)}`;
+  }
+
+  function randomCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let s = '';
+    for (let i = 0; i < 4; i++) s += chars[ri(0, chars.length - 1)];
+    return s;
+  }
+
+  // Clean Turkish algebraic term formatters (never emit "1x", "-1x", "+ 0", "- 0")
+  const signedConst = (k) => (k === 0 ? '' : k > 0 ? ` + ${k}` : ` − ${Math.abs(k)}`);
+  const leadX = (c) => (c === 1 ? 'x' : c === -1 ? '−x' : `${trNum(c)}x`);
+  const signedX = (c) => (c === 0 ? '' : c === 1 ? ' + x' : c === -1 ? ' − x' : c > 0 ? ` + ${c}x` : ` − ${Math.abs(c)}x`);
+  const linExpr = (m, n) => `${leadX(m)}${signedConst(n)}`;
+  const quadExpr = (a, b, c) => `${a === 1 ? '' : a === -1 ? '−' : trNum(a)}x<sup>2</sup>${signedX(b)}${signedConst(c)}`;
+  const pickType = (slot, n) => (typeof slot === 'number' ? slot % n : ri(0, n - 1));
+  const coprimeNum = (d, lo, hi) => {
+    const cands = [];
+    for (let v = lo; v <= hi; v++) if (v !== 0 && gcd(v, d) === 1) cands.push(v);
+    return pick(cands.length ? cands : [1]);
+  };
+
+  // =========================================================================
+  // 3. 16 CURRICULUM WORKSHEET GENERATORS (5.–11. SINIF)
+  //    Every topic maps to a VERIFIED live animation topicId on the website!
+  // =========================================================================
+  const TOPICS = [
+    {
+      id: 'islem-onceligi', grade: 5, code: 'MAT.5.2.2', topicId: 'mat-5-2-2',
+      title: 'İşlem Önceliği ve Parantezli İşlemler',
+      animName: 'İşlem Önceliği Piramidi',
+      gen: (diff) => {
+        const type = ri(0, 2);
+        if (diff === 'easy') {
+          if (type === 0) {
+            const a = ri(3, 18), b = ri(2, 9), c = ri(2, 8);
+            return { q: `<span class="math">${a} + ${b} · ${c}</span> işleminin sonucu kaçtır?`, a: trNum(a + b * c) };
+          } else if (type === 1) {
+            const a = ri(2, 9), b = ri(3, 10), c = ri(2, 7);
+            return { q: `<span class="math">(${a} + ${b}) · ${c}</span> işleminin sonucu kaçtır?`, a: trNum((a + b) * c) };
+          } else {
+            const c = ri(2, 8), q = ri(3, 11), a = ri(5, 20);
+            return { q: `<span class="math">${a} + ${c * q} ÷ ${c}</span> işleminin sonucu kaçtır?`, a: trNum(a + q) };
+          }
+        } else if (diff === 'medium') {
+          if (type === 0) {
+            const a = ri(2, 6), b = ri(2, 8), c = ri(2, 5);
+            return { q: `<span class="math">${a}<sup>2</sup> + ${b} · ${c}</span> işleminin sonucu kaçtır?`, a: trNum(a * a + b * c) };
+          } else if (type === 1) {
+            const d = ri(2, 7), q = ri(3, 12), a = ri(3, 9), b = ri(2, 6);
+            return { q: `<span class="math">${d * q} ÷ ${d} + ${a} · ${b}</span> işleminin sonucu kaçtır?`, a: trNum(q + a * b) };
+          } else {
+            const a = ri(12, 30), b = ri(2, 6), c = ri(2, 4);
+            const res = a + b * (c + 3) - 4;
+            return { q: `<span class="math">${a} + ${b} · (${c} + 3) − 4</span> işleminin sonucu kaçtır?`, a: trNum(res) };
+          }
+        } else {
+          if (type === 0) {
+            const a = ri(2, 5), b = ri(2, 4), c = ri(3, 9), d = ri(2, 6);
+            const val = a ** 3 - b ** 2 + c * d;
+            return { q: `<span class="math">${a}<sup>3</sup> − ${b}<sup>2</sup> + ${c} · ${d}</span> işleminin sonucu kaçtır?`, a: trNum(val) };
+          } else if (type === 1) {
+            const k = ri(2, 5), m = ri(3, 9), n = ri(2, 5);
+            const div = k * m;
+            return { q: `<span class="math">(${div} ÷ ${k} + ${n}<sup>2</sup>) · 2 − ${m}</span> işleminin sonucu kaçtır?`, a: trNum((m + n * n) * 2 - m) };
+          } else {
+            const a = ri(2, 6), b = ri(3, 8), c = ri(2, 5);
+            return { q: `<span class="math">[(${a} + ${b}) · ${c} − ${a}<sup>2</sup>] + 10</span> işleminin sonucu kaçtır?`, a: trNum((a + b) * c - a * a + 10) };
+          }
+        }
+      },
+    },
+    {
+      id: 'kesirler-5', grade: 5, code: 'MAT.5.1.3', topicId: 'mat-5-1-3',
+      title: 'Kesirlerle Toplama, Çıkarma ve Denk Kesirler',
+      animName: 'Kesir Gösterimleri',
+      gen: (diff) => {
+        const type = ri(0, 2);
+        if (diff === 'easy') {
+          const d = pick([4, 5, 6, 8, 10, 12]);
+          const a = ri(1, d - 1), b = ri(1, d - 1);
+          if (type === 0) {
+            return { q: `${fracHtml(a, d)} + ${fracHtml(b, d)} işleminin en sade sonucu nedir?`, a: simpFrac(a + b, d) };
+          } else if (type === 1) {
+            const big = Math.max(a, b), sm = Math.min(a, b);
+            const n1 = big === sm ? big + 1 : big;
+            return { q: `${fracHtml(n1, d)} − ${fracHtml(sm, d)} işleminin en sade sonucu nedir?`, a: simpFrac(n1 - sm, d) };
+          } else {
+            const k = ri(2, 5), baseD = pick([3, 4, 5, 6]), baseN = ri(1, baseD - 1);
+            return { q: `${fracHtml(baseN, baseD)} = ${fracHtml('▲', baseD * k)} eşitliğinde <span class="math">▲</span> kaçtır?`, a: trNum(baseN * k) };
+          }
+        } else if (diff === 'medium') {
+          const d1 = pick([2, 3, 4, 5, 6]), mult = pick([2, 3, 4]);
+          const d2 = d1 * mult;
+          const a = ri(1, d1 - 1), b = ri(1, d2 - 1);
+          if (type === 0) {
+            return { q: `${fracHtml(a, d1)} + ${fracHtml(b, d2)} işleminin en sade sonucu nedir?`, a: simpFrac(a * mult + b, d2) };
+          } else if (type === 1) {
+            const n1 = a * mult + ri(2, 5);
+            return { q: `${fracHtml(n1, d2)} − ${fracHtml(a, d1)} işleminin en sade sonucu nedir?`, a: simpFrac(n1 - a * mult, d2) };
+          } else {
+            const tam = ri(1, 5), d = pick([3, 4, 5, 6]), n = ri(1, d - 1);
+            return { q: `<span class="math">${tam}</span>${fracHtml(n, d)} tam sayılı kesrinin bileşik kesir karşılığı nedir?`, a: fracHtml(tam * d + n, d) };
+          }
+        } else {
+          const d1 = pick([3, 4, 5, 6]), d2 = pick([4, 6, 8, 9].filter(x => x !== d1));
+          const a = ri(1, d1 + 2), b = ri(1, d2 + 1);
+          if (type === 0) {
+            return { q: `${fracHtml(a, d1)} + ${fracHtml(b, d2)} işleminin en sade sonucu nedir?`, a: simpFrac(a * d2 + b * d1, d1 * d2) };
+          } else if (type === 1) {
+            const whole = ri(2, 5);
+            return { q: `<span class="math">${whole}</span> − ${fracHtml(a, d1)} işleminin sonucu nedir?`, a: simpFrac(whole * d1 - a, d1) };
+          } else {
+            const payda = pick([4, 5, 6, 8]), pay = ri(1, payda - 1), sayi = payda * ri(4, 15);
+            return { q: `<span class="math">${sayi}</span> sayısının ${fracHtml(pay, payda)} kesri kadarı kaçtır?`, a: trNum((sayi / payda) * pay) };
+          }
+        }
+      },
+    },
+    {
+      id: 'carpan-bolunebilme', grade: 6, code: 'MAT.6.1.2', topicId: 'mat-6-1-2',
+      title: 'Çarpanlar, Asal Sayılar ve Bölünebilme',
+      animName: 'Bölünebilme Kuralları',
+      gen: (diff) => {
+        const type = ri(0, 2);
+        if (diff === 'easy') {
+          if (type === 0) {
+            const n = pick([12, 16, 18, 20, 24, 28, 30, 36]);
+            const divs = [];
+            for (let i = 1; i <= n; i++) if (n % i === 0) divs.push(i);
+            return { q: `<span class="math">${n}</span> sayısının kaç tane doğal sayı çarpanı vardır?`, a: trNum(divs.length) };
+          } else if (type === 1) {
+            const a = ri(2, 8), b = ri(1, 9);
+            const need = (3 - ((a + b) % 3)) % 3;
+            const opts = [];
+            for (let x = need; x <= 9; x += 3) opts.push(x);
+            return { q: `<span class="math">${a}${b}▲</span> üç basamaklı sayısı <b>3</b> ile tam bölündüğüne göre <span class="math">▲</span>’nın alabileceği en büyük rakam kaçtır?`, a: trNum(Math.max(...opts)) };
+          } else {
+            const p = pick([24, 30, 36, 40, 42, 45, 50, 60]);
+            const primes = [];
+            let rem = p;
+            for (let k = 2; k <= rem; k++) {
+              if (rem % k === 0) { primes.push(k); while (rem % k === 0) rem /= k; }
+            }
+            return { q: `<span class="math">${p}</span> sayısının farklı asal çarpanlarının toplamı kaçtır?`, a: trNum(primes.reduce((s, v) => s + v, 0)) };
+          }
+        } else if (diff === 'medium') {
+          if (type === 0) {
+            const a = ri(3, 8), b = ri(1, 9);
+            const sum = a + b;
+            const r = (9 - (sum % 9)) % 9;
+            return { q: `<span class="math">${a}${b}■</span> sayısı <b>9</b> ile tam bölündüğüne göre <span class="math">■</span>’nin en küçük rakam değeri kaçtır?`, a: trNum(r) };
+          } else if (type === 1) {
+            const a = ri(2, 7), c = pick([0, 2, 4, 6, 8]);
+            const rem = (a + c) % 3;
+            const vals = [];
+            for (let x = 0; x <= 9; x++) if ((rem + x) % 3 === 0) vals.push(x);
+            return { q: `<span class="math">${a}▲${c}</span> üç basamaklı sayısı <b>6</b> ile tam bölündüğüne göre <span class="math">▲</span>’nın alabileceği değerler toplamı kaçtır?`, a: trNum(vals.reduce((s, v) => s + v, 0)) };
+          } else {
+            const n = pick([48, 54, 60, 72, 84, 90, 96]);
+            let rem = n, cnt = 0;
+            for (let k = 2; k <= rem; k++) {
+              while (rem % k === 0) { cnt++; rem /= k; }
+            }
+            return { q: `<span class="math">${n}</span> sayısı asal çarpanlarına ayrıldığında üstler toplamı (toplam asal çarpan adedi) kaç olur?`, a: trNum(cnt) };
+          }
+        } else {
+          if (type === 0) {
+            const a = ri(2, 8), b = ri(1, 9);
+            // 4 ile tam bölünme: b ve son rakam 4'ün katı
+            const vals = [];
+            for (let x = 0; x <= 9; x++) if ((b * 10 + x) % 4 === 0) vals.push(x);
+            return { q: `<span class="math">${a}${b}▲</span> üç basamaklı sayısı <b>4</b> ile tam bölündüğüne göre <span class="math">▲</span>’nın alabileceği rakamların toplamı kaçtır?`, a: trNum(vals.reduce((s, v) => s + v, 0)) };
+          } else if (type === 1) {
+            const x = pick([3, 4, 5, 6]), y = pick([4, 5, 6, 8].filter(k => k !== x));
+            const L = lcm(x, y);
+            const k = ri(2, 4);
+            const ans = L * k + 1;
+            return { q: `<span class="math">${x}</span> ve <span class="math">${y}</span> ile bölündüğünde <b>1</b> kalanını veren, <span class="math">${L * k - 2}</span>’den büyük en küçük doğal sayı kaçtır?`, a: trNum(ans) };
+          } else {
+            const a = ri(2, 8), b = ri(1, 9);
+            // 5 ve 3 ile tam bölünen (son rakam 5 olsun, tek sayı şartı ile!)
+            const vals = [];
+            for (let x = 0; x <= 9; x++) if ((a + x + 5) % 3 === 0) vals.push(x);
+            return { q: `<span class="math">${a}▲5</span> tek sayısı <b>15</b> ile tam bölündüğüne göre <span class="math">▲</span>’nın alabileceği değerlerin toplamı kaçtır?`, a: trNum(vals.reduce((s, v) => s + v, 0)) };
+          }
+        }
+      },
+    },
+    {
+      id: 'ondalik-yuzde-6', grade: 6, code: 'MAT.6.1.8', topicId: 'mat-6-1-8',
+      title: 'Kesir, Ondalık ve Yüzde Dönüşümleri',
+      animName: 'Kesir, Ondalık ve Yüzde',
+      gen: (diff) => {
+        const type = ri(0, 2);
+        if (diff === 'easy') {
+          if (type === 0) {
+            const pct = pick([10, 20, 25, 40, 50, 75, 80]);
+            const base = pick([40, 60, 80, 100, 120, 200]);
+            return { q: `<span class="math">${base}</span> sayısının <b>%${pct}</b>’i kaçtır?`, a: trNum((base * pct) / 100) };
+          } else if (type === 1) {
+            const pair = pick([[1,4,25],[3,4,75],[1,5,20],[2,5,40],[3,5,60],[4,5,80],[3,10,30],[7,10,70],[9,20,45],[11,25,44]]);
+            return { q: `${fracHtml(pair[0], pair[1])} kesrinin yüzde (%) gösterimi nedir?`, a: `%${pair[2]}` };
+          } else {
+            const a = ri(12, 85) / 10, b = ri(11, 65) / 10;
+            return { q: `<span class="math">${trNum(a)} + ${trNum(b)}</span> ondalık toplama işleminin sonucu kaçtır?`, a: trNum(Number((a + b).toFixed(2))) };
+          }
+        } else if (diff === 'medium') {
+          if (type === 0) {
+            const pct = pick([15, 20, 25, 30, 35, 40]);
+            const price = pick([120, 160, 200, 240, 300, 400]);
+            return { q: `<span class="math">${price} TL</span>’lik bir ürüne <b>%${pct}</b> indirim yapılırsa yeni fiyatı kaç TL olur?`, a: `${trNum(price * (100 - pct) / 100)} TL` };
+          } else if (type === 1) {
+            const a = ri(12, 45) / 10, b = ri(2, 9);
+            return { q: `<span class="math">${trNum(a)} · ${b}</span> çarpımının sonucu kaçtır?`, a: trNum(Number((a * b).toFixed(2))) };
+          } else {
+            const pct = pick([20, 25, 40, 50]);
+            const part = pct * ri(2, 7) / 5;
+            const full = (part * 100) / pct;
+            return { q: `<b>%${pct}</b>’i <span class="math">${trNum(part)}</span> olan sayının tamamı kaçtır?`, a: trNum(full) };
+          }
+        } else {
+          if (type === 0) {
+            const p = pick([200, 300, 400, 500]), inc = pick([10, 20, 25]), dec = pick([10, 20]);
+            const res = p * (1 + inc / 100) * (1 - dec / 100);
+            return { q: `<span class="math">${p} TL</span>’lik ürüne önce <b>%${inc}</b> zam, ardından yeni fiyat üzerinden <b>%${dec}</b> indirim yapılıyor. Son fiyat kaç TL’dir?`, a: `${trNum(Number(res.toFixed(2)))} TL` };
+          } else if (type === 1) {
+            const d = pick([0.2, 0.4, 0.5, 0.25]), q = ri(6, 28);
+            const num = Number((d * q).toFixed(2));
+            return { q: `<span class="math">${trNum(num)} ÷ ${trNum(d)}</span> işleminin sonucu kaçtır?`, a: trNum(q) };
+          } else {
+            const a = ri(12, 35) / 10, b = ri(12, 25) / 10;
+            return { q: `<span class="math">${trNum(a)} · ${trNum(b)}</span> işleminin sonucu kaçtır?`, a: trNum(Number((a * b).toFixed(2))) };
+          }
+        }
+      },
+    },
+    {
+      id: 'cebirsel-6', grade: 6, code: 'MAT.6.2.1', topicId: 'mat-6-2-1',
+      title: 'Cebirsel İfadeler ve Değer Hesaplama',
+      animName: 'Cebirsel İfadeler',
+      gen: (diff) => {
+        const type = ri(0, 2);
+        if (diff === 'easy') {
+          const k = ri(2, 7), c = ri(1, 15), x = ri(2, 9);
+          if (type === 0) {
+            return { q: `<span class="math">${k}x + ${c}</span> cebirsel ifadesinin <span class="math">x = ${x}</span> için değeri kaçtır?`, a: trNum(k * x + c) };
+          } else if (type === 1) {
+            const m = ri(3, 9), n = ri(1, m - 1);
+            return { q: `<span class="math">${m}x − ${n}</span> cebirsel ifadesinin <span class="math">x = ${x}</span> için değeri kaçtır?`, a: trNum(m * x - n) };
+          } else {
+            const a = ri(2, 7), b = ri(2, 8);
+            return { q: `<span class="math">${a}x + ${b}x</span> cebirsel ifadesinin en sade hâli nedir?`, a: `${a + b}x` };
+          }
+        } else if (diff === 'medium') {
+          if (type === 0) {
+            const a = ri(2, 6), b = ri(1, 9), x = ri(2, 7), y = ri(2, 6);
+            return { q: `<span class="math">${a}x + ${b}y − 4</span> ifadesinin <span class="math">x = ${x}, y = ${y}</span> için değeri kaçtır?`, a: trNum(a * x + b * y - 4) };
+          } else if (type === 1) {
+            const a = ri(2, 5), b = ri(2, 7), c = ri(1, 6);
+            return { q: `<span class="math">${a}(x + ${b})${signedX(c)}</span> ifadesinin en sade hâli nedir?`, a: `${a + c}x + ${a * b}` };
+          } else {
+            const k = ri(2, 5), m = ri(3, 11);
+            return { q: `Bir sayının <b>${k} katının ${m} fazlası</b> cebirsel olarak nasıl yazılır? (Sayı = x)`, a: `${k}x + ${m}` };
+          }
+        } else {
+          if (type === 0) {
+            const a = ri(2, 5), b = ri(2, 6), c = ri(2, 4), d = ri(1, 5);
+            const coeff = a * b - c;
+            const cons = a * d + 2 * c;
+            return { q: `<span class="math">${a}(${b}x + ${d}) − ${c}(x − 2)</span> ifadesinin en sade hâli nedir?`, a: `${leadX(coeff)}${signedConst(cons)}` };
+          } else if (type === 1) {
+            const a = ri(2, 5), b = ri(1, 6), x = ri(2, 5);
+            return { q: `<span class="math">${a}x<sup>2</sup>${signedX(-b)} + 5</span> ifadesinin <span class="math">x = ${x}</span> için değeri kaçtır?`, a: trNum(a * x * x - b * x + 5) };
+          } else {
+            const first = ri(3, 12), step = ri(2, 7), n = ri(6, 12);
+            return { q: `İlk terimi <span class="math">${first}</span>, artış miktarı <span class="math">${step}</span> olan sayı örüntüsünün <b>${n}. terimi</b> kaçtır?`, a: trNum(first + (n - 1) * step) };
+          }
+        }
+      },
+    },
+    {
+      id: 'tam-sayilar-7', grade: 7, code: 'MAT.7.1.1', topicId: 'mat-7-1-1',
+      title: 'Tam Sayılarla Dört İşlem ve Mutlak Değer',
+      animName: 'Sayı Kümeleri ve Mutlak Değer',
+      gen: (diff, slot) => {
+        const type = pickType(slot, diff === 'hard' ? 3 : 4);
+        if (diff === 'easy') {
+          const a = ri(-15, 15) || -4, b = ri(-12, -2);
+          if (type === 0) return { q: `<span class="math">${par(a)} + ${par(b)}</span> işleminin sonucu kaçtır?`, a: trNum(a + b) };
+          if (type === 1) return { q: `<span class="math">${par(a)} − ${par(b)}</span> işleminin sonucu kaçtır?`, a: trNum(a - b) };
+          if (type === 2) {
+            const x = ri(-9, -2), y = ri(-8, 7) || 3;
+            return { q: `<span class="math">${par(x)} · ${par(y)}</span> çarpımı kaçtır?`, a: trNum(x * y) };
+          }
+          const k = ri(-18, -3), m = ri(-10, -2);
+          return { q: `<span class="math">|${trNum(k)}| + |${trNum(m)}|</span> toplamı kaçtır?`, a: trNum(Math.abs(k) + Math.abs(m)) };
+        } else if (diff === 'medium') {
+          if (type === 0) {
+            const a = ri(-9, -2), b = ri(2, 6), c = ri(-12, -3);
+            return { q: `<span class="math">${par(a)} · ${b} − ${par(c)}</span> işleminin sonucu kaçtır?`, a: trNum(a * b - c) };
+          } else if (type === 1) {
+            const d = pick([-6, -5, -4, -3, -2]), q = ri(-9, 9) || -4, c = ri(-8, 8) || 5;
+            return { q: `<span class="math">${par(d * q)} ÷ ${par(d)} + ${par(c)}</span> işleminin sonucu kaçtır?`, a: trNum(q + c) };
+          } else if (type === 2) {
+            const b = pick([-3, -2, -4]), e = pick([2, 3]), k = ri(-8, 8) || 4;
+            return { q: `<span class="math">${powHtml(b, e)} + ${par(k)}</span> işleminin sonucu kaçtır?`, a: trNum(b ** e + k) };
+          } else {
+            const a = ri(-14, -4), b = ri(3, 11), c = ri(2, 9);
+            return { q: `<span class="math">|${trNum(a)} + ${b}| − |${trNum(-c)}|</span> işleminin sonucu kaçtır?`, a: trNum(Math.abs(a + b) - c) };
+          }
+        } else {
+          if (type === 0) {
+            const a = pick([-3, -2]), b = pick([-4, -2, -3]);
+            const res = (a ** 3) - (b ** 2) + (-(2 ** 2));
+            return { q: `<span class="math">${powHtml(a, 3)} − ${powHtml(b, 2)} − 2<sup>2</sup></span> işleminin sonucu kaçtır?`, a: trNum(res) };
+          } else if (type === 1) {
+            const a = ri(-8, -2), b = ri(-6, -2), c = ri(2, 5), d = ri(-9, -3);
+            return { q: `<span class="math">[${par(a)} − ${par(b)}] · ${par(-c)} + ${par(d)}</span> işleminin sonucu kaçtır?`, a: trNum((a - b) * (-c) + d) };
+          } else {
+            const div = pick([-4, -3, -2]), q = ri(-7, -2), m = ri(-5, -2);
+            return { q: `<span class="math">(${trNum(div * q)} ÷ ${par(div)}) − ${par(m)} · ${par(-3)}</span> işleminin sonucu kaçtır?`, a: trNum(q - m * (-3)) };
+          }
+        }
+      },
+    },
+    {
+      id: 'rasyonel-7', grade: 7, code: 'MAT.7.1.4', topicId: 'mat-7-1-4',
+      title: 'Çok Adımlı Rasyonel Sayı İşlemleri',
+      animName: 'Çok Adımlı İşlemler',
+      gen: (diff, slot) => {
+        const type = pickType(slot, 3);
+        if (diff === 'easy') {
+          const d1 = pick([3, 4, 5, 6, 7]), d2 = pick([3, 4, 5, 6]);
+          const a = coprimeNum(d1, -5, 5), b = coprimeNum(d1, -5, 5);
+          const b2 = coprimeNum(d2, -5, 5);
+          const fmtF = (n, d) => (n < 0 ? `(−${fracHtml(Math.abs(n), d)})` : fracHtml(n, d));
+          if (type === 0) return { q: `${a < 0 ? `−${fracHtml(Math.abs(a), d1)}` : fracHtml(a, d1)} + ${fmtF(b, d1)} işleminin en sade sonucu nedir?`, a: simpFrac(a + b, d1) };
+          if (type === 1) return { q: `${a < 0 ? `−${fracHtml(Math.abs(a), d1)}` : fracHtml(a, d1)} · ${fmtF(b2, d2)} çarpımının en sade sonucu nedir?`, a: simpFrac(a * b2, d1 * d2) };
+          return { q: `${a < 0 ? `−${fracHtml(Math.abs(a), d1)}` : fracHtml(a, d1)} ÷ ${fmtF(b2, d2)} bölümünün en sade sonucu nedir?`, a: simpFrac(a * d2, d1 * b2) };
+        } else if (diff === 'medium') {
+          const a = pick([2, 3, 4, 5]), b = ri(1, a - 1), c = pick([2, 3, 4]);
+          if (type === 0) {
+            return { q: `(1 + ${fracHtml(b, a)}) · ${fracHtml(a, c)} işleminin en sade sonucu nedir?`, a: simpFrac(a + b, c) };
+          } else if (type === 1) {
+            return { q: `(1 − ${fracHtml(b, a)}) ÷ ${fracHtml(a - b, c)} işleminin sonucu nedir?`, a: simpFrac(c, a) };
+          } else {
+            const n = pick([-3, -2, 2, 3]), d = pick([2, 3, 4]);
+            return { q: `(${fracHtml(n, d)})<sup>2</sup> + ${fracHtml(1, d * d)} işleminin sonucu nedir?`, a: simpFrac(n * n + 1, d * d) };
+          }
+        } else {
+          if (type === 0) {
+            // 1 + 1 / (1 + 1/k)
+            const k = ri(2, 5);
+            // 1 + 1/k = (k+1)/k => 1 / (...) = k/(k+1) => 1 + k/(k+1) = (2k+1)/(k+1)
+            return { q: `<span class="math">1 + </span>${fracHtml('1', `1 + ${fracHtml(1, k)}`)} çok adımlı işleminin sonucu nedir?`, a: simpFrac(2 * k + 1, k + 1) };
+          } else if (type === 1) {
+            const k = ri(2, 6);
+            // 2 - 1 / (1 - 1/k) = 2 - k/(k-1) = (k-2)/(k-1)
+            return { q: `<span class="math">2 − </span>${fracHtml('1', `1 − ${fracHtml(1, k)}`)} işleminin sonucu nedir?`, a: simpFrac(k - 2, k - 1) };
+          } else {
+            const d = pick([2, 3, 4, 5]);
+            return { q: `(1 − ${fracHtml(1, d)}) · (1 − ${fracHtml(1, d + 1)}) · (1 − ${fracHtml(1, d + 2)}) çarpımı kaçtır?`, a: simpFrac(d - 1, d + 2) };
+          }
+        }
+      },
+    },
+    {
+      id: 'denklemler-7', grade: 7, code: 'MAT.7.2.2', topicId: 'mat-7-2-2',
+      title: 'Birinci Dereceden Bir Bilinmeyenli Denklemler',
+      animName: 'Denge Terazisi Denklem Çözümü',
+      gen: (diff, slot) => {
+        const type = pickType(slot, 3);
+        if (diff === 'easy') {
+          const x = ri(2, 12), a = ri(2, 7), b = ri(1, 15);
+          if (type === 0) return { q: `<span class="math">${a}x + ${b} = ${a * x + b}</span> denkleminde <span class="math">x</span> kaçtır?`, a: trNum(x) };
+          if (type === 1) return { q: `<span class="math">${a}x − ${b} = ${a * x - b}</span> denkleminde <span class="math">x</span> kaçtır?`, a: trNum(x) };
+          return { q: `${fracHtml('x', a)} + ${b} = ${x + b} denkleminde <span class="math">x</span> kaçtır?`, a: trNum(a * x) };
+        } else if (diff === 'medium') {
+          const x = ri(-6, 9) || 4;
+          if (type === 0) {
+            const a = ri(4, 9), c = ri(1, a - 2), b = ri(-9, 10) || 3;
+            const d = (a - c) * x + b;
+            return { q: `<span class="math">${linExpr(a, b)} = ${linExpr(c, d)}</span> ise <span class="math">x</span> kaçtır?`, a: trNum(x) };
+          } else if (type === 1) {
+            const a = ri(2, 6), b = ri(-5, 6) || 3;
+            const rhs = a * (x + b);
+            return { q: `<span class="math">${a}(x${signedConst(b)}) = ${trNum(rhs)}</span> denkleminde <span class="math">x</span> kaçtır?`, a: trNum(x) };
+          } else {
+            const a = ri(2, 5), sol = ri(4, 14);
+            const sub = ri(2, Math.min(9, (a - 1) * sol - 1));
+            const add = (a - 1) * sol - sub;
+            return { q: `Hangi sayının <b>${a} katının ${sub} eksiği</b>, aynı sayının <b>${add} fazlasına</b> eşittir?`, a: trNum(sol) };
+          }
+        } else {
+          const x = ri(-5, 8) || 3;
+          if (type === 0) {
+            const a = ri(2, 5), b = ri(1, 5), c = ri(2, 4), d = ri(1, 4);
+            const rhs = a * (x + b) - c * (x - d);
+            const coef = a - c;
+            if (coef === 0) {
+              return { q: `<span class="math">5(x + ${b}) − 2(x − ${d}) = ${trNum(5*(x+b)-2*(x-d))}</span> ise <span class="math">x</span> kaçtır?`, a: trNum(x) };
+            }
+            return { q: `<span class="math">${a}(x + ${b}) − ${c}(x − ${d}) = ${trNum(rhs)}</span> ise <span class="math">x</span> kaçtır?`, a: trNum(x) };
+          } else if (type === 1) {
+            const d1 = pick([2, 3, 4]), d2 = pick([3, 4, 6].filter(v => v !== d1));
+            const k = ri(1, 4);
+            const sol = d1 * d2 * k;
+            const rhs = sol / d1 + sol / d2;
+            return { q: `${fracHtml('x', d1)} + ${fracHtml('x', d2)} = ${rhs} denkleminde <span class="math">x</span> kaçtır?`, a: trNum(sol) };
+          } else {
+            const d = pick([2, 3, 4]), k = ri(2, 6);
+            const sol = d * k - 1;
+            const rhs = k + ri(2, 7);
+            const c = rhs - k;
+            return { q: `${fracHtml('x + 1', d)} + ${c} = ${rhs} denkleminde <span class="math">x</span> kaçtır?`, a: trNum(sol) };
+          }
+        }
+      },
+    },
+    {
+      id: 'uslu-ifadeler-8', grade: 8, code: 'MAT.8.1.1', topicId: 'mat-8-1-1',
+      title: 'Üslü İfadeler ve Bilimsel Gösterim (LGS)',
+      animName: 'Üslü İfadelerde Çarpma',
+      gen: (diff) => {
+        const type = ri(0, 2);
+        if (diff === 'easy') {
+          const b = pick([2, 3, 5, 7]);
+          if (type === 0) {
+            const e1 = ri(2, 7), e2 = ri(2, 6);
+            return { q: `<span class="math">${b}<sup>${e1}</sup> · ${b}<sup>${e2}</sup></span> çarpımını tek üslü ifade olarak yazınız.`, a: `${b}<sup>${e1 + e2}</sup>` };
+          } else if (type === 1) {
+            const e1 = ri(7, 13), e2 = ri(2, 6);
+            return { q: `${fracHtml(`${b}<sup>${e1}</sup>`, `${b}<sup>${e2}</sup>`)} bölümünü tek üslü ifade olarak yazınız.`, a: `${b}<sup>${e1 - e2}</sup>` };
+          } else {
+            const e1 = ri(2, 4), e2 = ri(2, 5);
+            return { q: `<span class="math">(${b}<sup>${e1}</sup>)<sup>${e2}</sup></span> ifadesinin eşiti nedir?`, a: `${b}<sup>${e1 * e2}</sup>` };
+          }
+        } else if (diff === 'medium') {
+          if (type === 0) {
+            const e1 = ri(3, 6), e2 = ri(2, 5);
+            // 4^e1 * 8^e2 = 2^(2e1 + 3e2)
+            return { q: `<span class="math">4<sup>${e1}</sup> · 8<sup>${e2}</sup></span> çarpımı <span class="math">2</span> tabanında nasıl yazılır?`, a: `2<sup>${2 * e1 + 3 * e2}</sup>` };
+          } else if (type === 1) {
+            const e1 = ri(-5, -2), e2 = ri(4, 9);
+            const b = pick([2, 3, 5]);
+            return { q: `<span class="math">${b}<sup>${trNum(e1)}</sup> · ${b}<sup>${e2}</sup></span> işleminin sonucu nedir?`, a: `${b}<sup>${trNum(e1 + e2)}</sup>` };
+          } else {
+            const lead = ri(12, 89), zeros = ri(4, 8);
+            const raw = lead * (10 ** zeros);
+            return { q: `<span class="math">${raw.toLocaleString('tr-TR')}</span> sayısının <b>bilimsel gösterimi</b> nedir?`, a: `${trNum(lead / 10)} · 10<sup>${zeros + 1}</sup>` };
+          }
+        } else {
+          if (type === 0) {
+            const e = ri(3, 6);
+            // 2^(e+2) * 5^e = 4 * 10^e => e+1 basamaklı
+            const k = ri(1, 3);
+            const prod = (2 ** k);
+            return { q: `<span class="math">2<sup>${e + k}</sup> · 5<sup>${e}</sup></span> çarpımı kaç basamaklı bir doğal sayıdır?`, a: `${e + String(prod).length} basamaklı` };
+          } else if (type === 1) {
+            const e1 = ri(4, 8), e2 = ri(2, 5), e3 = ri(2, 4);
+            // (9^e1 * 27^e2) / 3^e3 = 3^(2e1 + 3e2 - e3)
+            return { q: `${fracHtml(`9<sup>${e1}</sup> · 27<sup>${e2}</sup>`, `3<sup>${e3}</sup>`)} işleminin sonucu <span class="math">3</span> tabanında kaçtır?`, a: `3<sup>${2 * e1 + 3 * e2 - e3}</sup>` };
+          } else {
+            const e = ri(5, 11);
+            // 4 tane 2^e toplamı = 2^(e+2)
+            return { q: `<span class="math">2<sup>${e}</sup> + 2<sup>${e}</sup> + 2<sup>${e}</sup> + 2<sup>${e}</sup></span> toplamı hangi üslü ifadeye eşittir?`, a: `2<sup>${e + 2}</sup>` };
+          }
+        }
+      },
+    },
+    {
+      id: 'karekok-8', grade: 8, code: 'MAT.8.1.2', topicId: 'mat-8-1-2',
+      title: 'Kareköklü İfadeler ve İşlemler (LGS)',
+      animName: 'Tam Kare Olmayan Sayılar',
+      gen: (diff) => {
+        const type = ri(0, 2);
+        const core = pick([2, 3, 5, 6, 7]);
+        if (diff === 'easy') {
+          if (type === 0) {
+            const k = ri(2, 6);
+            return { q: `${radHtml(k * k * core)} ifadesini <span class="math">a√b</span> şeklinde yazınız.`, a: `${k}${radHtml(core)}` };
+          } else if (type === 1) {
+            const a = ri(3, 12), b = ri(2, 11);
+            return { q: `${radHtml(a * a)} + ${radHtml(b * b)} işleminin sonucu kaçtır?`, a: trNum(a + b) };
+          } else {
+            const n = ri(10, 95);
+            const lo = Math.floor(Math.sqrt(n));
+            const target = lo * lo === n ? n + 2 : n;
+            const l2 = Math.floor(Math.sqrt(target));
+            return { q: `${radHtml(target)} sayısı hangi iki ardışık tam sayı arasındadır?`, a: `${l2} ile ${l2 + 1}` };
+          }
+        } else if (diff === 'medium') {
+          if (type === 0) {
+            const k1 = ri(2, 5), k2 = ri(2, 5);
+            return { q: `${radHtml(k1 * k1 * core)} + ${radHtml(k2 * k2 * core)} işleminin sonucu nedir?`, a: `${k1 + k2}${radHtml(core)}` };
+          } else if (type === 1) {
+            const k1 = ri(4, 7), k2 = ri(1, k1 - 1);
+            return { q: `${radHtml(k1 * k1 * core)} − ${radHtml(k2 * k2 * core)} işleminin sonucu nedir?`, a: `${k1 - k2 === 1 ? '' : k1 - k2}${radHtml(core)}` };
+          } else {
+            const a = ri(2, 5), b = ri(2, 5), c1 = pick([2, 3, 5]), c2 = pick([2, 3, 5]);
+            return { q: `<span class="math">${a}</span>${radHtml(c1)} · <span class="math">${b}</span>${radHtml(c2)} çarpımının en sade sonucu nedir?`, a: simpSqrt(a * a * b * b * c1 * c2) };
+          }
+        } else {
+          if (type === 0) {
+            const k1 = ri(2, 5), k2 = ri(2, 4), k3 = ri(1, 3);
+            const sum = k1 + k2 - k3;
+            return { q: `${radHtml(k1*k1*core)} + ${radHtml(k2*k2*core)} − ${radHtml(k3*k3*core)} işleminin sonucu nedir?`, a: sum === 0 ? '0' : `${sum === 1 ? '' : sum}${radHtml(core)}` };
+          } else if (type === 1) {
+            const a = ri(2, 6), b = ri(2, 5);
+            const num = a * a * b * b * core;
+            return { q: `${fracHtml(radHtml(num), `${b}${radHtml(core)}`)} bölümünün sonucu kaçtır?`, a: trNum(a) };
+          } else {
+            const a = ri(2, 6), b = ri(1, 5);
+            // sqrt(0.04) tarzı ondalık karekök
+            const n1 = pick([4, 9, 16, 25, 36, 49, 64, 81]);
+            const n2 = pick([4, 9, 16, 25, 36, 49, 64, 81]);
+            const res = (Math.sqrt(n1) + Math.sqrt(n2)) / 10;
+            return { q: `${radHtml('0,' + String(n1).padStart(2, '0'))} + ${radHtml('0,' + String(n2).padStart(2, '0'))} toplamı kaçtır?`, a: trNum(Number(res.toFixed(1))) };
+          }
+        }
+      },
+    },
+    {
+      id: 'egim-dogrusal-8', grade: 8, code: 'MAT.8.2.2', topicId: 'mat-8-2-2',
+      title: 'Doğrusal Denklemler ve Eğim (LGS)',
+      animName: 'Eğim',
+      gen: (diff, slot) => {
+        const type = pickType(slot, 3);
+        if (diff === 'easy') {
+          if (type === 0) {
+            const dy = ri(2, 12), dx = ri(2, 10);
+            return { q: `Dikey uzunluğu <span class="math">${dy} m</span>, yatay uzunluğu <span class="math">${dx} m</span> olan rampanın eğimi en sade kesir olarak kaçtır?`, a: simpFrac(dy, dx) };
+          } else if (type === 1) {
+            const m = ri(-6, 7) || 3, n = ri(-9, 9) || 4;
+            return { q: `<span class="math">y = ${linExpr(m, n)}</span> doğrusunun eğimi kaçtır?`, a: trNum(m) };
+          } else {
+            const m = ri(2, 6), n = ri(-5, 8) || 3, x = ri(1, 6);
+            return { q: `<span class="math">y = ${linExpr(m, n)}</span> doğrusunun üzerindeki <span class="math">A(${x}, k)</span> noktası için <span class="math">k</span> kaçtır?`, a: trNum(m * x + n) };
+          }
+        } else if (diff === 'medium') {
+          if (type === 0) {
+            const a = ri(2, 9), b = pick([2, 3, 4, 5, 6]), c = ri(4, 18);
+            return { q: `<span class="math">${a}x + ${b}y = ${c}</span> doğrusunun eğimi kaçtır?`, a: simpFrac(-a, b) };
+          } else if (type === 1) {
+            const a = ri(2, 8), b = pick([2, 3, 4, 5]), c = ri(3, 15);
+            return { q: `<span class="math">${a}x − ${b}y + ${c} = 0</span> doğrusunun eğimi kaçtır?`, a: simpFrac(a, b) };
+          } else {
+            const a = ri(2, 5), b = ri(2, 5), k = ri(2, 4);
+            const c = a * b * k;
+            return { q: `<span class="math">${a}x + ${b}y = ${c}</span> doğrusunun eksenleri kestiği noktaların koordinatları toplamı (x-kesen + y-kesen) kaçtır?`, a: trNum(c / a + c / b) };
+          }
+        } else {
+          if (type === 0) {
+            const x1 = ri(-4, 4), y1 = ri(-4, 4), dx = ri(2, 6), dy = ri(-8, 8) || 4;
+            return { q: `<span class="math">A(${trNum(x1)}, ${trNum(y1)})</span> ve <span class="math">B(${trNum(x1 + dx)}, ${trNum(y1 + dy)})</span> noktalarından geçen doğrunun eğimi kaçtır?`, a: simpFrac(dy, dx) };
+          } else if (type === 1) {
+            const m = ri(2, 5), k = ri(1, 6);
+            return { q: `<span class="math">(a − ${k})x − 2y + 7 = 0</span> doğrusunun eğimi <span class="math">${m}</span> olduğuna göre <span class="math">a</span> kaçtır?`, a: trNum(2 * m + k) };
+          } else {
+            const a = pick([3, 4, 5, 6]), b = pick([2, 3, 4, 5]);
+            const xInt = a, yInt = b;
+            return { q: `Eksenleri <span class="math">(${xInt}, 0)</span> ve <span class="math">(0, ${yInt})</span> noktalarında kesen doğru ile eksenler arasında kalan üçgenin alanı kaç birimkaredir?`, a: trNum((xInt * yInt) / 2) };
+          }
+        }
+      },
+    },
+    {
+      id: 'pisagor-8', grade: 8, code: 'MAT.8.3.4', topicId: 'mat-8-3-4',
+      title: 'Pisagor Bağıntısı ve Özel Dik Üçgenler (LGS)',
+      animName: 'Pisagor Su Çarkı',
+      gen: (diff) => {
+        const triples = [[3,4,5],[5,12,13],[8,15,17],[7,24,25],[6,8,10],[9,12,15],[12,16,20],[10,24,26]];
+        const type = ri(0, 2);
+        if (diff === 'easy') {
+          const t = pick(triples.slice(0, 6));
+          if (type === 0) return { q: `Dik kenarları <span class="math">${t[0]} cm</span> ve <span class="math">${t[1]} cm</span> olan dik üçgenin hipotenüsü kaç cm’dir?`, a: `${t[2]} cm` };
+          if (type === 1) return { q: `Hipotenüsü <span class="math">${t[2]} cm</span> ve bir dik kenarı <span class="math">${t[0]} cm</span> olan dik üçgenin diğer dik kenarı kaç cm’dir?`, a: `${t[1]} cm` };
+          const a = ri(2, 6), b = ri(2, 6);
+          return { q: `Dik kenarları <span class="math">${a} cm</span> ve <span class="math">${b} cm</span> olan dik üçgenin hipotenüsü kaç cm’dir?`, a: `${simpSqrt(a * a + b * b)} cm` };
+        } else if (diff === 'medium') {
+          const t = pick(triples);
+          if (type === 0) {
+            return { q: `Kenar uzunlukları <span class="math">${t[0]} cm</span> ve <span class="math">${t[1]} cm</span> olan dikdörtgenin köşegen uzunluğu kaç cm’dir?`, a: `${t[2]} cm` };
+          } else if (type === 1) {
+            const k = ri(3, 10);
+            return { q: `Bir kenarı <span class="math">${k} cm</span> olan karenin köşegen uzunluğu kaç cm’dir?`, a: `${k}${radHtml(2)} cm` };
+          } else {
+            const x1 = ri(-3, 3), y1 = ri(-3, 3);
+            return { q: `Koordinat düzleminde <span class="math">A(${trNum(x1)}, ${trNum(y1)})</span> ile <span class="math">B(${trNum(x1 + t[0])}, ${trNum(y1 + t[1])})</span> noktaları arasındaki uzaklık kaç birimdir?`, a: `${t[2]} br` };
+          }
+        } else {
+          const t = pick(triples.slice(0, 4));
+          if (type === 0) {
+            const half = t[0], side = t[2], h = t[1];
+            return { q: `İkiz kenarları <span class="math">${side} cm</span>, tabanı <span class="math">${2 * half} cm</span> olan ikizkenar üçgenin tabana ait yüksekliği kaç cm’dir?`, a: `${h} cm` };
+          } else if (type === 1) {
+            const a = pick([2, 3, 4]), b = pick([2, 3, 5]);
+            return { q: `Dik kenarları ${radHtml(a * a * 2)} cm ve ${radHtml(b * b * 2)} cm olan dik üçgenin hipotenüsü kaç cm’dir?`, a: `${simpSqrt(2 * (a * a + b * b))} cm` };
+          } else {
+            const t2 = pick([[3,4,5],[6,8,10],[5,12,13]]);
+            return { q: `Duvara dayanan <span class="math">${t2[2]} m</span> uzunluğundaki merdivenin ayağı duvardan <span class="math">${t2[0]} m</span> uzaktadır. Merdivenin ucu yerden kaç metre yüksektedir?`, a: `${t2[1]} m` };
+          }
+        }
+      },
+    },
+    {
+      id: 'ozdeslik-9', grade: 9, code: 'MAT.9.1.4', topicId: 'mat-9-1-4',
+      title: 'Cebirsel Özdeşlikler ve Çarpanlara Ayırma',
+      animName: 'Cebirsel Özdeşliklerin Geometrisi',
+      gen: (diff) => {
+        const type = ri(0, 2);
+        if (diff === 'easy') {
+          const b = ri(2, 9);
+          if (type === 0) return { q: `<span class="math">(x + ${b})<sup>2</sup></span> özdeşliğinin açılımını yazınız.`, a: `x<sup>2</sup> + ${2 * b}x + ${b * b}` };
+          if (type === 1) return { q: `<span class="math">(x − ${b})<sup>2</sup></span> özdeşliğinin açılımını yazınız.`, a: `x<sup>2</sup> − ${2 * b}x + ${b * b}` };
+          return { q: `<span class="math">x<sup>2</sup> − ${b * b}</span> ifadesini çarpanlarına ayırınız.`, a: `(x − ${b})(x + ${b})` };
+        } else if (diff === 'medium') {
+          const a = ri(2, 5), b = ri(1, 7);
+          if (type === 0) return { q: `<span class="math">(${a}x + ${b})<sup>2</sup></span> özdeşliğinin açılımını yazınız.`, a: `${a * a}x<sup>2</sup> + ${2 * a * b}x + ${b * b}` };
+          if (type === 1) return { q: `<span class="math">${a * a}x<sup>2</sup> − ${b * b}</span> ifadesini çarpanlarına ayırınız.`, a: `(${a}x − ${b})(${a}x + ${b})` };
+          const n1 = ri(35, 95), d = pick([2, 4, 5, 10]);
+          return { q: `İki kare farkıyla <span class="math">${n1 + d}<sup>2</sup> − ${n1}<sup>2</sup></span> işleminin sonucunu hesaplayınız.`, a: trNum((2 * n1 + d) * d) };
+        } else {
+          if (type === 0) {
+            const s = ri(5, 12), p = ri(3, 14);
+            return { q: `<span class="math">a + b = ${s}</span> ve <span class="math">a · b = ${p}</span> olduğuna göre <span class="math">a<sup>2</sup> + b<sup>2</sup></span> kaçtır?`, a: trNum(s * s - 2 * p) };
+          } else if (type === 1) {
+            const d = ri(3, 9), p = ri(4, 15);
+            return { q: `<span class="math">x − y = ${d}</span> ve <span class="math">x · y = ${p}</span> olduğuna göre <span class="math">x<sup>2</sup> + y<sup>2</sup></span> kaçtır?`, a: trNum(d * d + 2 * p) };
+          } else {
+            const r1 = ri(1, 6), r2 = ri(2, 7);
+            return { q: `<span class="math">x<sup>2</sup> + ${r1 + r2}x + ${r1 * r2}</span> ifadesini çarpanlarına ayırınız.`, a: `(x + ${r1})(x + ${r2})` };
+          }
+        }
+      },
+    },
+    {
+      id: 'parabol-10', grade: 10, code: 'MAT.10.2.4', topicId: 'mat-10-2-4',
+      title: 'İkinci Dereceden Fonksiyonlar (Parabol)',
+      animName: 'Parabol (Atış & Dönüşüm)',
+      gen: (diff, slot) => {
+        const type = pickType(slot, 3);
+        if (diff === 'easy') {
+          const r = ri(-5, 6) || 2, k = ri(-6, 7) || 3, a = pick([1, 2, -1, -2]);
+          if (type === 0) {
+            const aTxt = a === 1 ? '' : a === -1 ? '−' : trNum(a);
+            return { q: `<span class="math">f(x) = ${aTxt}(x${signedConst(-r)})<sup>2</sup>${signedConst(k)}</span> parabolünün tepe noktası <span class="math">T(r, k)</span> nedir?`, a: `(${trNum(r)}, ${trNum(k)})` };
+          } else if (type === 1) {
+            const b = -2 * r, c = r * r + k;
+            return { q: `<span class="math">f(x) = ${quadExpr(1, b, c)}</span> parabolünün simetri ekseni doğrusu nedir?`, a: `x = ${trNum(r)}` };
+          } else {
+            const x1 = ri(-5, 4), x2 = ri(x1 + 1, 7);
+            const b = -(x1 + x2), c = x1 * x2;
+            return { q: `<span class="math">f(x) = ${quadExpr(1, b, c)}</span> parabolünün y-eksenini kestiği nokta nedir?`, a: `(0, ${trNum(c)})` };
+          }
+        } else if (diff === 'medium') {
+          const r = ri(-4, 5) || 3, k = ri(-7, 8) || -2;
+          if (type === 0) {
+            const b = -2 * r, c = r * r + k;
+            return { q: `<span class="math">f(x) = ${quadExpr(1, b, c)}</span> parabolünün tepe noktası <span class="math">T(r, k)</span> nedir?`, a: `(${trNum(r)}, ${trNum(k)})` };
+          } else if (type === 1) {
+            const b = 2 * r, c = -r * r + k;
+            return { q: `<span class="math">f(x) = ${quadExpr(-1, b, c)}</span> fonksiyonunun alabileceği <b>en büyük değer</b> kaçtır?`, a: trNum(k) };
+          } else {
+            const r1 = ri(-5, 3), r2 = ri(r1 + 2, 7);
+            const b = -(r1 + r2), c = r1 * r2;
+            return { q: `<span class="math">f(x) = ${quadExpr(1, b, c)}</span> parabolünün x-eksenini kestiği noktaların apsisleri nedir?`, a: `${trNum(r1)} ve ${trNum(r2)}` };
+          }
+        } else {
+          if (type === 0) {
+            const a = ri(1, 3), b = ri(-6, 6) || 4, c = ri(-5, 5) || -3;
+            const delta = b * b - 4 * a * c;
+            return { q: `<span class="math">f(x) = ${quadExpr(a, b, c)}</span> parabolünün diskriminantı (<span class="math">Δ</span>) kaçtır?`, a: trNum(delta) };
+          } else if (type === 1) {
+            const b = pick([4, 6, 8, 10, 12]);
+            return { q: `<span class="math">f(x) = x<sup>2</sup> − ${b}x + m</span> parabolü x-eksenine <b>teğet</b> olduğuna göre <span class="math">m</span> kaçtır?`, a: trNum((b / 2) ** 2) };
+          } else {
+            const r = ri(1, 5), k = ri(-4, 6) || 2, a = pick([2, 3]);
+            const c = a * r * r + k;
+            return { q: `<span class="math">f(x) = ${quadExpr(a, -2 * a * r, c)}</span> fonksiyonunun alabileceği <b>en küçük değer</b> kaçtır?`, a: trNum(k) };
+          }
+        }
+      },
+    },
+    {
+      id: 'analitik-10', grade: 10, code: 'MAT.10.5.2', topicId: 'mat-10-5-2',
+      title: 'Analitik Geometri: Uzaklık, Orta Nokta ve Doğru',
+      animName: 'Doğru Denklemi ve Eğim Simülatörü',
+      gen: (diff, slot) => {
+        const type = pickType(slot, 3);
+        if (diff === 'easy') {
+          if (type === 0) {
+            const x1 = ri(-6, 6), y1 = ri(-6, 6), x2 = x1 + 2 * ri(-4, 4), y2 = y1 + 2 * ri(-4, 4);
+            return { q: `<span class="math">A(${trNum(x1)}, ${trNum(y1)})</span> ve <span class="math">B(${trNum(x2)}, ${trNum(y2)})</span> noktalarının orta noktası nedir?`, a: `(${trNum((x1 + x2) / 2)}, ${trNum((y1 + y2) / 2)})` };
+          } else if (type === 1) {
+            const t = pick([[3,4,5],[6,8,10],[5,12,13]]);
+            const x1 = ri(-4, 4), y1 = ri(-4, 4);
+            return { q: `<span class="math">A(${trNum(x1)}, ${trNum(y1)})</span> ile <span class="math">B(${trNum(x1 + t[0])}, ${trNum(y1 + t[1])})</span> noktaları arasındaki uzaklık <span class="math">|AB|</span> kaç birimdir?`, a: `${t[2]} br` };
+          } else {
+            const m = ri(-4, 5) || 2, x0 = ri(-3, 4), y0 = ri(-4, 5);
+            const n = y0 - m * x0;
+            return { q: `Eğimi <span class="math">${trNum(m)}</span> olan ve <span class="math">A(${trNum(x0)}, ${trNum(y0)})</span> noktasından geçen doğrunun denklemi nedir?`, a: `y = ${linExpr(m, n)}` };
+          }
+        } else if (diff === 'medium') {
+          if (type === 0) {
+            const m = pick([2, 3, 4, -2, -3]);
+            return { q: `<span class="math">y = ${linExpr(m, 5)}</span> doğrusuna <b>dik</b> olan bir doğrunun eğimi kaçtır?`, a: simpFrac(-1, m) };
+          } else if (type === 1) {
+            const m = ri(2, 6), k = ri(1, 5);
+            return { q: `<span class="math">${m}x − y + 4 = 0</span> doğrusu ile <span class="math">(a + ${k})x − 2y + 9 = 0</span> doğrusu <b>paralel</b> ise <span class="math">a</span> kaçtır?`, a: trNum(2 * m - k) };
+          } else {
+            const x1 = ri(-3, 3), y1 = ri(-3, 3), x2 = ri(-3, 5), y2 = ri(-3, 5);
+            const x3 = 3 * ri(-2, 4) - x1 - x2, y3 = 3 * ri(-2, 4) - y1 - y2;
+            return { q: `Köşeleri <span class="math">A(${trNum(x1)}, ${trNum(y1)}), B(${trNum(x2)}, ${trNum(y2)}), C(${trNum(x3)}, ${trNum(y3)})</span> olan üçgenin ağırlık merkezi <span class="math">G</span> nedir?`, a: `(${trNum((x1 + x2 + x3) / 3)}, ${trNum((y1 + y2 + y3) / 3)})` };
+          }
+        } else {
+          if (type === 0) {
+            const m1 = ri(2, 5), x = ri(-3, 4), y = ri(-4, 6);
+            const m2 = -1;
+            const n1 = y - m1 * x, n2 = y - m2 * x;
+            return { q: `<span class="math">y = ${linExpr(m1, n1)}</span> ve <span class="math">y = ${linExpr(m2, n2)}</span> doğrularının kesişim noktası nedir?`, a: `(${trNum(x)}, ${trNum(y)})` };
+          } else if (type === 1) {
+            const x0 = ri(1, 5), y0 = ri(1, 5);
+            const c = ri(-10, 10) || 4;
+            const num = Math.abs(3 * x0 + 4 * y0 + c);
+            return { q: `<span class="math">P(${x0}, ${y0})</span> noktasının <span class="math">3x + 4y${signedConst(c)} = 0</span> doğrusuna uzaklığı kaç birimdir?`, a: simpFrac(num, 5) };
+          } else {
+            const x1 = ri(-4, 4), y1 = ri(-4, 4), dx = ri(-3, 4) || 2, dy = ri(-3, 4) || -1;
+            const x2 = x1 + 3 * dx, y2 = y1 + 3 * dy;
+            return { q: `<span class="math">A(${trNum(x1)}, ${trNum(y1)})</span> ve <span class="math">B(${trNum(x2)}, ${trNum(y2)})</span> doğru parçasını <span class="math">|AC| / |CB| = 1/2</span> oranında içten bölen <span class="math">C</span> noktası nedir?`, a: `(${trNum(x1 + dx)}, ${trNum(y1 + dy)})` };
+          }
+        }
+      },
+    },
+    {
+      id: 'logaritma-11', grade: 11, code: 'MAT.11.1.3', topicId: 'mat-11-1-3',
+      title: 'Üstel Denklemler ve Logaritma',
+      animName: 'Üstel Büyüme ve Logaritma',
+      gen: (diff, slot) => {
+        const type = pickType(slot, 3);
+        if (diff === 'easy') {
+          const b = pick([2, 3, 5, 10]), e = ri(1, 4);
+          if (type === 0) return { q: `<span class="math">log<sub>${b}</sub>(${b ** e})</span> ifadesinin değeri kaçtır?`, a: trNum(e) };
+          if (type === 1) {
+            const x = ri(2, 5);
+            return { q: `<span class="math">log<sub>${b}</sub>(x) = ${x}</span> ise <span class="math">x</span> kaçtır?`, a: trNum(b ** x) };
+          }
+          const e2 = ri(2, 5);
+          return { q: `<span class="math">${b}<sup>x</sup> = ${b ** e2}</span> üstel denkleminde <span class="math">x</span> kaçtır?`, a: trNum(e2) };
+        } else if (diff === 'medium') {
+          if (type === 0) {
+            const k = ri(1, 3);
+            const base = pick([2, 3, 6]);
+            if (base === 6) return { q: `<span class="math">log<sub>6</sub>(2) + log<sub>6</sub>(18)</span> işleminin sonucu kaçtır?`, a: '2' };
+            return { q: `<span class="math">log<sub>${base}</sub>(${base ** 2}) + log<sub>${base}</sub>(${base ** k})</span> işleminin sonucu kaçtır?`, a: trNum(2 + k) };
+          } else if (type === 1) {
+            const b = pick([2, 3, 5]), x = ri(2, 8), e = ri(2, 3);
+            const rhs = b ** e;
+            const c = rhs - 2 * x;
+            return { q: `<span class="math">log<sub>${b}</sub>(2x${signedConst(c)}) = ${e}</span> denkleminde <span class="math">x</span> kaçtır?`, a: trNum(x) };
+          } else {
+            const b = pick([2, 3, 5]), p = ri(2, 4), q = ri(2, 5);
+            return { q: `<span class="math">log<sub>${b ** p}</sub>(${b ** q})</span> ifadesinin değeri nedir?`, a: simpFrac(q, p) };
+          }
+        } else {
+          if (type === 0) {
+            const b = pick([2, 3, 5]), x = ri(2, 6), e = ri(2, 3);
+            const val = 2 * (b ** e);
+            const c = val - 2 * x;
+            return { q: `<span class="math">log<sub>${b}</sub>(2x${signedConst(c)}) − log<sub>${b}</sub>(2) = ${e}</span> denkleminde <span class="math">x</span> kaçtır?`, a: trNum(x) };
+          } else if (type === 1) {
+            const k = ri(2, 5);
+            return { q: `<span class="math">log<sub>2</sub>(3) · log<sub>3</sub>(${2 ** k})</span> çarpımının sonucu kaçtır?`, a: trNum(k) };
+          } else {
+            const b = pick([2, 3, 5]), x = ri(2, 7), a = ri(2, 4), c = ri(1, 7);
+            const rhs = a * x + c;
+            return { q: `<span class="math">${b}<sup>log<sub>${b}</sub>(${a}x + ${c})</sup> = ${rhs}</span> denkleminde <span class="math">x</span> kaçtır?`, a: trNum(x) };
+          }
+        }
+      },
+    },
+  ];
+
+  // =========================================================================
+  // 4. APPLICATION STATE & WORKSHEET BUILDER
+  // =========================================================================
+  const state = {
+    gradeFilter: 'all',
+    topicId: 'tam-sayilar-7',
+    diff: 'medium',
+    count: 16,
+    cols: 2,
+    space: 'medium',
+    ansMode: 'page', // 'page' | 'inline' | 'none'
+    dualAB: false,
+    showQr: true,
+    showDots: true,
+    school: '',
+    teacher: 'Müfit Hoca ile Matematik',
+    customTitle: '',
+    forms: [], // [{ label, code, questions: [{q, a}] }]
+  };
+
+  const topicSelect = document.getElementById('topicSelect');
+  const previewStage = document.getElementById('previewStage');
+  const qrPreviewInfo = document.getElementById('qrPreviewInfo');
+  const topicCountBadge = document.getElementById('topicCountBadge');
+
+  function getActiveTopic() {
+    return TOPICS.find(t => t.id === state.topicId) || TOPICS[0];
+  }
+
+  function getTopicQrUrl(topic) {
+    return `${SITE_BASE}?konu=${topic.topicId}&mod=animation`;
+  }
+
+  function generateQuestionSet(topic, count, diff) {
+    const out = [];
+    const seen = new Set();
+    const startOff = ri(0, 11);
+    let tries = 0;
+    while (out.length < count && tries < count * 25) {
+      tries++;
+      const slot = startOff + out.length;
+      const item = topic.gen(diff, slot);
+      if (!seen.has(item.q)) {
+        seen.add(item.q);
+        out.push(item);
+      }
+    }
+    while (out.length < count) out.push(topic.gen(diff));
+    return out;
+  }
+
+  function regenerateAll() {
+    const topic = getActiveTopic();
+    if (state.dualAB) {
+      state.forms = [
+        { label: 'A GRUBU', code: 'A-' + randomCode(), questions: generateQuestionSet(topic, state.count, state.diff) },
+        { label: 'B GRUBU', code: 'B-' + randomCode(), questions: generateQuestionSet(topic, state.count, state.diff) },
+      ];
+    } else {
+      state.forms = [
+        { label: '', code: randomCode(), questions: generateQuestionSet(topic, state.count, state.diff) },
+      ];
+    }
+    renderSheets();
+  }
+
+  function rerollSingle(formIdx, qIdx) {
+    const topic = getActiveTopic();
+    const form = state.forms[formIdx];
+    if (!form) return;
+    const existing = new Set(form.questions.map(x => x.q));
+    let next = topic.gen(state.diff);
+    for (let t = 0; t < 20 && existing.has(next.q); t++) {
+      next = topic.gen(state.diff);
+    }
+    form.questions[qIdx] = next;
+    renderSheets();
+  }
+
+  const DIFF_LABELS = { easy: 'Kolay (Temel)', medium: 'Orta (Kazanım)', hard: 'Zor (LGS / YKS)' };
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+
+  function buildStudentSheetHtml(form, formIdx, topic, qrSvg) {
+    const title = state.customTitle.trim() || topic.title;
+    const school = state.school.trim();
+    const teacher = state.teacher.trim() || 'Müfit Hoca ile Matematik';
+
+    const questionsHtml = form.questions.map((item, idx) => `
+      <div class="q-item space-${state.space}">
+        <button class="q-reroll" data-fi="${formIdx}" data-qi="${idx}" title="Sadece bu soruyu değiştir">↻ Değiştir</button>
+        <div class="q-top">
+          <span class="q-num">${idx + 1}</span>
+          <div class="q-body">${item.q}</div>
+        </div>
+        ${state.showDots ? '<div class="q-work-dots"></div>' : ''}
+      </div>
+    `).join('');
+
+    const inlineAnsHtml = state.ansMode === 'inline' ? `
+      <div class="ans-inline">
+        <div class="ans-title">
+          <span>Cevap Anahtarı ${form.label ? '(' + form.label + ')' : ''}</span>
+          <span class="mono" style="font-size:10px; color:#64748B;">KOD: #${form.code}</span>
+        </div>
+        <div class="ans-grid">
+          ${form.questions.map((item, idx) => `<div class="ans-cell"><span class="an">${idx + 1}.</span><span>${item.a}</span></div>`).join('')}
+        </div>
+      </div>
+    ` : '';
+
+    return `
+      <article class="a4-sheet">
+        <div class="ws-header">
+          <div class="ws-head-left">
+            <div>
+              <div class="ws-kicker-row">
+                ${school ? `<span class="ws-school">${escapeHtml(school)}</span>` : ''}
+                <span class="ws-badge">${topic.grade}. SINIF • ${topic.code}</span>
+                ${form.label ? `<span class="ws-badge group">${form.label}</span>` : ''}
+                <span class="ws-badge code mono">KOD: #${form.code}</span>
+              </div>
+              <h1 class="ws-title">${escapeHtml(title)}</h1>
+              <div class="ws-subtitle">${DIFF_LABELS[state.diff]} • ${form.questions.length} Soru • ${escapeHtml(teacher)}</div>
+            </div>
+
+            <div class="ws-student-fields">
+              <div class="ws-field"><span>Adı Soyadı:</span><span class="ws-field-line"></span></div>
+              <div class="ws-field"><span>Sınıf:</span><span class="ws-field-line"></span></div>
+              <div class="ws-field"><span>Tarih:</span><span class="ws-field-line"></span></div>
+              <div class="ws-field"><span>Puan:</span><span class="ws-field-line"></span></div>
+            </div>
+          </div>
+
+          ${state.showQr ? `
+            <div class="ws-qr-box">
+              ${qrSvg}
+              <div class="ws-qr-cap">Konu Animasyonu</div>
+              <div class="ws-qr-sub">Kamerayla Okut ↗</div>
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="q-grid cols-${state.cols}">
+          ${questionsHtml}
+        </div>
+
+        ${inlineAnsHtml}
+
+        <div class="ws-footer">
+          <span>${escapeHtml(teacher)} • @mufithocailematematik</span>
+          <span class="mono">Form #${form.code} • ${topic.code}</span>
+        </div>
+      </article>
+    `;
+  }
+
+  function buildAnswerKeySheetHtml(topic) {
+    const title = state.customTitle.trim() || topic.title;
+    const teacher = state.teacher.trim() || 'Müfit Hoca ile Matematik';
+
+    const sections = state.forms.map(form => `
+      <div style="margin-bottom:18px;">
+        <div class="ans-title" style="font-size:14px; border-bottom:1.5px solid #191A1E; padding-bottom:5px; margin-bottom:10px;">
+          <span>${form.label ? form.label + ' — ' : ''}Cevap Anahtarı</span>
+          <span class="mono" style="font-size:11px; background:#EDE7DA; padding:2px 8px; border-radius:5px;">KOD: #${form.code}</span>
+        </div>
+        <div class="ans-grid">
+          ${form.questions.map((item, idx) => `<div class="ans-cell"><span class="an">${idx + 1}.</span><span>${item.a}</span></div>`).join('')}
+        </div>
+      </div>
+    `).join('');
+
+    return `
+      <article class="a4-sheet ans-sheet">
+        <div class="ws-header" style="margin-bottom:14px;">
+          <div class="ws-head-left">
+            <div class="ws-kicker-row">
+              <span class="ws-badge" style="background:#0F766E;">ÖĞRETMEN CEVAP ANAHTARI</span>
+              <span class="ws-badge">${topic.grade}. SINIF • ${topic.code}</span>
+            </div>
+            <h2 class="ws-title">${escapeHtml(title)}</h2>
+            <div class="ws-subtitle">${DIFF_LABELS[state.diff]} • ${escapeHtml(teacher)}</div>
+          </div>
+        </div>
+
+        ${sections}
+
+        <div class="ws-footer" style="margin-top:auto;">
+          <span>İlgili Konu Animasyonu: ${escapeHtml(topic.animName)} (${topic.code})</span>
+          <span class="mono">@mufithocailematematik</span>
+        </div>
+      </article>
+    `;
+  }
+
+  function renderSheets() {
+    const topic = getActiveTopic();
+    const qrUrl = getTopicQrUrl(topic);
+    const qrSvg = state.showQr ? QR.toSvg(qrUrl) : '';
+
+    qrPreviewInfo.innerHTML = `
+      <div><strong>Bağlı Animasyon (${topic.code}):</strong> ${escapeHtml(topic.animName)}</div>
+      <div style="margin-top:2px;"><a href="../../?konu=${topic.topicId}&mod=animation" target="_blank" rel="noopener">QR’ın açacağı animasyonu test et ↗</a></div>
+    `;
+
+    let html = '';
+    state.forms.forEach((form, idx) => {
+      html += buildStudentSheetHtml(form, idx, topic, qrSvg);
+    });
+    if (state.ansMode === 'page') {
+      html += buildAnswerKeySheetHtml(topic);
+    }
+
+    previewStage.innerHTML = html;
+
+    // Bind per-question reroll buttons
+    previewStage.querySelectorAll('.q-reroll').forEach(btn => {
+      btn.addEventListener('click', () => {
+        rerollSingle(parseInt(btn.dataset.fi, 10), parseInt(btn.dataset.qi, 10));
+      });
+    });
+  }
+
+  // =========================================================================
+  // 5. CONTROLS BINDING
+  // =========================================================================
+  function populateTopicSelect() {
+    const list = state.gradeFilter === 'all'
+      ? TOPICS
+      : TOPICS.filter(t => String(t.grade) === state.gradeFilter);
+    topicCountBadge.textContent = `${list.length} Konu`;
+
+    topicSelect.innerHTML = list.map(t =>
+      `<option value="${t.id}">${t.grade}. Sınıf — ${t.title} (${t.code})</option>`
+    ).join('');
+
+    if (!list.some(t => t.id === state.topicId)) {
+      state.topicId = list[0].id;
+    }
+    topicSelect.value = state.topicId;
+  }
+
+  document.getElementById('gradePills').addEventListener('click', (e) => {
+    const b = e.target.closest('.g-pill');
+    if (!b) return;
+    state.gradeFilter = b.dataset.g;
+    document.querySelectorAll('.g-pill').forEach(x => x.classList.toggle('active', x === b));
+    populateTopicSelect();
+    regenerateAll();
+  });
+
+  topicSelect.addEventListener('change', () => {
+    state.topicId = topicSelect.value;
+    regenerateAll();
+  });
+
+  function bindSeg(groupId, prop, castInt = false, regen = false) {
+    document.getElementById(groupId).addEventListener('click', (e) => {
+      const b = e.target.closest('.seg-btn');
+      if (!b) return;
+      state[prop] = castInt ? parseInt(b.dataset.val, 10) : b.dataset.val;
+      document.querySelectorAll(`#${groupId} .seg-btn`).forEach(x => x.classList.toggle('active', x === b));
+      if (regen) regenerateAll(); else renderSheets();
+    });
+  }
+
+  bindSeg('diffGroup', 'diff', false, true);
+  bindSeg('countGroup', 'count', true, true);
+  bindSeg('colsGroup', 'cols', true, false);
+  bindSeg('spaceGroup', 'space', false, false);
+  bindSeg('ansModeGroup', 'ansMode', false, false);
+
+  document.getElementById('chkDualAB').addEventListener('change', (e) => {
+    state.dualAB = e.target.checked;
+    regenerateAll();
+  });
+  document.getElementById('chkQr').addEventListener('change', (e) => {
+    state.showQr = e.target.checked;
+    renderSheets();
+  });
+  document.getElementById('chkDots').addEventListener('change', (e) => {
+    state.showDots = e.target.checked;
+    renderSheets();
+  });
+
+  document.getElementById('inpSchool').addEventListener('input', (e) => { state.school = e.target.value; renderSheets(); });
+  document.getElementById('inpTeacher').addEventListener('input', (e) => { state.teacher = e.target.value; renderSheets(); });
+  document.getElementById('inpCustomTitle').addEventListener('input', (e) => { state.customTitle = e.target.value; renderSheets(); });
+
+  document.getElementById('btnRegen').addEventListener('click', regenerateAll);
+  document.getElementById('btnPrint').addEventListener('click', () => window.print());
+
+  document.getElementById('btnMobileCtrl').addEventListener('click', () => {
+    document.getElementById('controlsPanel').classList.toggle('open');
+  });
+
+  // Expose QA verification helper for automated testing of all 16 topics & QR payload
+  window.__WORKSHEET_VERIFY__ = () => {
+    const results = [];
+    for (const t of TOPICS) {
+      for (const d of ['easy', 'medium', 'hard']) {
+        const qs = generateQuestionSet(t, 10, d);
+        const bad = qs.filter(x => /NaN|undefined|Infinity/.test(x.q + x.a));
+        results.push({ id: t.id, diff: d, count: qs.length, bad: bad.length });
+      }
+    }
+    return {
+      totalRuns: results.length,
+      failures: results.filter(r => r.bad > 0),
+      activeQrUrl: getTopicQrUrl(getActiveTopic()),
+    };
+  };
+
+  populateTopicSelect();
+  regenerateAll();
+})();
+</script>
+</body>
+</html>
