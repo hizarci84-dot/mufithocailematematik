@@ -1,0 +1,2527 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="studio-responsive" content="true" />
+  <title>3B Katı Cisim &amp; Açınım Stüdyosu | @mufithocailematematik</title>
+  <link rel="icon" type="image/png" href="../../logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #F5F1E8;
+      --bg-paper: #FFFDF8;
+      --ui-surface: #FFFFFF;
+      --ui-linen: #EDE7DA;
+      --ui-border: #DDD4C3;
+      --ink: #191A1E;
+      --muted: #5F5A50;
+      --cobalt: #1D4ED8;
+      --terracotta: #D94E34;
+      --teal: #0F766E;
+      --amber: #B45309;
+      --purple: #6D28D9;
+      --stage-bg-1: #FFFDF8;
+      --stage-bg-2: #F4EFE4;
+      --grid-line: rgba(25, 26, 30, 0.085);
+      --axis-line: rgba(25, 26, 30, 0.18);
+    }
+
+    body.dark-board {
+      --bg-canvas: #0E131D;
+      --bg-paper: #131A27;
+      --ui-surface: #172031;
+      --ui-linen: #1F2A3F;
+      --ui-border: #2C3A54;
+      --ink: #F4F6FA;
+      --muted: #9BA8C0;
+      --stage-bg-1: #111827;
+      --stage-bg-2: #0B101A;
+      --grid-line: rgba(148, 163, 184, 0.12);
+      --axis-line: rgba(148, 163, 184, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: var(--bg-canvas);
+      color: var(--ink);
+      user-select: none;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Top Brand & Utility Bar (Matches Geometri Stüdyosu) */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      background: var(--ui-surface);
+      border-bottom: 1px solid var(--ui-border);
+      flex-shrink: 0;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand img {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--ui-border);
+      background: #14171d;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--terracotta);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 9px;
+      border: 1px solid var(--ui-border);
+      background: var(--bg-canvas);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-pill:hover {
+      border-color: var(--ink);
+    }
+
+    .btn-pill.active {
+      background: var(--ink);
+      color: var(--bg-paper);
+      border-color: var(--ink);
+    }
+
+    .btn-pill.primary {
+      background: var(--cobalt);
+      color: #fff;
+      border-color: var(--cobalt);
+    }
+
+    .btn-pill.primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-pill.terra {
+      background: var(--terracotta);
+      color: #fff;
+      border-color: var(--terracotta);
+    }
+
+    /* Main Workspace Layout */
+    .workspace {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Left Solid Selector Rail */
+    .solid-rail {
+      width: 112px;
+      background: var(--ui-surface);
+      border-right: 1px solid var(--ui-border);
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+      flex-shrink: 0;
+      z-index: 15;
+    }
+
+    .rail-label {
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-align: center;
+      padding: 2px 0 4px;
+    }
+
+    .solid-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 9px 6px;
+      border-radius: 12px;
+      border: 1.5px solid transparent;
+      background: var(--bg-canvas);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.15;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .solid-btn svg {
+      width: 28px;
+      height: 28px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .solid-btn:hover {
+      border-color: var(--ui-border);
+      transform: translateY(-1px);
+    }
+
+    .solid-btn.active {
+      background: var(--ink);
+      color: var(--bg-paper);
+      border-color: var(--ink);
+      box-shadow: 0 6px 14px -6px rgba(25, 26, 30, 0.35);
+    }
+
+    /* Center Interactive 3D Stage */
+    .stage-wrap {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(circle at 50% 42%, var(--stage-bg-1) 0%, var(--stage-bg-2) 100%);
+      overflow: hidden;
+    }
+
+    #canvas3d {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #canvas3d:active {
+      cursor: grabbing;
+    }
+
+    /* Stage Top-Left Overlay Chips */
+    .stage-hud-top {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 12;
+    }
+
+    .stage-title-badge {
+      pointer-events: auto;
+      background: var(--ui-surface);
+      border: 1px solid var(--ui-border);
+      border-radius: 14px;
+      padding: 8px 13px;
+      box-shadow: 0 8px 20px -10px rgba(25, 26, 30, 0.16);
+      max-width: 320px;
+    }
+
+    .stage-title-badge h1 {
+      font-size: 0.96rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .stage-title-badge p {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .cam-presets {
+      pointer-events: auto;
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .cam-btn {
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 9px;
+      border: 1px solid var(--ui-border);
+      background: var(--ui-surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 10px -6px rgba(25, 26, 30, 0.14);
+      transition: all 0.15s ease;
+    }
+
+    .cam-btn:hover {
+      border-color: var(--ink);
+    }
+
+    .cam-btn.active {
+      background: var(--cobalt);
+      color: #fff;
+      border-color: var(--cobalt);
+    }
+
+    /* Clicked Face Callout Pill */
+    .face-callout {
+      position: absolute;
+      top: 78px;
+      left: 12px;
+      pointer-events: none;
+      background: var(--ink);
+      color: var(--bg-paper);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: all 0.18s ease;
+      z-index: 12;
+      box-shadow: 0 10px 22px -10px rgba(0, 0, 0, 0.35);
+    }
+
+    .face-callout.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Bottom Hero Unfold Dock */
+    .fold-dock {
+      position: absolute;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      width: min(620px, calc(100% - 24px));
+      background: var(--ui-surface);
+      border: 1.5px solid var(--ui-border);
+      border-radius: 18px;
+      padding: 11px 16px;
+      box-shadow: 0 14px 34px -14px rgba(25, 26, 30, 0.25);
+      z-index: 14;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .fold-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .fold-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .fold-pct-badge {
+      background: var(--terracotta);
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .fold-quick-btns {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .q-btn {
+      height: 27px;
+      padding: 0 9px;
+      border-radius: 8px;
+      border: 1px solid var(--ui-border);
+      background: var(--bg-canvas);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.71rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .q-btn:hover {
+      border-color: var(--ink);
+    }
+
+    .q-btn.play {
+      background: var(--terracotta);
+      color: #fff;
+      border-color: var(--terracotta);
+      padding: 0 12px;
+    }
+
+    .fold-slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .fold-end-lbl {
+      font-size: 0.69rem;
+      font-weight: 800;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--ui-linen);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--terracotta);
+      border: 3px solid var(--ui-surface);
+      box-shadow: 0 2px 8px rgba(217, 78, 52, 0.42);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    .dim-slider::-webkit-slider-thumb {
+      width: 16px;
+      height: 16px;
+      background: var(--cobalt);
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.35);
+    }
+
+    /* Right Inspector Panel */
+    .inspector {
+      width: 326px;
+      background: var(--ui-surface);
+      border-left: 1px solid var(--ui-border);
+      padding: 12px 14px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex-shrink: 0;
+      z-index: 15;
+    }
+
+    .panel-card {
+      background: var(--bg-canvas);
+      border: 1px solid var(--ui-border);
+      border-radius: 14px;
+      padding: 11px 12px;
+    }
+
+    .panel-heading {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .dim-group {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .dim-row label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .dim-val {
+      background: var(--ui-surface);
+      border: 1px solid var(--ui-border);
+      border-radius: 6px;
+      padding: 1px 7px;
+      font-size: 0.74rem;
+      color: var(--cobalt);
+      font-weight: 700;
+    }
+
+    /* Cube Net Variant Selector */
+    .net-variants {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .net-btn {
+      padding: 6px 4px;
+      border-radius: 8px;
+      border: 1px solid var(--ui-border);
+      background: var(--ui-surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .net-btn.active {
+      background: var(--terracotta);
+      color: #fff;
+      border-color: var(--terracotta);
+    }
+
+    /* Euler / Properties Strip */
+    .prop-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .prop-box {
+      background: var(--ui-surface);
+      border: 1px solid var(--ui-border);
+      border-radius: 10px;
+      padding: 7px 6px;
+      text-align: center;
+    }
+
+    .prop-num {
+      font-size: 1.08rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .prop-lbl {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .euler-chip {
+      margin-top: 8px;
+      padding: 6px 9px;
+      border-radius: 9px;
+      background: rgba(15, 118, 110, 0.11);
+      color: var(--teal);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    body.dark-board .euler-chip {
+      background: rgba(45, 212, 191, 0.14);
+      color: #5eead4;
+    }
+
+    /* Color-Coded Live Formulas */
+    .formula-block {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .f-item {
+      background: var(--ui-surface);
+      border: 1.5px solid var(--ui-border);
+      border-left-width: 4px;
+      border-radius: 10px;
+      padding: 8px 10px;
+      transition: all 0.16s ease;
+    }
+
+    .f-item.highlight {
+      transform: translateX(-2px);
+      box-shadow: 0 6px 16px -8px rgba(217, 78, 52, 0.45);
+      border-color: var(--terracotta);
+    }
+
+    .f-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .f-sym {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .f-val {
+      font-size: 0.86rem;
+      font-weight: 800;
+      margin-top: 3px;
+      color: var(--ink);
+    }
+
+    /* Exam Insight Card */
+    .tip-card {
+      background: rgba(217, 78, 52, 0.08);
+      border: 1px solid rgba(217, 78, 52, 0.25);
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 0.74rem;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+
+    .tip-card strong {
+      color: var(--terracotta);
+      display: block;
+      margin-bottom: 2px;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Mobile Inspector Toggle & Responsive Breakpoint */
+    .mobile-panel-btn {
+      display: none;
+    }
+
+    @media (max-width: 900px) {
+      .topbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        padding: 7px 10px;
+      }
+
+      .top-actions {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        justify-content: flex-start;
+        padding-bottom: 2px;
+        scrollbar-width: none;
+      }
+
+      .top-actions::-webkit-scrollbar {
+        display: none;
+      }
+
+      .btn-pill {
+        flex-shrink: 0;
+        height: 30px;
+        padding: 0 9px;
+        font-size: 0.72rem;
+      }
+
+      .workspace {
+        flex-direction: column;
+      }
+
+      .solid-rail {
+        width: 100%;
+        height: auto;
+        flex-direction: row;
+        border-right: none;
+        border-bottom: 1px solid var(--ui-border);
+        padding: 6px 8px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+      }
+
+      .solid-rail::-webkit-scrollbar {
+        display: none;
+      }
+
+      .rail-label {
+        display: none;
+      }
+
+      .solid-btn {
+        flex-direction: row;
+        padding: 6px 10px;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      .solid-btn svg {
+        width: 19px;
+        height: 19px;
+      }
+
+      .inspector {
+        position: absolute;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: min(330px, 88vw);
+        transform: translateX(102%);
+        transition: transform 0.24s ease;
+        box-shadow: -12px 0 32px rgba(0, 0, 0, 0.25);
+        z-index: 25;
+      }
+
+      .inspector.open {
+        transform: translateX(0);
+      }
+
+      .mobile-panel-btn {
+        display: inline-flex;
+      }
+
+      .brand-sub {
+        display: none;
+      }
+
+      .stage-hud-top {
+        top: 8px;
+        left: 8px;
+        right: 8px;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .stage-title-badge {
+        padding: 5px 10px;
+        max-width: none;
+      }
+
+      .stage-title-badge h1 {
+        font-size: 0.84rem;
+      }
+
+      .stage-title-badge p {
+        display: none;
+      }
+
+      .cam-presets {
+        justify-content: flex-start;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        width: 100%;
+      }
+
+      .cam-btn {
+        flex-shrink: 0;
+        height: 27px;
+        font-size: 0.69rem;
+      }
+
+      .fold-dock {
+        bottom: 8px;
+        width: calc(100% - 16px);
+        padding: 9px 11px;
+        gap: 7px;
+      }
+
+      .fold-row-top {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+      }
+
+      .fold-title {
+        justify-content: space-between;
+        font-size: 0.76rem;
+      }
+
+      .fold-quick-btns {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 5px;
+      }
+
+      .q-btn {
+        padding: 0 4px;
+        font-size: 0.69rem;
+        text-align: center;
+      }
+
+      .q-btn.play {
+        padding: 0 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="../../logo.png" alt="Logo" onerror="this.style.display='none'" />
+        <div>
+          <div class="brand-title">3B Katı Cisim &amp; Açınım Stüdyosu</div>
+          <div class="brand-sub">@mufithocailematematik • Etkileşimli 3B Geometri Laboratuvarı</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn-pill" id="btnXray" title="Şeffaf X-Ray görünümü">Şeffaf</button>
+        <button class="btn-pill active" id="btnLabels" title="Köşe ve ölçü etiketlerini göster">Etiketler</button>
+        <button class="btn-pill" id="btnHiddenTri" title="Piramit ve Konide Gizli Dik Üçgen (Pisagor)" style="display:none;">Gizli Dik Üçgen</button>
+        <button class="btn-pill" id="btnDark" title="Akıllı tahta koyu modu">Koyu Tahta</button>
+        <button class="btn-pill primary" id="btnPng" title="Anlık görüntüyü PNG indir">PNG İndir</button>
+        <button class="btn-pill terra mobile-panel-btn" id="btnMobilePanel">Ölçü &amp; Formül</button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <!-- Left Solid Selector -->
+      <aside class="solid-rail" id="solidRail" aria-label="Katı Cisim Seçici">
+        <div class="rail-label">Cisimler</div>
+
+        <button class="solid-btn active" data-solid="cube">
+          <svg viewBox="0 0 28 28"><path d="M14 3 24 8.5v11L14 25 4 19.5v-11L14 3Z"/><path d="M14 14 24 8.5M14 14 4 8.5M14 14v11"/></svg>
+          <span>Küp</span>
+        </button>
+
+        <button class="solid-btn" data-solid="prism">
+          <svg viewBox="0 0 28 28"><path d="M10 4 24 8v12l-10 4-10-4V8l6-4Z"/><path d="M14 12 24 8M14 12 4 8M14 12v12"/></svg>
+          <span>Dikdörtgen Prizma</span>
+        </button>
+
+        <button class="solid-btn" data-solid="triprism">
+          <svg viewBox="0 0 28 28"><path d="M14 4 24 19H4L14 4Z"/><path d="M4 19v4h20v-4" opacity="0.55"/><path d="M14 4v15" stroke-dasharray="2 2"/></svg>
+          <span>Üçgen Prizma</span>
+        </button>
+
+        <button class="solid-btn" data-solid="hexprism">
+          <svg viewBox="0 0 28 28"><polygon points="14,3 22,7 22,21 14,25 6,21 6,7"/><path d="M6 7l8 4 8-4M14 11v14"/></svg>
+          <span>Altıgen Prizma</span>
+        </button>
+
+        <button class="solid-btn" data-solid="pyramid">
+          <svg viewBox="0 0 28 28"><path d="M14 3 24 19 14 24 4 19 14 3Z"/><path d="M14 3v21"/><path d="M4 19l10-4 10 4" stroke-dasharray="2 2"/></svg>
+          <span>Kare Piramit</span>
+        </button>
+
+        <button class="solid-btn" data-solid="cylinder">
+          <svg viewBox="0 0 28 28"><ellipse cx="14" cy="7" rx="9" ry="3.5"/><path d="M5 7v14c0 1.9 4 3.5 9 3.5s9-1.6 9-3.5V7"/><path d="M5 21c0-1.9 4-3.5 9-3.5s9 1.6 9 3.5" stroke-dasharray="2 2"/></svg>
+          <span>Silindir</span>
+        </button>
+
+        <button class="solid-btn" data-solid="cone">
+          <svg viewBox="0 0 28 28"><path d="M14 3 23 20"/><path d="M14 3 5 20"/><ellipse cx="14" cy="20" rx="9" ry="3.5"/><path d="M14 3v17" stroke-dasharray="2 2"/></svg>
+          <span>Koni</span>
+        </button>
+      </aside>
+
+      <!-- Center 3D Viewport -->
+      <main class="stage-wrap">
+        <canvas id="canvas3d"></canvas>
+
+        <!-- HUD Top -->
+        <div class="stage-hud-top">
+          <div class="stage-title-badge">
+            <h1 id="hudTitle">Küp (Düzgün Altıyüzlü)</h1>
+            <p id="hudHint">Sürükle: 360° döndür • Tekerlek: Yakınlaş • Yüze tıkla: Alanını gör</p>
+          </div>
+          <div class="cam-presets">
+            <button class="cam-btn active" data-cam="iso">3B Bakış</button>
+            <button class="cam-btn" data-cam="top">Üstten (Açınım)</button>
+            <button class="cam-btn" data-cam="front">Önden</button>
+            <button class="cam-btn" id="btnAutoSpin">Oto Döndür</button>
+          </div>
+        </div>
+
+        <!-- Clicked Face Callout -->
+        <div class="face-callout" id="faceCallout"></div>
+
+        <!-- Bottom Unfold Control Dock -->
+        <div class="fold-dock">
+          <div class="fold-row-top">
+            <div class="fold-title">
+              <span>Katlama &amp; Açınım</span>
+              <span class="fold-pct-badge mono" id="foldBadge">Kapalı 3B • %100</span>
+            </div>
+            <div class="fold-quick-btns">
+              <button class="q-btn" id="btnOpen2D">Aç (2B)</button>
+              <button class="q-btn" id="btnHalf">Yarı</button>
+              <button class="q-btn" id="btnClose3D">Kapat (3B)</button>
+              <button class="q-btn play" id="btnPlayFold">▶ Oynat</button>
+            </div>
+          </div>
+          <div class="fold-slider-row">
+            <span class="fold-end-lbl">2B Açınım</span>
+            <input type="range" id="foldSlider" min="0" max="100" step="0.2" value="100" />
+            <span class="fold-end-lbl">3B Cisim</span>
+          </div>
+        </div>
+      </main>
+
+      <!-- Right Mathematical Inspector -->
+      <aside class="inspector" id="inspectorPanel">
+        <!-- Dimensions -->
+        <div class="panel-card">
+          <div class="panel-heading">
+            <span>Boyutlar (cm)</span>
+            <span class="mono" id="gradeTag" style="color:var(--terracotta);">5–8. Sınıf</span>
+          </div>
+          <div class="dim-group" id="dimControls"></div>
+          <div id="cubeNetWrap" style="margin-top:10px; display:none;">
+            <div class="panel-heading" style="margin-bottom:4px;"><span>Küp Açınım Türü</span></div>
+            <div class="net-variants">
+              <button class="net-btn active" data-net="cross">Haç (1-4-1)</button>
+              <button class="net-btn" data-net="tshape">T-Tipi</button>
+              <button class="net-btn" data-net="stair">Merdiven (2-2-2)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Geometric Properties & Euler -->
+        <div class="panel-card">
+          <div class="panel-heading"><span>Temel Elemanlar</span></div>
+          <div class="prop-grid" id="propGrid"></div>
+          <div class="euler-chip mono" id="eulerBadge">Euler: K + Y − A = 8 + 6 − 12 = 2</div>
+        </div>
+
+        <!-- Live Color-Coded Formulas -->
+        <div class="panel-card">
+          <div class="panel-heading">
+            <span>Canlı Alan &amp; Hacim</span>
+            <span style="font-size:0.68rem; font-weight:700; text-transform:none;">π ≈ 3,14</span>
+          </div>
+          <div class="formula-block" id="formulaBlock"></div>
+        </div>
+
+        <!-- Pedagogical / Exam Tip -->
+        <div class="tip-card" id="tipCard">
+          <strong>Akıllı Tahta İpucu</strong>
+          <span id="tipText"></span>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ==================== 3D VECTOR & KINEMATIC FRAME MATH ====================
+  const vAdd = (a, b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]];
+  const vSub = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
+  const vScale = (a, s) => [a[0]*s, a[1]*s, a[2]*s];
+  const vDot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+  const vCross = (a, b) => [
+    a[1]*b[2] - a[2]*b[1],
+    a[2]*b[0] - a[0]*b[2],
+    a[0]*b[1] - a[1]*b[0],
+  ];
+  const vLen = (a) => Math.hypot(a[0], a[1], a[2]);
+  const vNorm = (a) => {
+    const l = vLen(a) || 1;
+    return [a[0]/l, a[1]/l, a[2]/l];
+  };
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+  // Frame = { o: vec3, U: vec3, N: vec3, W: vec3 } with right-handed U x N = W
+  function mapLocal(frame, u, w) {
+    return [
+      frame.o[0] + u * frame.U[0] + w * frame.W[0],
+      frame.o[1] + u * frame.U[1] + w * frame.W[1],
+      frame.o[2] + u * frame.U[2] + w * frame.W[2],
+    ];
+  }
+
+  /**
+   * Build child frame hinged along parent's local directed edge A -> B.
+   * For edge direction U_c = normalize(B - A), outward vector in parent plane is W_flat = U_c x N_parent.
+   * Positive angle folds child UPWARD toward +N_parent!
+   */
+  function childFrame(parentFrame, localA, localB, foldAngle) {
+    const A = mapLocal(parentFrame, localA[0], localA[1]);
+    const B = mapLocal(parentFrame, localB[0], localB[1]);
+    const Uc = vNorm(vSub(B, A));
+    const Np = parentFrame.N;
+    const Wflat = vNorm(vCross(Uc, Np));
+    const c = Math.cos(foldAngle);
+    const s = Math.sin(foldAngle);
+    const Wc = vAdd(vScale(Wflat, c), vScale(Np, s));
+    const Nc = vAdd(vScale(Wflat, -s), vScale(Np, c));
+    return { o: A, U: Uc, N: Nc, W: Wc };
+  }
+
+  // ==================== FACE PALETTE ====================
+  const COLORS = {
+    base:   { hex: '#D94E34', rgb: [217, 78, 52],  label: 'Taban Yüzü',     term: 'base' },
+    top:    { hex: '#EA7051', rgb: [234, 112, 81], label: 'Üst Taban',      term: 'base' },
+    latA:   { hex: '#1D4ED8', rgb: [29, 78, 216],  label: 'Yanal Yüz',      term: 'lat' },
+    latB:   { hex: '#0F766E', rgb: [15, 118, 110], label: 'Yanal Yüz',      term: 'lat' },
+    latC:   { hex: '#2563EB', rgb: [37, 99, 235],  label: 'Yanal Yüz',      term: 'lat' },
+    curve:  { hex: '#1D4ED8', rgb: [37, 99, 235],  label: 'Yanal Yüzey',    term: 'lat' },
+    pyr:    { hex: '#2563EB', rgb: [37, 99, 235],  label: 'Üçgen Yanal Yüz',term: 'lat' },
+  };
+
+  // ==================== KINEMATIC SOLID GENERATORS ====================
+  const ROOT_FRAME = { o: [0, 0, 0], U: [1, 0, 0], N: [0, 1, 0], W: [0, 0, 1] };
+
+  function makePoly(frame, pts2d, style, meta = {}) {
+    const pts3d = pts2d.map(([u, w]) => mapLocal(frame, u, w));
+    // Ensure consistent normal orientation along frame.N
+    return {
+      pts: pts3d,
+      normal: frame.N,
+      color: style.rgb,
+      hex: style.hex,
+      name: meta.name || style.label,
+      areaText: meta.areaText || '',
+      term: meta.term || style.term,
+      smooth: Boolean(meta.smooth),
+      hideEdges: meta.hideEdges || null, // optional bitmask/array of seam edges to hide for curved surfaces
+    };
+  }
+
+  function rectPts(u0, w0, u1, w1) {
+    return [[u0, w0], [u1, w0], [u1, w1], [u0, w1]];
+  }
+
+  function regularPolygonAttachedToEdge(n, sideLen) {
+    // Polygon in local (u,w) with first edge from (0,0) to (sideLen, 0) extending into w >= 0!
+    const pts = [[0, 0], [sideLen, 0]];
+    const extAngle = (2 * Math.PI) / n;
+    let x = sideLen, y = 0, dir = 0;
+    for (let i = 1; i < n - 1; i++) {
+      dir += extAngle;
+      x += sideLen * Math.cos(dir);
+      y += sideLen * Math.sin(dir);
+      pts.push([x, y]);
+    }
+    return pts;
+  }
+
+  function buildCube(p, u) {
+    const a = p.a;
+    const ang = u * (Math.PI / 2);
+    const faces = [];
+    const areaTxt = `${(a * a).toFixed(1).replace('.0', '')} cm² (${a}×${a})`;
+
+    if (p.cubeNet === 'cross') {
+      const fBase = { o: [-a/2, 0, -a/2], U: [1,0,0], N: [0,1,0], W: [0,0,1] };
+      faces.push(makePoly(fBase, rectPts(0, 0, a, a), COLORS.base, { name: 'Alt Taban', areaText: areaTxt }));
+
+      // Back edge: (a,0) -> (0,0) points outward -w
+      const fBack = childFrame(fBase, [a, 0], [0, 0], ang);
+      faces.push(makePoly(fBack, rectPts(0, 0, a, a), COLORS.latA, { name: 'Arka Yüz', areaText: areaTxt }));
+
+      // Top attached to Back's far edge: (0,a) -> (a,a) points outward +w
+      const fTop = childFrame(fBack, [0, a], [a, a], ang);
+      faces.push(makePoly(fTop, rectPts(0, 0, a, a), COLORS.top, { name: 'Üst Taban', areaText: areaTxt }));
+
+      // Front edge: (0,a) -> (a,a) points outward +w
+      const fFront = childFrame(fBase, [0, a], [a, a], ang);
+      faces.push(makePoly(fFront, rectPts(0, 0, a, a), COLORS.latA, { name: 'Ön Yüz', areaText: areaTxt }));
+
+      // Left edge: (0,0) -> (0,a) points outward -u
+      const fLeft = childFrame(fBase, [0, 0], [0, a], ang);
+      faces.push(makePoly(fLeft, rectPts(0, 0, a, a), COLORS.latB, { name: 'Sol Yüz', areaText: areaTxt }));
+
+      // Right edge: (a,a) -> (a,0) points outward +u
+      const fRight = childFrame(fBase, [a, a], [a, 0], ang);
+      faces.push(makePoly(fRight, rectPts(0, 0, a, a), COLORS.latB, { name: 'Sağ Yüz', areaText: areaTxt }));
+    } else if (p.cubeNet === 'tshape') {
+      const fBase = { o: [-a/2, 0, -a/2], U: [1,0,0], N: [0,1,0], W: [0,0,1] };
+      faces.push(makePoly(fBase, rectPts(0, 0, a, a), COLORS.base, { name: 'Alt Taban', areaText: areaTxt }));
+
+      const fBack = childFrame(fBase, [a, 0], [0, 0], ang);
+      faces.push(makePoly(fBack, rectPts(0, 0, a, a), COLORS.latA, { name: 'Arka Yüz', areaText: areaTxt }));
+
+      const fTop = childFrame(fBack, [0, a], [a, a], ang);
+      faces.push(makePoly(fTop, rectPts(0, 0, a, a), COLORS.top, { name: 'Üst Taban', areaText: areaTxt }));
+
+      // Left & Right attached to Top's side edges -> classic T-net!
+      const fLeft = childFrame(fTop, [a, a], [a, 0], ang);
+      faces.push(makePoly(fLeft, rectPts(0, 0, a, a), COLORS.latB, { name: 'Sol Yüz', areaText: areaTxt }));
+
+      const fRight = childFrame(fTop, [0, 0], [0, a], ang);
+      faces.push(makePoly(fRight, rectPts(0, 0, a, a), COLORS.latB, { name: 'Sağ Yüz', areaText: areaTxt }));
+
+      const fFront = childFrame(fBase, [0, a], [a, a], ang);
+      faces.push(makePoly(fFront, rectPts(0, 0, a, a), COLORS.latA, { name: 'Ön Yüz', areaText: areaTxt }));
+    } else {
+      // Stair (Merdiven 2-2-2) zigzag chain!
+      const fBase = { o: [-a/2, 0, -a/2], U: [1,0,0], N: [0,1,0], W: [0,0,1] };
+      faces.push(makePoly(fBase, rectPts(0, 0, a, a), COLORS.base, { name: 'Alt Taban', areaText: areaTxt }));
+
+      const fRight = childFrame(fBase, [a, a], [a, 0], ang);
+      faces.push(makePoly(fRight, rectPts(0, 0, a, a), COLORS.latB, { name: 'Sağ Yüz', areaText: areaTxt }));
+
+      // Attach Front to Right's left-side edge (0,0)->(0,a)
+      const fFront = childFrame(fRight, [0, 0], [0, a], ang);
+      faces.push(makePoly(fFront, rectPts(0, 0, a, a), COLORS.latA, { name: 'Ön Yüz', areaText: areaTxt }));
+
+      // Attach Top to Front's right-side edge (a,a)->(a,0)
+      const fTop = childFrame(fFront, [a, a], [a, 0], ang);
+      faces.push(makePoly(fTop, rectPts(0, 0, a, a), COLORS.top, { name: 'Üst Taban', areaText: areaTxt }));
+
+      // Attach Left to Top's left-side edge (0,0)->(0,a)
+      const fLeft = childFrame(fTop, [0, 0], [0, a], ang);
+      faces.push(makePoly(fLeft, rectPts(0, 0, a, a), COLORS.latB, { name: 'Sol Yüz', areaText: areaTxt }));
+
+      // Attach Back to Left's right-side edge (a,a)->(a,0)
+      const fBack = childFrame(fLeft, [a, a], [a, 0], ang);
+      faces.push(makePoly(fBack, rectPts(0, 0, a, a), COLORS.latA, { name: 'Arka Yüz', areaText: areaTxt }));
+    }
+
+    return {
+      faces,
+      extras: [],
+      anchors: [
+        { pos: [0, 0, a / 2], text: `a = ${fmt(a)}`, showAt: 'always' },
+      ],
+    };
+  }
+
+  function buildRectPrism(p, u) {
+    const { a, b, h } = p;
+    const ang = u * (Math.PI / 2);
+    const faces = [];
+
+    const fBase = { o: [-a/2, 0, -b/2], U: [1,0,0], N: [0,1,0], W: [0,0,1] };
+    faces.push(makePoly(fBase, rectPts(0, 0, a, b), COLORS.base, { name: 'Alt Taban', areaText: `${(a*b).toFixed(1).replace('.0','')} cm² (${a}×${b})` }));
+
+    const fBack = childFrame(fBase, [a, 0], [0, 0], ang);
+    faces.push(makePoly(fBack, rectPts(0, 0, a, h), COLORS.latA, { name: 'Arka Yüz', areaText: `${(a*h).toFixed(1).replace('.0','')} cm² (${a}×${h})` }));
+
+    const fTop = childFrame(fBack, [0, h], [a, h], ang);
+    faces.push(makePoly(fTop, rectPts(0, 0, a, b), COLORS.top, { name: 'Üst Taban', areaText: `${(a*b).toFixed(1).replace('.0','')} cm² (${a}×${b})` }));
+
+    const fFront = childFrame(fBase, [0, b], [a, b], ang);
+    faces.push(makePoly(fFront, rectPts(0, 0, a, h), COLORS.latA, { name: 'Ön Yüz', areaText: `${(a*h).toFixed(1).replace('.0','')} cm² (${a}×${h})` }));
+
+    const fLeft = childFrame(fBase, [0, 0], [0, b], ang);
+    faces.push(makePoly(fLeft, rectPts(0, 0, b, h), COLORS.latB, { name: 'Sol Yüz', areaText: `${(b*h).toFixed(1).replace('.0','')} cm² (${b}×${h})` }));
+
+    const fRight = childFrame(fBase, [a, b], [a, 0], ang);
+    faces.push(makePoly(fRight, rectPts(0, 0, b, h), COLORS.latB, { name: 'Sağ Yüz', areaText: `${(b*h).toFixed(1).replace('.0','')} cm² (${b}×${h})` }));
+
+    return {
+      faces,
+      extras: [],
+      anchors: [
+        { pos: [0, 0, b / 2], text: `a = ${fmt(a)}`, showAt: 'always' },
+        { pos: [a / 2, 0, 0], text: `b = ${fmt(b)}`, showAt: 'always' },
+        { pos: [a / 2, h / 2, b / 2], text: `h = ${fmt(h)}`, showAt: 'closed' },
+      ],
+    };
+  }
+
+  function buildTriPrism(p, u) {
+    const { a, h } = p;
+    const alt = a * Math.sqrt(3) / 2;
+    const ang90 = u * (Math.PI / 2);
+    const faces = [];
+
+    // Equilateral triangle centered cleanly in xz plane
+    const triBase = [
+      [-a/2, alt/3],
+      [a/2, alt/3],
+      [0, -2*alt/3],
+    ];
+    const baseArea = (a * alt / 2).toFixed(1);
+    const latArea = (a * h).toFixed(1).replace('.0', '');
+
+    faces.push(makePoly(ROOT_FRAME, triBase, COLORS.base, { name: 'Alt Üçgen Taban', areaText: `${baseArea} cm²` }));
+
+    // Attach 3 rectangular walls to the 3 outward edges of the triangle!
+    // Check outward rule (-dw, +du):
+    // Edge 0: (-a/2, alt/3) -> (a/2, alt/3): du=+a, dw=0 => W_flat = (0, +a) = +z (OUTWARD!)
+    const fFront = childFrame(ROOT_FRAME, triBase[0], triBase[1], ang90);
+    faces.push(makePoly(fFront, rectPts(0, 0, a, h), COLORS.latA, { name: 'Ön Yanal Yüz', areaText: `${latArea} cm² (${a}×${h})` }));
+
+    // Edge 1: (a/2, alt/3) -> (0, -2alt/3): du=-a/2, dw=-alt => W_flat = (+alt, -a/2) (OUTWARD right-back!)
+    const fRight = childFrame(ROOT_FRAME, triBase[1], triBase[2], ang90);
+    faces.push(makePoly(fRight, rectPts(0, 0, a, h), COLORS.latB, { name: 'Sağ Yanal Yüz', areaText: `${latArea} cm² (${a}×${h})` }));
+
+    // Edge 2: (0, -2alt/3) -> (-a/2, alt/3): du=-a/2, dw=+alt => W_flat = (-alt, -a/2) (OUTWARD left-back!)
+    const fLeft = childFrame(ROOT_FRAME, triBase[2], triBase[0], ang90);
+    faces.push(makePoly(fLeft, rectPts(0, 0, a, h), COLORS.latC, { name: 'Sol Yanal Yüz', areaText: `${latArea} cm² (${a}×${h})` }));
+
+    // Top equilateral triangle hinged to fFront's far edge (0,h)->(a,h)
+    const fTop = childFrame(fFront, [0, h], [a, h], ang90);
+    const topTri = [[0, 0], [a, 0], [a/2, alt]];
+    faces.push(makePoly(fTop, topTri, COLORS.top, { name: 'Üst Üçgen Taban', areaText: `${baseArea} cm²` }));
+
+    return {
+      faces,
+      extras: [],
+      anchors: [
+        { pos: [0, 0, alt / 3], text: `a = ${fmt(a)}`, showAt: 'always' },
+        { pos: [a / 2, h / 2, alt / 3], text: `h = ${fmt(h)}`, showAt: 'closed' },
+      ],
+    };
+  }
+
+  function buildHexPrism(p, u) {
+    const { a, h } = p;
+    const ang90 = u * (Math.PI / 2);
+    const ang60 = u * (Math.PI / 3);
+    const faces = [];
+
+    // Regular hexagon centered at origin, back edge parallel to x at z = -ap
+    const ap = a * Math.sqrt(3) / 2;
+    const hexBase = [];
+    for (let i = 0; i < 6; i++) {
+      // Angles chosen so edge 0->1 is back edge (a/2, -ap) -> (-a/2, -ap) with outward = -z!
+      const th = -Math.PI / 3 + i * (Math.PI / 3);
+      hexBase.push([a * Math.cos(th), a * Math.sin(th)]);
+    }
+    // Verify CCW in (u,w) with +w = +z:
+    // For i=0: (a/2, -ap), i=1: (a, 0), i=2: (a/2, ap), i=3: (-a/2, ap), i=4: (-a, 0), i=5: (-a/2, -ap).
+    // Edge 5 -> 0: (-a/2, -ap) -> (a/2, -ap): du = +a, dw = 0 => W_flat = (0, +a) = +z (INWARD!).
+    // So edge 0 -> 5: (a/2, -ap) -> (-a/2, -ap): du = -a, dw = 0 => W_flat = (0, -a) = -z (OUTWARD!).
+    const baseArea = (1.5 * Math.sqrt(3) * a * a).toFixed(1);
+    const latArea = (a * h).toFixed(1).replace('.0', '');
+
+    faces.push(makePoly(ROOT_FRAME, hexBase, COLORS.base, { name: 'Alt Altıgen Taban', areaText: `${baseArea} cm²` }));
+
+    // Center wall (0) hinged on back edge 0 -> 5
+    const fWall0 = childFrame(ROOT_FRAME, hexBase[0], hexBase[5], ang90);
+    faces.push(makePoly(fWall0, rectPts(0, 0, a, h), COLORS.latA, { name: 'Yanal Yüz 1', areaText: `${latArea} cm² (${a}×${h})` }));
+
+    // Top hexagon hinged on fWall0 far edge (0,h)->(a,h)
+    const fTop = childFrame(fWall0, [0, h], [a, h], ang90);
+    const hexTop = regularPolygonAttachedToEdge(6, a);
+    faces.push(makePoly(fTop, hexTop, COLORS.top, { name: 'Üst Altıgen Taban', areaText: `${baseArea} cm²` }));
+
+    // Chain 3 walls off right edge (a,h)->(a,0) of fWall0 (each folds 60°)
+    let cur = fWall0;
+    for (let k = 0; k < 3; k++) {
+      // Wait: check side edge! On fWall0, u runs along 0->5 (which is -x!).
+      // Edge (a,h)->(a,0) has du=0, dw=-h => W_flat = (+h, 0) = +U (extends along +u).
+      // Since U_c for child points along (a,h)->(a,0) (which is -w!),
+      // local (0,0)->(h,0) is height h and (0,0)->(0,a) is width a!
+      // Easier & ultra-clean: attach next wall along (a,h)->(a,0), build rect [0,h] x [0,a], then chain along (0,a)->(h,a)!
+      const nextF = childFrame(cur, k === 0 ? [a, h] : [0, a], k === 0 ? [a, 0] : [h, a], ang60);
+      faces.push(makePoly(nextF, rectPts(0, 0, h, a), k % 2 === 0 ? COLORS.latB : COLORS.latA, {
+        name: `Yanal Yüz ${k + 2}`,
+        areaText: `${latArea} cm² (${a}×${h})`,
+      }));
+      cur = nextF;
+    }
+
+    // Chain 2 walls off left edge (0,0)->(0,h) of fWall0 (each folds 60°)
+    cur = fWall0;
+    for (let k = 0; k < 2; k++) {
+      const nextF = childFrame(cur, k === 0 ? [0, 0] : [0, a], k === 0 ? [0, h] : [h, a], ang60);
+      faces.push(makePoly(nextF, rectPts(0, 0, h, a), k % 2 === 0 ? COLORS.latB : COLORS.latA, {
+        name: `Yanal Yüz ${k + 5}`,
+        areaText: `${latArea} cm² (${a}×${h})`,
+      }));
+      cur = nextF;
+    }
+
+    return {
+      faces,
+      extras: [],
+      anchors: [
+        { pos: [0, 0, ap], text: `a = ${fmt(a)}`, showAt: 'always' },
+        { pos: [a, h / 2, 0], text: `h = ${fmt(h)}`, showAt: 'closed' },
+      ],
+    };
+  }
+
+  function buildSquarePyramid(p, u) {
+    const { a, h } = p;
+    const slant = Math.hypot(a / 2, h);
+    const targetAng = Math.PI - Math.acos(clamp((a / 2) / slant, -1, 1));
+    const ang = u * targetAng;
+    const faces = [];
+
+    const fBase = { o: [-a/2, 0, -a/2], U: [1,0,0], N: [0,1,0], W: [0,0,1] };
+    faces.push(makePoly(fBase, rectPts(0, 0, a, a), COLORS.base, {
+      name: 'Kare Taban',
+      areaText: `${(a*a).toFixed(1).replace('.0','')} cm² (${a}×${a})`,
+    }));
+
+    const triArea = (a * slant / 2).toFixed(1);
+    const triPts = [[0, 0], [a, 0], [a / 2, slant]];
+    const edges = [
+      { a: [a, 0], b: [0, 0], name: 'Arka Üçgen Yüz', col: COLORS.pyr },
+      { a: [0, a], b: [a, a], name: 'Ön Üçgen Yüz',   col: COLORS.latB },
+      { a: [0, 0], b: [0, a], name: 'Sol Üçgen Yüz',  col: COLORS.pyr },
+      { a: [a, a], b: [a, 0], name: 'Sağ Üçgen Yüz',  col: COLORS.latB },
+    ];
+    for (const e of edges) {
+      const ft = childFrame(fBase, e.a, e.b, ang);
+      faces.push(makePoly(ft, triPts, e.col, { name: e.name, areaText: `${triArea} cm²` }));
+    }
+
+    // Hidden right triangle inside pyramid (Center -> Right edge midpoint -> Apex)
+    const extras = [];
+    if (state.showHiddenTri && u > 0.35) {
+      extras.push({
+        type: 'rightTriangle',
+        O: [0, 0, 0],
+        M: [a / 2, 0, 0],
+        T: [0, h, 0],
+        lblBase: `a/2 = ${fmt(a/2)}`,
+        lblH: `h = ${fmt(h)}`,
+        lblHyp: `l = ${fmt(slant)}`,
+      });
+    }
+
+    return {
+      faces,
+      extras,
+      anchors: [
+        { pos: [0, 0, a / 2], text: `a = ${fmt(a)}`, showAt: 'always' },
+        { pos: [0, h, 0], text: `h = ${fmt(h)}`, showAt: 'closed', hideWhenTri: true },
+      ],
+    };
+  }
+
+  function buildCylinder(p, u) {
+    const { r, h } = p;
+    const N = 36;
+    const dTheta = (2 * Math.PI) / N;
+    const segW = 2 * r * Math.sin(Math.PI / N); // exact chord so 36 strips close tightly around the N-gon circle!
+    const ap = r * Math.cos(Math.PI / N);
+    const ang90 = u * (Math.PI / 2);
+    const angStep = u * dTheta;
+    const faces = [];
+
+    // Circular base on y = 0, oriented so back chord is centered at z = -ap!
+    const basePts = [];
+    for (let i = 0; i < N; i++) {
+      const th = -Math.PI / 2 - Math.PI / N + i * dTheta;
+      basePts.push([r * Math.cos(th), r * Math.sin(th)]);
+    }
+    // Chord 1 -> 0 runs from (+segW/2, -ap) -> (-segW/2, -ap): du = -segW, dw = 0 => W_flat = -z (OUTWARD!)
+    const baseAreaPi = `${(r*r).toFixed(1).replace('.0','')}π cm²`;
+    const latAreaPi = `${(2*r*h).toFixed(1).replace('.0','')}π cm²`;
+
+    faces.push(makePoly(ROOT_FRAME, basePts, COLORS.base, { name: 'Alt Dairesel Taban', areaText: `${baseAreaPi} (r=${r})` }));
+
+    // Center strip attached to back chord (basePts[1] -> basePts[0])
+    const fCenter = childFrame(ROOT_FRAME, basePts[1], basePts[0], ang90);
+    faces.push(makePoly(fCenter, rectPts(0, 0, segW, h), COLORS.curve, {
+      name: 'Yanal Yüzey (2πr × h)',
+      areaText: latAreaPi,
+      smooth: true,
+      hideEdges: [1, 3], // hide internal vertical seam edges
+    }));
+
+    // Top circular cap attached to center strip's far edge (0, h) -> (segW, h)
+    const fTop = childFrame(fCenter, [0, h], [segW, h], ang90);
+    const topPts = [];
+    for (let i = 0; i < N; i++) {
+      // Center of top disk at (segW/2, ap) in local (u,w)
+      const th = -Math.PI / 2 - Math.PI / N + i * dTheta;
+      topPts.push([segW / 2 + r * Math.cos(th), ap + r * Math.sin(th)]);
+    }
+    faces.push(makePoly(fTop, topPts, COLORS.top, { name: 'Üst Dairesel Taban', areaText: `${baseAreaPi} (r=${r})` }));
+
+    // Unroll 18 strips to the right side of fCenter
+    let cur = fCenter;
+    for (let k = 0; k < 18; k++) {
+      const nextF = childFrame(cur, k === 0 ? [segW, h] : [0, segW], k === 0 ? [segW, 0] : [h, segW], angStep);
+      const isLast = k === 17;
+      faces.push(makePoly(nextF, rectPts(0, 0, h, segW), COLORS.curve, {
+        name: 'Yanal Yüzey (2πr × h)',
+        areaText: latAreaPi,
+        smooth: true,
+        hideEdges: isLast ? [0] : [0, 2],
+      }));
+      cur = nextF;
+    }
+
+    // Unroll 17 strips to the left side of fCenter
+    cur = fCenter;
+    for (let k = 0; k < 17; k++) {
+      const nextF = childFrame(cur, k === 0 ? [0, 0] : [0, segW], k === 0 ? [0, h] : [h, segW], angStep);
+      const isLast = k === 16;
+      faces.push(makePoly(nextF, rectPts(0, 0, h, segW), COLORS.curve, {
+        name: 'Yanal Yüzey (2πr × h)',
+        areaText: latAreaPi,
+        smooth: true,
+        hideEdges: isLast ? [0] : [0, 2],
+      }));
+      cur = nextF;
+    }
+
+    const extras = [];
+    if (state.showLabels && u < 0.25) {
+      // CAD-style exterior dimension bracket cleanly ABOVE the top circle (zero overlap with r!)
+      extras.push({
+        type: 'measureLine',
+        A: [-Math.PI * r, 0.02, -ap - h - 2 * r - 0.9],
+        B: [Math.PI * r, 0.02, -ap - h - 2 * r - 0.9],
+        extA: [-Math.PI * r, 0.02, -ap - h],
+        extB: [Math.PI * r, 0.02, -ap - h],
+        label: `Yan Yüz = 2πr ≈ ${fmt(2 * Math.PI * r)} cm`,
+      });
+    }
+
+    return {
+      faces,
+      extras,
+      anchors: [
+        { pos: [0, 0, r], text: `r = ${fmt(r)}`, showAt: 'always' },
+        { pos: [r, h / 2, 0], text: `h = ${fmt(h)}`, showAt: 'closed' },
+      ],
+    };
+  }
+
+  function buildCone(p, u) {
+    const { r, h } = p;
+    const N = 36;
+    const dTheta = (2 * Math.PI) / N;
+    const chord = 2 * r * Math.sin(Math.PI / N);
+    const ap = r * Math.cos(Math.PI / N);
+    const slant = Math.hypot(r, h); // exact edge length from apex to each base polygon vertex!
+    const triH = Math.hypot(ap, h); // exact altitude of each lateral isosceles triangle!
+    const dAlpha = 2 * Math.asin(clamp(chord / (2 * slant), -1, 1)); // sector slice apex angle
+
+    // Exact base-to-lateral dihedral angle
+    const baseFoldTarget = Math.PI - Math.acos(clamp(ap / triH, -1, 1));
+
+    // Exact lateral-to-lateral dihedral angle from analytical 3D face normals!
+    const P0 = [r, 0, 0];
+    const P1 = [r * Math.cos(dTheta), 0, r * Math.sin(dTheta)];
+    const P2 = [r * Math.cos(2 * dTheta), 0, r * Math.sin(2 * dTheta)];
+    const T = [0, h, 0];
+    const n0 = vNorm(vCross(vSub(P0, T), vSub(P1, T)));
+    const n1 = vNorm(vCross(vSub(P1, T), vSub(P2, T)));
+    const radFoldTarget = Math.acos(clamp(vDot(n0, n1), -1, 1));
+
+    const faces = [];
+    const basePts = [];
+    for (let i = 0; i < N; i++) {
+      const th = -Math.PI / 2 - Math.PI / N + i * dTheta;
+      basePts.push([r * Math.cos(th), r * Math.sin(th)]);
+    }
+
+    const baseAreaPi = `${(r*r).toFixed(1).replace('.0','')}π cm²`;
+    const latAreaPi = `${(r*slant).toFixed(1)}π cm²`;
+
+    faces.push(makePoly(ROOT_FRAME, basePts, COLORS.base, { name: 'Dairesel Taban', areaText: `${baseAreaPi} (r=${r})` }));
+
+    // Center slant triangle attached to back chord (basePts[1] -> basePts[0])
+    const fCenter = childFrame(ROOT_FRAME, basePts[1], basePts[0], u * baseFoldTarget);
+    const centerTri = [[0, 0], [chord, 0], [chord / 2, triH]];
+    faces.push(makePoly(fCenter, centerTri, COLORS.curve, {
+      name: 'Yanal Yüzey (Daire Dilimi)',
+      areaText: latAreaPi,
+      smooth: true,
+      hideEdges: [1, 2], // hide the two radial slant edges, keep base arc edge 0!
+    }));
+
+    // Local sector-slice triangle vertices when hinge is Apex(0,0) -> OuterBase(slant, 0):
+    const uxNext = slant * Math.cos(dAlpha);
+    const wxNext = slant * Math.sin(dAlpha);
+    const sliceRightPts = [[0, 0], [slant, 0], [uxNext, wxNext]];
+
+    // Chain 18 triangles off right slant edge of fCenter: Apex(chord/2, triH) -> B(chord, 0)
+    let cur = fCenter;
+    for (let k = 0; k < 18; k++) {
+      const nextF = childFrame(
+        cur,
+        k === 0 ? [chord / 2, triH] : [0, 0],
+        k === 0 ? [chord, 0] : [uxNext, wxNext],
+        u * radFoldTarget
+      );
+      const isLast = k === 17;
+      // Edges of sliceRightPts: 0=(0->1 inner slant), 1=(1->2 base arc!), 2=(2->0 outer slant)
+      faces.push(makePoly(nextF, sliceRightPts, COLORS.curve, {
+        name: 'Yanal Yüzey (Daire Dilimi)',
+        areaText: latAreaPi,
+        smooth: true,
+        hideEdges: isLast ? [0] : [0, 2],
+      }));
+      cur = nextF;
+    }
+
+    // Mirror chain: hinge is OuterBase(0,0) -> Apex(slant, 0), third vertex is (slant - uxNext, wxNext)
+    const uxPrev = slant - uxNext;
+    const sliceLeftPts = [[0, 0], [slant, 0], [uxPrev, wxNext]];
+
+    // Chain 17 triangles off left slant edge of fCenter: A(0,0) -> Apex(chord/2, triH)
+    cur = fCenter;
+    for (let k = 0; k < 17; k++) {
+      const nextF = childFrame(
+        cur,
+        k === 0 ? [0, 0] : [uxPrev, wxNext],
+        k === 0 ? [chord / 2, triH] : [slant, 0],
+        u * radFoldTarget
+      );
+      const isLast = k === 16;
+      // Edges of sliceLeftPts: 0=(0->1 inner slant), 1=(1->2 outer slant), 2=(2->0 base arc!)
+      faces.push(makePoly(nextF, sliceLeftPts, COLORS.curve, {
+        name: 'Yanal Yüzey (Daire Dilimi)',
+        areaText: latAreaPi,
+        smooth: true,
+        hideEdges: isLast ? [0] : [0, 1],
+      }));
+      cur = nextF;
+    }
+
+    const extras = [];
+    if (state.showHiddenTri && u > 0.35) {
+      extras.push({
+        type: 'rightTriangle',
+        O: [0, 0, 0],
+        M: [r, 0, 0],
+        T: [0, h, 0],
+        lblBase: `r = ${fmt(r)}`,
+        lblH: `h = ${fmt(h)}`,
+        lblHyp: `a = ${fmt(slant)}`,
+      });
+    }
+    if (state.showLabels && u < 0.22) {
+      const alphaDeg = (r / slant) * 360;
+      extras.push({
+        type: 'sectorNote',
+        pos: [0, 0.04, -ap - triH - 0.85],
+        label: `α = (r/a)·360° ≈ ${fmt(alphaDeg)}°  •  a ≈ ${fmt(slant)}`,
+      });
+    }
+
+    return {
+      faces,
+      extras,
+      anchors: [
+        { pos: [0, 0, r], text: `r = ${fmt(r)}`, showAt: 'always', hideWhenTri: true },
+        { pos: [0, h, 0], text: `h = ${fmt(h)}`, showAt: 'closed', hideWhenTri: true },
+      ],
+    };
+  }
+
+  // ==================== SOLID METADATA & FORMULA DEFINITIONS ====================
+  const SOLIDS = {
+    cube: {
+      title: 'Küp (Düzgün Altıyüzlü)',
+      grade: '5–8. Sınıf',
+      dims: [{ key: 'a', label: 'Ayrıt Uzunluğu (a)', min: 2, max: 7, step: 0.5 }],
+      props: () => ({ faces: 6, verts: 8, edges: 12, euler: 'Euler: K + Y − A = 8 + 6 − 12 = 2' }),
+      formulas: (p) => {
+        const one = p.a * p.a;
+        const total = 6 * one;
+        const vol = p.a ** 3;
+        return [
+          { term: 'base', color: '#D94E34', title: 'Bir Yüzün Alanı', sym: 'A₁ = a²', val: `${p.a}² = ${fmt(one)} cm²` },
+          { term: 'lat',  color: '#1D4ED8', title: 'Toplam Yüzey Alanı', sym: 'A = 6 · a²', val: `6 × ${fmt(one)} = ${fmt(total)} cm²` },
+          { term: 'vol',  color: '#0F766E', title: 'Hacim', sym: 'V = a³', val: `${p.a}³ = ${fmt(vol)} cm³` },
+        ];
+      },
+      tip: 'Küpün tüm yüzleri eş karedir ve toplam 11 farklı açınımı vardır. Yukarıdan Haç, T-Tipi ve Merdiven açınımlarını karşılaştırabilirsin!',
+      build: buildCube,
+    },
+    prism: {
+      title: 'Dikdörtgenler Prizması',
+      grade: '5–8. Sınıf',
+      dims: [
+        { key: 'a', label: 'Genişlik (a)', min: 2, max: 8, step: 0.5 },
+        { key: 'b', label: 'Derinlik (b)', min: 2, max: 7, step: 0.5 },
+        { key: 'h', label: 'Yükseklik (h)', min: 2, max: 8, step: 0.5 },
+      ],
+      props: () => ({ faces: 6, verts: 8, edges: 12, euler: 'Euler: K + Y − A = 8 + 6 − 12 = 2' }),
+      formulas: (p) => {
+        const ab = p.a * p.b, ah = p.a * p.h, bh = p.b * p.h;
+        const total = 2 * (ab + ah + bh);
+        const vol = p.a * p.b * p.h;
+        return [
+          { term: 'base', color: '#D94E34', title: 'Alt + Üst Taban', sym: '2 · (a · b)', val: `2 × ${fmt(ab)} = ${fmt(2*ab)} cm²` },
+          { term: 'lat',  color: '#1D4ED8', title: 'Yanal Alan (4 Yan Yüz)', sym: '2 · h · (a + b)', val: `${fmt(2*(ah+bh))} cm²` },
+          { term: 'all',  color: '#6D28D9', title: 'Toplam Yüzey Alanı', sym: '2(ab + ah + bh)', val: `${fmt(total)} cm²` },
+          { term: 'vol',  color: '#0F766E', title: 'Hacim', sym: 'V = a · b · h', val: `${fmt(vol)} cm³` },
+        ];
+      },
+      tip: 'Karşılıklı yüzler aynı renkle eşleştirilmiştir: 3 farklı dikdörtgen çiftinin alanları toplamı yüzey alanını verir.',
+      build: buildRectPrism,
+    },
+    triprism: {
+      title: 'Üçgen Dik Prizma (Eşkenar)',
+      grade: '8. Sınıf • LGS',
+      dims: [
+        { key: 'a', label: 'Taban Ayrıtı (a)', min: 2.5, max: 7, step: 0.5 },
+        { key: 'h', label: 'Yükseklik (h)', min: 2.5, max: 8, step: 0.5 },
+      ],
+      props: () => ({ faces: 5, verts: 6, edges: 9, euler: 'Euler: K + Y − A = 6 + 5 − 9 = 2' }),
+      formulas: (p) => {
+        const base = (p.a * p.a * Math.sqrt(3)) / 4;
+        const lat = 3 * p.a * p.h;
+        const total = 2 * base + lat;
+        const vol = base * p.h;
+        return [
+          { term: 'base', color: '#D94E34', title: '2 Üçgen Taban Alanı', sym: '2 · (a²√3 / 4)', val: `≈ ${fmt(2*base)} cm²` },
+          { term: 'lat',  color: '#1D4ED8', title: 'Yanal Alan (3 Dikdörtgen)', sym: '3 · a · h', val: `${fmt(lat)} cm²` },
+          { term: 'all',  color: '#6D28D9', title: 'Toplam Yüzey Alanı', sym: '2·T + Yanal', val: `≈ ${fmt(total)} cm²` },
+          { term: 'vol',  color: '#0F766E', title: 'Hacim', sym: 'V = Taban Alanı · h', val: `≈ ${fmt(vol)} cm³` },
+        ];
+      },
+      tip: 'Dik prizmalarda yanal yüzler her zaman dikdörtgendir; taban kenar sayısı kadar yanal yüz bulunur (üçgende 3 yan yüz).',
+      build: buildTriPrism,
+    },
+    hexprism: {
+      title: 'Altıgen Dik Prizma',
+      grade: '8–10. Sınıf',
+      dims: [
+        { key: 'a', label: 'Taban Ayrıtı (a)', min: 1.5, max: 4.5, step: 0.5 },
+        { key: 'h', label: 'Yükseklik (h)', min: 2.5, max: 7.5, step: 0.5 },
+      ],
+      props: () => ({ faces: 8, verts: 12, edges: 18, euler: 'Euler: K + Y − A = 12 + 8 − 18 = 2' }),
+      formulas: (p) => {
+        const base = (3 * Math.sqrt(3) / 2) * p.a * p.a;
+        const lat = 6 * p.a * p.h;
+        const total = 2 * base + lat;
+        const vol = base * p.h;
+        return [
+          { term: 'base', color: '#D94E34', title: '2 Altıgen Taban Alanı', sym: '2 · (3√3/2 · a²)', val: `≈ ${fmt(2*base)} cm²` },
+          { term: 'lat',  color: '#1D4ED8', title: 'Yanal Alan (6 Dikdörtgen)', sym: '6 · a · h', val: `${fmt(lat)} cm²` },
+          { term: 'all',  color: '#6D28D9', title: 'Toplam Yüzey Alanı', sym: '2·T + Yanal', val: `≈ ${fmt(total)} cm²` },
+          { term: 'vol',  color: '#0F766E', title: 'Hacim', sym: 'V = Taban Alanı · h', val: `≈ ${fmt(vol)} cm³` },
+        ];
+      },
+      tip: 'n-gen dik prizmanın (n+2) yüzü, 2n köşesi ve 3n ayrıtı vardır. Altıgen prizma açıldığında yan yüzler 6 eş dikdörtgen şerit oluşturur.',
+      build: buildHexPrism,
+    },
+    pyramid: {
+      title: 'Kare Dik Piramit',
+      grade: '8. Sınıf • LGS',
+      hasHiddenTri: true,
+      dims: [
+        { key: 'a', label: 'Taban Kenarı (a)', min: 2.5, max: 8, step: 0.5 },
+        { key: 'h', label: 'Cisim Yüksekliği (h)', min: 2, max: 8, step: 0.5 },
+      ],
+      props: () => ({ faces: 5, verts: 5, edges: 8, euler: 'Euler: K + Y − A = 5 + 5 − 8 = 2' }),
+      formulas: (p) => {
+        const slant = Math.hypot(p.a / 2, p.h);
+        const base = p.a * p.a;
+        const lat = 2 * p.a * slant;
+        const total = base + lat;
+        const vol = (base * p.h) / 3;
+        return [
+          { term: 'base', color: '#D94E34', title: 'Kare Taban Alanı', sym: 'T = a²', val: `${fmt(base)} cm²` },
+          { term: 'lat',  color: '#1D4ED8', title: 'Yanal Alan (4 Eş Üçgen)', sym: `4·(a·l/2)  [l ≈ ${fmt(slant)}]`, val: `≈ ${fmt(lat)} cm²` },
+          { term: 'all',  color: '#6D28D9', title: 'Toplam Yüzey Alanı', sym: 'a² + 2·a·l', val: `≈ ${fmt(total)} cm²` },
+          { term: 'vol',  color: '#0F766E', title: 'Hacim (Prizmanın 1/3’ü)', sym: 'V = (a² · h) / 3', val: `≈ ${fmt(vol)} cm³` },
+        ];
+      },
+      tip: 'Üstten “Gizli Dik Üçgen” butonunu aç! Yanal yüz yüksekliği (l) ile cisim yüksekliği (h) Pisagorla bağlıdır: l² = h² + (a/2)².',
+      build: buildSquarePyramid,
+    },
+    cylinder: {
+      title: 'Dik Dairesel Silindir',
+      grade: '8. Sınıf • LGS / 11. Sınıf',
+      dims: [
+        { key: 'r', label: 'Taban Yarıçapı (r)', min: 1.5, max: 4.5, step: 0.5 },
+        { key: 'h', label: 'Yükseklik (h)', min: 2.5, max: 8, step: 0.5 },
+      ],
+      props: () => ({ faces: 3, verts: 0, edges: 2, euler: '2 Dairesel Taban + 1 Dikdörtgen Yanal Yüz' }),
+      formulas: (p) => {
+        const basePi = p.r * p.r;
+        const latPi = 2 * p.r * p.h;
+        const totPi = 2 * basePi + latPi;
+        const volPi = basePi * p.h;
+        return [
+          { term: 'base', color: '#D94E34', title: '2 Dairesel Taban', sym: '2 · πr²', val: `${fmt(2*basePi)}π ≈ ${fmt(2*basePi*Math.PI)} cm²` },
+          { term: 'lat',  color: '#1D4ED8', title: 'Yanal Alan (Açılan Dikdörtgen)', sym: '2πr · h', val: `${fmt(latPi)}π ≈ ${fmt(latPi*Math.PI)} cm²` },
+          { term: 'all',  color: '#6D28D9', title: 'Toplam Yüzey Alanı', sym: '2πr² + 2πrh', val: `${fmt(totPi)}π ≈ ${fmt(totPi*Math.PI)} cm²` },
+          { term: 'vol',  color: '#0F766E', title: 'Hacim', sym: 'V = πr² · h', val: `${fmt(volPi)}π ≈ ${fmt(volPi*Math.PI)} cm³` },
+        ];
+      },
+      tip: 'Açınım sürgüsünü sola çek! Silindirin yan yüzü düzleştiğinde oluşan dikdörtgenin genişliği tam olarak taban çemberinin çevresine (2πr) eşittir.',
+      build: buildCylinder,
+    },
+    cone: {
+      title: 'Dik Dairesel Koni',
+      grade: '8. Sınıf • LGS / 11. Sınıf',
+      hasHiddenTri: true,
+      dims: [
+        { key: 'r', label: 'Taban Yarıçapı (r)', min: 1.5, max: 4.5, step: 0.5 },
+        { key: 'h', label: 'Yükseklik (h)', min: 2.5, max: 8, step: 0.5 },
+      ],
+      props: (p) => {
+        const slant = Math.hypot(p.r, p.h);
+        const alpha = (p.r / slant) * 360;
+        return { faces: 2, verts: 1, edges: 1, euler: `Daire Dilimi Merkez Açısı: α = (r/a)·360° ≈ ${alpha.toFixed(1)}°` };
+      },
+      formulas: (p) => {
+        const slant = Math.hypot(p.r, p.h);
+        const basePi = p.r * p.r;
+        const latPi = p.r * slant;
+        const totPi = basePi + latPi;
+        const volPi = (basePi * p.h) / 3;
+        return [
+          { term: 'base', color: '#D94E34', title: 'Taban Alanı', sym: 'πr²', val: `${fmt(basePi)}π ≈ ${fmt(basePi*Math.PI)} cm²` },
+          { term: 'lat',  color: '#1D4ED8', title: 'Yanal Alan (Daire Dilimi)', sym: `π · r · a  [a ≈ ${fmt(slant)}]`, val: `${fmt(latPi)}π ≈ ${fmt(latPi*Math.PI)} cm²` },
+          { term: 'all',  color: '#6D28D9', title: 'Toplam Yüzey Alanı', sym: 'πr² + πra', val: `${fmt(totPi)}π ≈ ${fmt(totPi*Math.PI)} cm²` },
+          { term: 'vol',  color: '#0F766E', title: 'Hacim (Silindirin 1/3’ü)', sym: 'V = (πr² · h) / 3', val: `${fmt(volPi)}π ≈ ${fmt(volPi*Math.PI)} cm³` },
+        ];
+      },
+      tip: 'Konide “Gizli Dik Üçgen” (r, h, ana doğru a) ve açınım kuralı r / a = α / 360° LGS’nin vazgeçilmez ikilisidir!',
+      build: buildCone,
+    },
+  };
+
+  function fmt(n) {
+    const r = Math.round(n * 100) / 100;
+    return r.toLocaleString('tr-TR', { maximumFractionDigits: 2 });
+  }
+
+  // ==================== APP STATE ====================
+  const state = {
+    solid: 'cube',
+    fold: 1.0,          // 0 = flat 2D net, 1 = closed 3D solid
+    targetFold: null,
+    playing: false,
+    playDir: -1,
+    xray: false,
+    showLabels: true,
+    showHiddenTri: false,
+    dark: false,
+    autoSpin: false,
+    yaw: -0.62,
+    pitch: 0.44,
+    zoom: 1.0,
+    targetYaw: null,
+    targetPitch: null,
+    selectedFaceTerm: null,
+    selectedFaceInfo: null,
+    params: {
+      a: 4.5,
+      b: 3.5,
+      h: 5.0,
+      r: 2.5,
+      cubeNet: 'cross',
+    },
+  };
+
+  // ==================== DOM REFERENCES ====================
+  const canvas = document.getElementById('canvas3d');
+  const ctx = canvas.getContext('2d');
+  const foldSlider = document.getElementById('foldSlider');
+  const foldBadge = document.getElementById('foldBadge');
+  const hudTitle = document.getElementById('hudTitle');
+  const gradeTag = document.getElementById('gradeTag');
+  const dimControls = document.getElementById('dimControls');
+  const cubeNetWrap = document.getElementById('cubeNetWrap');
+  const propGrid = document.getElementById('propGrid');
+  const eulerBadge = document.getElementById('eulerBadge');
+  const formulaBlock = document.getElementById('formulaBlock');
+  const tipText = document.getElementById('tipText');
+  const faceCallout = document.getElementById('faceCallout');
+  const btnHiddenTri = document.getElementById('btnHiddenTri');
+  const btnPlayFold = document.getElementById('btnPlayFold');
+  const inspectorPanel = document.getElementById('inspectorPanel');
+
+  // ==================== CAMERA PROJECTION ====================
+  let screenPolys = []; // stored each frame for click hit-testing
+
+  function getCameraBasis() {
+    const cy = Math.cos(state.yaw), sy = Math.sin(state.yaw);
+    const cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
+    // Camera sits on sphere looking at center (0, centerY, 0)
+    const camDir = [sy * cp, sp, cy * cp];
+    const right = [cy, 0, -sy];
+    const up = vCross(camDir, right); // perpendicular screen-up
+    return { camDir, right, up };
+  }
+
+  function getCenterOffset() {
+    // Shift camera target gracefully between closed 3D solid center and flat 2D net center
+    const p = state.params;
+    const u = state.fold;
+    let cy = 0, cz = 0;
+    if (state.solid === 'cube') {
+      cy = u * (p.a * 0.48);
+      cz = (1 - u) * (-p.a * 0.35);
+    } else if (state.solid === 'prism') {
+      cy = u * (p.h * 0.48);
+      cz = (1 - u) * (-p.b * 0.35);
+    } else if (state.solid === 'triprism') {
+      cy = u * (p.h * 0.48);
+      cz = (1 - u) * (p.h * 0.25);
+    } else if (state.solid === 'hexprism') {
+      cy = u * (p.h * 0.48);
+      cz = (1 - u) * (-p.h * 0.45);
+    } else if (state.solid === 'pyramid') {
+      cy = u * (p.h * 0.36);
+    } else if (state.solid === 'cylinder') {
+      cy = u * (p.h * 0.48);
+      cz = (1 - u) * (-p.h * 0.55 - p.r * 0.5);
+    } else if (state.solid === 'cone') {
+      cy = u * (p.h * 0.35);
+      cz = (1 - u) * (-p.h * 0.45 - p.r * 0.3);
+    }
+    return [0, cy, cz];
+  }
+
+  function getAutoScale(w, h) {
+    // Smooth zoom out slightly when unfolding wide nets (especially cylinder/hexprism/cone)
+    const p = state.params;
+    const u = state.fold;
+    let radiusClosed = 5.5;
+    let radiusFlat = 8.5;
+    if (state.solid === 'cube') { radiusClosed = p.a * 1.1; radiusFlat = p.a * 2.2; }
+    else if (state.solid === 'prism') { radiusClosed = Math.max(p.a, p.b, p.h) * 1.05; radiusFlat = (p.a + p.b + p.h) * 0.85; }
+    else if (state.solid === 'triprism') { radiusClosed = Math.max(p.a, p.h) * 1.05; radiusFlat = (p.a + p.h) * 1.15; }
+    else if (state.solid === 'hexprism') { radiusClosed = Math.max(p.a * 2, p.h) * 1.05; radiusFlat = p.a * 3.8 + p.h * 0.5; }
+    else if (state.solid === 'pyramid') { radiusClosed = Math.max(p.a, p.h) * 1.05; radiusFlat = p.a * 0.8 + Math.hypot(p.a/2, p.h) * 1.4; }
+    else if (state.solid === 'cylinder') { radiusClosed = Math.max(p.r * 2, p.h) * 1.05; radiusFlat = Math.max(Math.PI * p.r * 1.25, p.h + p.r * 2.4); }
+    else if (state.solid === 'cone') { radiusClosed = Math.max(p.r * 2, p.h) * 1.05; radiusFlat = Math.hypot(p.r, p.h) * 1.45 + p.r * 0.8; }
+
+    const effR = radiusFlat * (1 - u) + radiusClosed * u;
+    const minDim = Math.min(w, h - 105);
+    return (minDim * 0.38 / Math.max(effR, 2.5)) * state.zoom;
+  }
+
+  function projectPoint(pt, center, basis, scale, cx, cy) {
+    const rel = vSub(pt, center);
+    const x = vDot(rel, basis.right);
+    const y = vDot(rel, basis.up);
+    const z = vDot(rel, basis.camDir); // larger z = closer to camera
+    const camDist = 34;
+    const persp = camDist / Math.max(6, camDist - z);
+    return {
+      sx: cx + x * scale * persp,
+      sy: cy - y * scale * persp,
+      z,
+      persp,
+    };
+  }
+
+  // ==================== 3D RENDER LOOP ====================
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.round(rect.width * dpr));
+    canvas.height = Math.max(1, Math.round(rect.height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function drawFloorGrid(w, h, center, basis, scale, cx, cy) {
+    const gridHalf = 14;
+    const step = 2;
+    const gridColor = getComputedStyle(document.body).getPropertyValue('--grid-line').trim();
+    const axisColor = getComputedStyle(document.body).getPropertyValue('--axis-line').trim();
+
+    ctx.lineWidth = 1;
+    for (let i = -gridHalf; i <= gridHalf; i += step) {
+      const isAxis = i === 0;
+      ctx.strokeStyle = isAxis ? axisColor : gridColor;
+      const p1 = projectPoint([i, -0.02, -gridHalf], center, basis, scale, cx, cy);
+      const p2 = projectPoint([i, -0.02, gridHalf], center, basis, scale, cx, cy);
+      ctx.beginPath(); ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.stroke();
+
+      const q1 = projectPoint([-gridHalf, -0.02, i], center, basis, scale, cx, cy);
+      const q2 = projectPoint([gridHalf, -0.02, i], center, basis, scale, cx, cy);
+      ctx.beginPath(); ctx.moveTo(q1.sx, q1.sy); ctx.lineTo(q2.sx, q2.sy); ctx.stroke();
+    }
+  }
+
+  function render() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const w = rect.width;
+    const h = rect.height;
+    if (w < 10 || h < 10) return;
+
+    ctx.clearRect(0, 0, w, h);
+
+    const basis = getCameraBasis();
+    const center = getCenterOffset();
+    const scale = getAutoScale(w, h);
+    const cx = w * 0.5;
+    const cy = h * 0.46;
+
+    // 1. Studio Floor Grid
+    drawFloorGrid(w, h, center, basis, scale, cx, cy);
+
+    // 2. Build exact kinematic faces at current fold parameter
+    const spec = SOLIDS[state.solid];
+    const geo = spec.build(state.params, state.fold);
+
+    // 3. Soft Ground Drop Shadow (project all face centroids/verts onto y = -0.01)
+    ctx.save();
+    ctx.fillStyle = state.dark ? 'rgba(0, 0, 0, 0.34)' : 'rgba(62, 46, 26, 0.08)';
+    for (const f of geo.faces) {
+      ctx.beginPath();
+      f.pts.forEach((pt, idx) => {
+        const sh = projectPoint([pt[0] + pt[1] * 0.14, -0.015, pt[2] + pt[1] * 0.12], center, basis, scale, cx, cy);
+        if (idx === 0) ctx.moveTo(sh.sx, sh.sy);
+        else ctx.lineTo(sh.sx, sh.sy);
+      });
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // 4. Project & Painter-Sort 3D Faces
+    const lightDir = vNorm([0.42, 0.82, 0.45]);
+    const projected = geo.faces.map((f) => {
+      const spts = f.pts.map((pt) => projectPoint(pt, center, basis, scale, cx, cy));
+      let zAvg = 0;
+      for (const s of spts) zAvg += s.z;
+      zAvg /= spts.length;
+
+      // Signed area in screen space tells whether face is facing camera
+      let area2 = 0;
+      for (let i = 0; i < spts.length; i++) {
+        const a = spts[i], b = spts[(i + 1) % spts.length];
+        area2 += (b.sx - a.sx) * (b.sy + a.sy);
+      }
+
+      // Compute Lambertian studio shading using double-sided normal toward viewer
+      let n = f.normal;
+      if (vDot(n, basis.camDir) < 0) n = vScale(n, -1);
+      const diff = clamp(vDot(n, lightDir), 0, 1);
+      const shade = 0.62 + 0.46 * diff;
+
+      return { f, spts, zAvg, shade, facingFront: vDot(f.normal, basis.camDir) >= 0 };
+    });
+
+    // Sort back-to-front (smaller zAvg drawn first)
+    projected.sort((a, b) => a.zAvg - b.zAvg);
+    screenPolys = projected;
+
+    const baseAlpha = state.xray ? 0.34 : 0.90;
+    const edgeCol = state.dark ? 'rgba(241, 245, 249, 0.82)' : 'rgba(25, 26, 30, 0.78)';
+    const smoothSeamCol = state.dark ? 'rgba(241, 245, 249, 0.08)' : 'rgba(25, 26, 30, 0.07)';
+
+    for (const item of projected) {
+      const { f, spts, shade } = item;
+      const isSelected = state.selectedFaceTerm && state.selectedFaceTerm === f.term;
+      const r = clamp(Math.round(f.color[0] * shade + (isSelected ? 26 : 0)), 0, 255);
+      const g = clamp(Math.round(f.color[1] * shade + (isSelected ? 22 : 0)), 0, 255);
+      const b = clamp(Math.round(f.color[2] * shade + (isSelected ? 18 : 0)), 0, 255);
+
+      ctx.beginPath();
+      spts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.sx, p.sy) : ctx.lineTo(p.sx, p.sy)));
+      ctx.closePath();
+
+      ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${isSelected ? Math.min(0.96, baseAlpha + 0.12) : baseAlpha})`;
+      ctx.fill();
+
+      // Draw selective crisp edges (hiding internal strip seams on curved cylinder/cone!)
+      const hide = f.hideEdges;
+      if (!hide) {
+        ctx.strokeStyle = isSelected ? '#FBBF24' : edgeCol;
+        ctx.lineWidth = isSelected ? 2.4 : 1.5;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+      } else {
+        for (let i = 0; i < spts.length; i++) {
+          const pA = spts[i], pB = spts[(i + 1) % spts.length];
+          const hidden = hide.includes(i);
+          if (hidden && state.fold > 0.04) {
+            ctx.strokeStyle = smoothSeamCol;
+            ctx.lineWidth = 0.6;
+          } else if (hidden) {
+            continue;
+          } else {
+            ctx.strokeStyle = isSelected ? '#FBBF24' : edgeCol;
+            ctx.lineWidth = isSelected ? 2.2 : 1.5;
+          }
+          ctx.beginPath();
+          ctx.moveTo(pA.sx, pA.sy);
+          ctx.lineTo(pB.sx, pB.sy);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // 5. Highlighted Vertices for Polyhedra when Labels enabled & not curved surface
+    if (state.showLabels && !['cylinder', 'cone'].includes(state.solid)) {
+      const seen = [];
+      for (const f of geo.faces) {
+        for (const pt of f.pts) {
+          if (!seen.some(s => vLen(vSub(s, pt)) < 0.08)) seen.push(pt);
+        }
+      }
+      ctx.fillStyle = state.dark ? '#FBBF24' : '#191A1E';
+      ctx.strokeStyle = state.dark ? '#0E131D' : '#FFFDF8';
+      ctx.lineWidth = 1.6;
+      for (const pt of seen) {
+        const sp = projectPoint(pt, center, basis, scale, cx, cy);
+        ctx.beginPath();
+        ctx.arc(sp.sx, sp.sy, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+
+    // 6. Extras (Hidden Right Triangle for Pyramid/Cone, 2πr Unfold Ruler for Cylinder)
+    for (const ex of geo.extras) {
+      if (ex.type === 'rightTriangle') {
+        const pO = projectPoint(ex.O, center, basis, scale, cx, cy);
+        const pM = projectPoint(ex.M, center, basis, scale, cx, cy);
+        const pT = projectPoint(ex.T, center, basis, scale, cx, cy);
+
+        // Filled luminous triangle
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(pO.sx, pO.sy);
+        ctx.lineTo(pM.sx, pM.sy);
+        ctx.lineTo(pT.sx, pT.sy);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.26)';
+        ctx.fill();
+
+        ctx.strokeStyle = '#F59E0B';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        // Right-angle square symbol at O
+        const uBase = vScale(vNorm(vSub(ex.M, ex.O)), 0.42);
+        const uH = vScale(vNorm(vSub(ex.T, ex.O)), 0.42);
+        const sq1 = projectPoint(vAdd(ex.O, uBase), center, basis, scale, cx, cy);
+        const sq2 = projectPoint(vAdd(vAdd(ex.O, uBase), uH), center, basis, scale, cx, cy);
+        const sq3 = projectPoint(vAdd(ex.O, uH), center, basis, scale, cx, cy);
+        ctx.beginPath();
+        ctx.moveTo(sq1.sx, sq1.sy); ctx.lineTo(sq2.sx, sq2.sy); ctx.lineTo(sq3.sx, sq3.sy);
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        // Push the 3 compact right-triangle labels neatly outward from triangle centroid
+        const tcx = (pO.sx + pM.sx + pT.sx) / 3;
+        const tcy = (pO.sy + pM.sy + pT.sy) / 3;
+        const placeTriTag = (aPt, bPt, lbl, bg) => {
+          const mx = (aPt.sx + bPt.sx) / 2;
+          const my = (aPt.sy + bPt.sy) / 2;
+          let dx = mx - tcx, dy = my - tcy;
+          const dl = Math.hypot(dx, dy) || 1;
+          dx /= dl; dy /= dl;
+          drawTag(mx + dx * 22, my + dy * 18, lbl, bg, true);
+        };
+        placeTriTag(pO, pT, ex.lblH, 'rgba(180, 83, 9, 0.90)');
+        placeTriTag(pO, pM, ex.lblBase, 'rgba(180, 83, 9, 0.90)');
+        placeTriTag(pM, pT, ex.lblHyp, 'rgba(217, 78, 52, 0.92)');
+        ctx.restore();
+      } else if (ex.type === 'measureLine') {
+        const pA = projectPoint(ex.A, center, basis, scale, cx, cy);
+        const pB = projectPoint(ex.B, center, basis, scale, cx, cy);
+        ctx.save();
+        if (ex.extA && ex.extB) {
+          const eA = projectPoint(ex.extA, center, basis, scale, cx, cy);
+          const eB = projectPoint(ex.extB, center, basis, scale, cx, cy);
+          ctx.strokeStyle = state.dark ? 'rgba(248, 113, 113, 0.45)' : 'rgba(217, 78, 52, 0.35)';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(eA.sx, eA.sy); ctx.lineTo(pA.sx, pA.sy);
+          ctx.moveTo(eB.sx, eB.sy); ctx.lineTo(pB.sx, pB.sy);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = '#D94E34';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(pA.sx, pA.sy); ctx.lineTo(pB.sx, pB.sy); ctx.stroke();
+        ctx.setLineDash([]);
+        drawTag((pA.sx + pB.sx)/2, (pA.sy + pB.sy)/2, ex.label, 'rgba(217, 78, 52, 0.92)', true);
+        ctx.restore();
+      } else if (ex.type === 'sectorNote') {
+        const ps = projectPoint(ex.pos, center, basis, scale, cx, cy);
+        drawTag(ps.sx, ps.sy, ex.label, 'rgba(29, 78, 216, 0.90)', true);
+      }
+    }
+
+    // 7. Sleek Exterior Dimension Callouts (pushed cleanly outside solid silhouette!)
+    if (state.showLabels) {
+      const sc = projectPoint(center, center, basis, scale, cx, cy);
+      for (const anc of geo.anchors) {
+        if (anc.showAt === 'closed' && state.fold < 0.75) continue;
+        if (anc.hideWhenTri && state.showHiddenTri && state.fold > 0.35) continue;
+        const sp = projectPoint(anc.pos, center, basis, scale, cx, cy);
+        let dx = sp.sx - sc.sx;
+        let dy = sp.sy - sc.sy;
+        const dl = Math.hypot(dx, dy);
+        if (dl < 4) { dx = 0; dy = -1; } else { dx /= dl; dy /= dl; }
+        const lx = sp.sx + dx * 36;
+        const ly = sp.sy + dy * 28;
+
+        ctx.save();
+        ctx.strokeStyle = state.dark ? 'rgba(148, 163, 184, 0.55)' : 'rgba(95, 90, 80, 0.45)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(sp.sx, sp.sy);
+        ctx.lineTo(lx, ly);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = state.dark ? '#FBBF24' : '#D94E34';
+        ctx.beginPath();
+        ctx.arc(sp.sx, sp.sy, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        drawTag(lx, ly, anc.text, null, true);
+      }
+    }
+  }
+
+  function drawTag(x, y, text, accentBg, compact = false) {
+    ctx.save();
+    ctx.font = compact ? '700 10.5px "JetBrains Mono", monospace' : '700 11.5px "JetBrains Mono", monospace';
+    const tw = ctx.measureText(text).width;
+    const padX = compact ? 6 : 7;
+    const bh = compact ? 18 : 20;
+    const rx = x - tw / 2 - padX;
+    const ry = y - bh / 2;
+
+    ctx.fillStyle = accentBg || (state.dark ? 'rgba(17, 24, 39, 0.80)' : 'rgba(255, 253, 248, 0.86)');
+    ctx.strokeStyle = accentBg ? 'transparent' : (state.dark ? 'rgba(148, 163, 184, 0.35)' : 'rgba(160, 148, 128, 0.55)');
+    ctx.lineWidth = 1;
+
+    roundRect(ctx, rx, ry, tw + padX * 2, bh, 5);
+    ctx.fill();
+    if (!accentBg) ctx.stroke();
+
+    ctx.fillStyle = accentBg ? '#FFFFFF' : (state.dark ? '#E2E8F0' : '#2D2A26');
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, x, y + 0.5);
+    ctx.restore();
+  }
+
+  function roundRect(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+
+  // ==================== UI BUILDERS & SYNC ====================
+  function updateFoldBadge() {
+    const pct = Math.round(state.fold * 100);
+    const lbl = pct <= 2 ? 'Açık 2B' : pct >= 98 ? 'Kapalı 3B' : 'Katlanıyor';
+    foldBadge.textContent = `${lbl} • %${pct}`;
+    foldSlider.value = String(pct);
+  }
+
+  function rebuildInspector() {
+    const spec = SOLIDS[state.solid];
+    hudTitle.textContent = spec.title;
+    gradeTag.textContent = spec.grade;
+    tipText.textContent = spec.tip;
+    cubeNetWrap.style.display = state.solid === 'cube' ? 'block' : 'none';
+    btnHiddenTri.style.display = spec.hasHiddenTri ? 'inline-flex' : 'none';
+    if (!spec.hasHiddenTri) {
+      state.showHiddenTri = false;
+      btnHiddenTri.classList.remove('active');
+    }
+
+    // Build dimension sliders
+    dimControls.innerHTML = '';
+    for (const d of spec.dims) {
+      const row = document.createElement('div');
+      row.className = 'dim-row';
+      const val = state.params[d.key];
+      row.innerHTML = `
+        <label>
+          <span>${d.label}</span>
+          <span class="dim-val mono" id="val_${d.key}">${fmt(val)} cm</span>
+        </label>
+        <input type="range" class="dim-slider" id="sl_${d.key}" min="${d.min}" max="${d.max}" step="${d.step}" value="${val}" />
+      `;
+      dimControls.appendChild(row);
+      const sl = row.querySelector('input');
+      sl.addEventListener('input', () => {
+        state.params[d.key] = parseFloat(sl.value);
+        document.getElementById(`val_${d.key}`).textContent = `${fmt(state.params[d.key])} cm`;
+        updateMathReadouts();
+      });
+    }
+
+    updateMathReadouts();
+  }
+
+  function updateMathReadouts() {
+    const spec = SOLIDS[state.solid];
+    const props = spec.props(state.params);
+    propGrid.innerHTML = `
+      <div class="prop-box"><div class="prop-num" style="color:var(--terracotta);">${props.faces}</div><div class="prop-lbl">Yüz (Y)</div></div>
+      <div class="prop-box"><div class="prop-num" style="color:var(--cobalt);">${props.verts}</div><div class="prop-lbl">Köşe (K)</div></div>
+      <div class="prop-box"><div class="prop-num" style="color:var(--teal);">${props.edges}</div><div class="prop-lbl">Ayrıt (A)</div></div>
+    `;
+    eulerBadge.textContent = props.euler;
+
+    const formulas = spec.formulas(state.params);
+    formulaBlock.innerHTML = formulas.map((f) => `
+      <div class="f-item ${state.selectedFaceTerm === f.term ? 'highlight' : ''}" data-term="${f.term}" style="border-left-color:${f.color};">
+        <div class="f-head">
+          <span style="color:${f.color};">${f.title}</span>
+        </div>
+        <div class="f-sym mono">${f.sym}</div>
+        <div class="f-val mono">${f.val}</div>
+      </div>
+    `).join('');
+  }
+
+  function selectSolid(id) {
+    state.solid = id;
+    state.selectedFaceTerm = null;
+    faceCallout.classList.remove('visible');
+    document.querySelectorAll('.solid-btn').forEach(b => b.classList.toggle('active', b.dataset.solid === id));
+    rebuildInspector();
+  }
+
+  // ==================== INTERACTION: ORBIT, ZOOM, CLICK FACE ====================
+  let dragging = false;
+  let moved = false;
+  let lastX = 0, lastY = 0;
+  let activePointers = new Map();
+  let lastPinchDist = 0;
+
+  function pointInPoly(px, py, pts) {
+    let inside = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const xi = pts[i].sx, yi = pts[i].sy;
+      const xj = pts[j].sx, yj = pts[j].sy;
+      const intersect = ((yi > py) !== (yj > py)) && (px < ((xj - xi) * (py - yi)) / ((yj - yi) || 1e-9) + xi);
+      if (intersect) inside = !inside;
+    }
+    return inside;
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (activePointers.size === 1) {
+      dragging = true;
+      moved = false;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      state.autoSpin = false;
+      document.getElementById('btnAutoSpin').classList.remove('active');
+      state.targetYaw = null;
+      state.targetPitch = null;
+    } else if (activePointers.size === 2) {
+      dragging = false;
+      const pts = [...activePointers.values()];
+      lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+    }
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!activePointers.has(e.pointerId)) return;
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (activePointers.size === 2) {
+      const pts = [...activePointers.values()];
+      const d = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      if (lastPinchDist > 0) {
+        state.zoom = clamp(state.zoom * (d / lastPinchDist), 0.55, 2.2);
+      }
+      lastPinchDist = d;
+      moved = true;
+      return;
+    }
+    if (!dragging) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    if (Math.hypot(dx, dy) > 3) moved = true;
+    state.yaw -= dx * 0.0085;
+    state.pitch = clamp(state.pitch + dy * 0.0085, 0.06, Math.PI / 2 - 0.03);
+    lastX = e.clientX;
+    lastY = e.clientY;
+    document.querySelectorAll('.cam-btn[data-cam]').forEach(b => b.classList.remove('active'));
+  });
+
+  canvas.addEventListener('pointerup', (e) => {
+    activePointers.delete(e.pointerId);
+    if (!moved && activePointers.size === 0) {
+      // Hit-test topmost face!
+      const rect = canvas.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+      let hit = null;
+      for (let i = screenPolys.length - 1; i >= 0; i--) {
+        if (pointInPoly(px, py, screenPolys[i].spts)) {
+          hit = screenPolys[i].f;
+          break;
+        }
+      }
+      if (hit) {
+        state.selectedFaceTerm = hit.term;
+        faceCallout.textContent = `${hit.name}${hit.areaText ? ' • ' + hit.areaText : ''}`;
+        faceCallout.classList.add('visible');
+      } else {
+        state.selectedFaceTerm = null;
+        faceCallout.classList.remove('visible');
+      }
+      updateMathReadouts();
+    }
+    if (activePointers.size === 0) dragging = false;
+  });
+
+  canvas.addEventListener('pointercancel', (e) => {
+    activePointers.delete(e.pointerId);
+    dragging = false;
+  });
+
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const factor = e.deltaY > 0 ? 0.92 : 1.09;
+    state.zoom = clamp(state.zoom * factor, 0.55, 2.2);
+  }, { passive: false });
+
+  // ==================== BUTTON HANDLERS ====================
+  document.getElementById('solidRail').addEventListener('click', (e) => {
+    const btn = e.target.closest('.solid-btn');
+    if (btn) selectSolid(btn.dataset.solid);
+  });
+
+  document.querySelectorAll('.net-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.params.cubeNet = btn.dataset.net;
+      document.querySelectorAll('.net-btn').forEach(b => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  foldSlider.addEventListener('input', () => {
+    state.playing = false;
+    state.targetFold = null;
+    btnPlayFold.textContent = '▶ Oynat';
+    state.fold = clamp(parseFloat(foldSlider.value) / 100, 0, 1);
+    updateFoldBadge();
+  });
+
+  document.getElementById('btnOpen2D').addEventListener('click', () => {
+    state.playing = false;
+    btnPlayFold.textContent = '▶ Oynat';
+    state.targetFold = 0;
+  });
+
+  document.getElementById('btnHalf').addEventListener('click', () => {
+    state.playing = false;
+    btnPlayFold.textContent = '▶ Oynat';
+    state.targetFold = 0.5;
+  });
+
+  document.getElementById('btnClose3D').addEventListener('click', () => {
+    state.playing = false;
+    btnPlayFold.textContent = '▶ Oynat';
+    state.targetFold = 1;
+  });
+
+  btnPlayFold.addEventListener('click', () => {
+    state.targetFold = null;
+    state.playing = !state.playing;
+    if (state.playing) {
+      if (state.fold >= 0.98) state.playDir = -1;
+      else if (state.fold <= 0.02) state.playDir = 1;
+      btnPlayFold.textContent = '⏸ Durdur';
+    } else {
+      btnPlayFold.textContent = '▶ Oynat';
+    }
+  });
+
+  document.querySelectorAll('.cam-btn[data-cam]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.cam-btn[data-cam]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.autoSpin = false;
+      document.getElementById('btnAutoSpin').classList.remove('active');
+      const mode = btn.dataset.cam;
+      if (mode === 'iso') { state.targetYaw = -0.62; state.targetPitch = 0.44; }
+      else if (mode === 'top') { state.targetYaw = 0.0; state.targetPitch = 1.48; }
+      else if (mode === 'front') { state.targetYaw = 0.0; state.targetPitch = 0.14; }
+    });
+  });
+
+  document.getElementById('btnAutoSpin').addEventListener('click', (e) => {
+    state.autoSpin = !state.autoSpin;
+    e.currentTarget.classList.toggle('active', state.autoSpin);
+  });
+
+  document.getElementById('btnXray').addEventListener('click', (e) => {
+    state.xray = !state.xray;
+    e.currentTarget.classList.toggle('active', state.xray);
+  });
+
+  document.getElementById('btnLabels').addEventListener('click', (e) => {
+    state.showLabels = !state.showLabels;
+    e.currentTarget.classList.toggle('active', state.showLabels);
+  });
+
+  btnHiddenTri.addEventListener('click', (e) => {
+    state.showHiddenTri = !state.showHiddenTri;
+    e.currentTarget.classList.toggle('active', state.showHiddenTri);
+    if (state.showHiddenTri) {
+      // Automatically turn on soft X-ray so the inner Pisagor right triangle shines clearly!
+      state.xray = true;
+      document.getElementById('btnXray').classList.add('active');
+      if (state.fold < 0.7) state.targetFold = 1;
+    }
+  });
+
+  document.getElementById('btnDark').addEventListener('click', (e) => {
+    state.dark = !state.dark;
+    document.body.classList.toggle('dark-board', state.dark);
+    e.currentTarget.classList.toggle('active', state.dark);
+  });
+
+  document.getElementById('btnMobilePanel').addEventListener('click', () => {
+    inspectorPanel.classList.toggle('open');
+  });
+
+  document.getElementById('btnPng').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.download = `3b_${state.solid}_acinim.png`;
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+  });
+
+  // Expose tiny debug/verification hook for automated geometric accuracy tests
+  window.__SOLID3D_VERIFY__ = () => {
+    const report = {};
+    for (const key of Object.keys(SOLIDS)) {
+      const geo1 = SOLIDS[key].build(state.params, 1.0);
+      const geo0 = SOLIDS[key].build(state.params, 0.0);
+      const flatMaxY = Math.max(...geo0.faces.flatMap(f => f.pts.map(pt => Math.abs(pt[1]))));
+      report[key] = {
+        faces: geo1.faces.length,
+        flatMaxY: Number(flatMaxY.toFixed(6)),
+      };
+    }
+    return report;
+  };
+
+  // ==================== ANIMATION LOOP ====================
+  let lastTs = performance.now();
+  function tick(now) {
+    const dt = Math.min(0.05, (now - lastTs) / 1000);
+    lastTs = now;
+
+    if (state.playing) {
+      state.fold += state.playDir * dt * 0.42;
+      if (state.fold <= 0) { state.fold = 0; state.playDir = 1; }
+      else if (state.fold >= 1) { state.fold = 1; state.playDir = -1; }
+      updateFoldBadge();
+    } else if (state.targetFold !== null) {
+      const diff = state.targetFold - state.fold;
+      if (Math.abs(diff) < 0.004) {
+        state.fold = state.targetFold;
+        state.targetFold = null;
+      } else {
+        state.fold += diff * Math.min(1, dt * 7.5);
+      }
+      updateFoldBadge();
+    }
+
+    if (state.autoSpin) {
+      state.yaw += dt * 0.55;
+    }
+
+    if (state.targetYaw !== null) {
+      const dy = state.targetYaw - state.yaw;
+      if (Math.abs(dy) < 0.005) { state.yaw = state.targetYaw; state.targetYaw = null; }
+      else state.yaw += dy * Math.min(1, dt * 8);
+    }
+    if (state.targetPitch !== null) {
+      const dp = state.targetPitch - state.pitch;
+      if (Math.abs(dp) < 0.005) { state.pitch = state.targetPitch; state.targetPitch = null; }
+      else state.pitch += dp * Math.min(1, dt * 8);
+    }
+
+    render();
+    requestAnimationFrame(tick);
+  }
+
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+  rebuildInspector();
+  updateFoldBadge();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

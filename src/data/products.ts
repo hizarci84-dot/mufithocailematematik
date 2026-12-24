@@ -92,6 +92,26 @@ export const STUDIO_PRODUCTS: StudioProduct[] = [
     allowModalPreview: true,
   },
   {
+    id: 'kati-cisim-acinim-studyosu',
+    title: '3B Katı Cisim & Açınım Stüdyosu',
+    subtitle: 'Etkileşimli 3B Döndürme, Canlı Katlama–Açınım ve Alan–Hacim Laboratuvarı',
+    description:
+      'Küp (3 farklı açınım), dikdörtgenler prizması, üçgen ve altıgen prizma, kare piramit, dik dairesel silindir ve koniyi 360° döndürün; tek sürgüyle 2B açınımına açıp kapatın ve renkli formüllerle yüzey alanı–hacim ilişkisini canlı keşfedin.',
+    category: 'Araç',
+    status: 'active',
+    badge: 'Yeni • 3B İnteraktif',
+    accentColor: '#0F766E',
+    highlights: [
+      '7 katı cisim: Küp (3 açınım), Prizmalar, Kare Piramit, Silindir ve Koni',
+      'Gerçek 3B menteşe katlama animasyonu + Piramit ve Konide Gizli Dik Üçgen (Pisagor)',
+      'Şeffaf X-Ray, Koyu Tahta modu, yüze tıklayarak alan vurgulama ve tek dosya çevrimdışı HTML',
+    ],
+    actionLabel: '3B Stüdyoyu Aç',
+    href: 'apps/araclar/kati_cisim_studyo.html',
+    openInPlayer: true,
+    allowModalPreview: true,
+  },
+  {
     id: 'carpanga-oyunu',
     title: 'Çarpanga Oyunu',
     subtitle: 'Çarpma Temelli Zeka ve Strateji Oyunu • 1–2 Oyuncu',
