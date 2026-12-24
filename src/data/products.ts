@@ -132,6 +132,26 @@ export const STUDIO_PRODUCTS: StudioProduct[] = [
     allowModalPreview: true,
   },
   {
+    id: 'gunun-meydan-okumasi',
+    title: 'Günün Matematik Meydan Okuması',
+    subtitle: 'Wordle Tarzı Günlük Eşitlik + Görsel Geometri Sorusu & Hikaye Kartı',
+    description:
+      'Her gün 00:00’da herkes için otomatik yenilenen 8 haneli işlem önceliği bulmacası ve görsel mantık/geometri sorusu. Günlük serini koru, cevabı gizleyen WhatsApp özetini kopyala veya 1080×1920 Instagram Hikaye kartını indir!',
+    category: 'Oyun',
+    status: 'active',
+    badge: 'Yeni • Her Gün Yeni Soru',
+    accentColor: '#D94E34',
+    highlights: [
+      '6 denemede 8 haneli eşitliği bul (işlem önceliği kontrolü + yeşil/sarı ipucu sistemi)',
+      'Her güne özel 6 farklı görsel geometri, alan, örüntü ve sayı piramidi sorusu',
+      'Günlük seri takibi, sınırsız pratik modu & 1080×1920 Instagram Hikaye PNG paylaşım kartı',
+    ],
+    actionLabel: 'Bugünü Çöz',
+    href: 'apps/araclar/gunun_meydan_okumasi.html',
+    openInPlayer: true,
+    allowModalPreview: true,
+  },
+  {
     id: 'carpanga-oyunu',
     title: 'Çarpanga Oyunu',
     subtitle: 'Çarpma Temelli Zeka ve Strateji Oyunu • 1–2 Oyuncu',
