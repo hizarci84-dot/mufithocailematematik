@@ -28,6 +28,7 @@ import {
 } from './utils/analytics';
 
 const FAV_STORAGE_KEY = 'mufithoca_favorites';
+const DONE_STORAGE_KEY = 'mufithoca_completed_topics';
 
 function getInitialTargetFromUrl(): PlayerTarget | null {
   try {
@@ -62,6 +63,15 @@ export function App() {
   const [favorites, setFavorites] = useState<string[]>(() => {
     try {
       const raw = localStorage.getItem(FAV_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [completedTopics, setCompletedTopics] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem(DONE_STORAGE_KEY);
       return raw ? JSON.parse(raw) : [];
     } catch {
       return [];
@@ -179,6 +189,14 @@ export function App() {
     }
   }, [favorites]);
 
+  useEffect(() => {
+    try {
+      localStorage.setItem(DONE_STORAGE_KEY, JSON.stringify(completedTopics));
+    } catch {
+      // Ignore storage failures
+    }
+  }, [completedTopics]);
+
   const stats = useMemo(() => {
     let activeApps = 0;
     for (const topic of CATALOG_TOPICS) {
@@ -197,6 +215,12 @@ export function App() {
 
   const toggleFavorite = (id: string) => {
     setFavorites((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const toggleCompleted = (id: string) => {
+    setCompletedTopics((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
   };
@@ -285,6 +309,8 @@ export function App() {
           onlyFavorites={onlyFavorites}
           onToggleOnlyFavorites={setOnlyFavorites}
           onToggleFavorite={toggleFavorite}
+          completedTopics={completedTopics}
+          onToggleCompleted={toggleCompleted}
           onOpenTopic={(topic: TopicModule, mode: 'animation' | 'lab') =>
             setPlayerTarget({ topic, mode })
           }
@@ -310,6 +336,8 @@ export function App() {
         target={playerTarget}
         favorites={favorites}
         onToggleFavorite={toggleFavorite}
+        completedTopics={completedTopics}
+        onToggleCompleted={toggleCompleted}
         onClose={() => setPlayerTarget(null)}
         onStepTopic={stepTopic}
       />

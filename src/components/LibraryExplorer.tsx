@@ -12,6 +12,7 @@ import {
   EyeOff,
   Download,
   Share2,
+  CheckCircle2,
 } from 'lucide-react';
 import type { GradeLevel, TopicModule } from '../types/studio';
 import { normalizeTurkish } from '../utils/turkishSearch';
@@ -36,6 +37,8 @@ interface LibraryExplorerProps {
   onlyFavorites: boolean;
   onToggleOnlyFavorites: (val: boolean) => void;
   onToggleFavorite: (id: string) => void;
+  completedTopics: string[];
+  onToggleCompleted: (id: string) => void;
   onOpenTopic: (topic: TopicModule, mode: 'animation' | 'lab') => void;
 }
 
@@ -58,11 +61,14 @@ export function LibraryExplorer({
   onlyFavorites,
   onToggleOnlyFavorites,
   onToggleFavorite,
+  completedTopics,
+  onToggleCompleted,
   onOpenTopic,
 }: LibraryExplorerProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTheme, setSelectedTheme] = useState<string>('all');
   const [contentMode, setContentMode] = useState<'all' | 'both' | 'anim' | 'lab'>('all');
+  const [progressFilter, setProgressFilter] = useState<'all' | 'done' | 'todo'>('all');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [showDrafts, setShowDrafts] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -120,12 +126,22 @@ export function LibraryExplorer({
     return counts;
   }, [topics]);
 
+  const progressStats = useMemo(() => {
+    const scope = selectedGrade === 'all' ? topics : topics.filter((t) => t.grade === selectedGrade);
+    const done = scope.filter((t) => completedTopics.includes(t.id)).length;
+    const total = scope.length;
+    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+    return { done, total, pct };
+  }, [topics, selectedGrade, completedTopics]);
+
   const filteredTopics = useMemo(() => {
     const q = normalizeTurkish(searchQuery);
     return topics.filter((topic) => {
       if (selectedGrade !== 'all' && topic.grade !== selectedGrade) return false;
       if (selectedTheme !== 'all' && topic.theme !== selectedTheme) return false;
       if (onlyFavorites && !favorites.includes(topic.id)) return false;
+      if (progressFilter === 'done' && !completedTopics.includes(topic.id)) return false;
+      if (progressFilter === 'todo' && completedTopics.includes(topic.id)) return false;
 
       const readyAnimCount = topic.animations.filter((a) => !a.isDraft).length;
       const readyLabCount = topic.labs.filter((l) => !l.isDraft).length;
@@ -141,7 +157,7 @@ export function LibraryExplorer({
       );
       return haystack.includes(q);
     });
-  }, [topics, selectedGrade, selectedTheme, onlyFavorites, favorites, contentMode, searchQuery]);
+  }, [topics, selectedGrade, selectedTheme, onlyFavorites, favorites, progressFilter, completedTopics, contentMode, searchQuery]);
 
   const groupedByTheme = useMemo(() => {
     const map = new Map<string, TopicModule[]>();
@@ -219,6 +235,52 @@ export function LibraryExplorer({
 
         {/* Filter Bar */}
         <div className="warm-card-shadow mt-8 rounded-3xl border border-[var(--border-warm)] bg-[var(--bg-surface)] p-4 sm:p-5">
+          {/* Student Progress Tracker Strip */}
+          <div className="mb-4 flex flex-col gap-2 rounded-2xl border border-emerald-700/20 bg-emerald-600/6 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-2.5">
+              <CheckCircle2 className="h-4.5 w-4.5 shrink-0 text-emerald-700" />
+              <div className="text-xs font-bold text-[var(--text-primary)]">
+                <span>
+                  {selectedGrade === 'all' ? 'Genel Müfredat İlerlemen' : `${selectedGrade}. Sınıf İlerlemen`}:{' '}
+                </span>
+                <span className="font-mono-code text-emerald-800">
+                  {progressStats.done} / {progressStats.total} konu (%{progressStats.pct})
+                </span>
+              </div>
+            </div>
+
+            <div className="flex flex-1 items-center gap-3 sm:max-w-md">
+              <div className="h-2 flex-1 overflow-hidden rounded-full bg-emerald-950/12">
+                <div
+                  className="h-full rounded-full bg-emerald-600 transition-all duration-300"
+                  style={{ width: `${progressStats.pct}%` }}
+                />
+              </div>
+              <div className="inline-flex shrink-0 rounded-lg border border-[var(--border-warm)] bg-[var(--bg-surface)] p-0.5 text-[11px] font-bold">
+                {(
+                  [
+                    ['all', 'Tümü'],
+                    ['todo', 'Kalan'],
+                    ['done', 'Biten'],
+                  ] as const
+                ).map(([val, lbl]) => (
+                  <button
+                    key={val}
+                    type="button"
+                    onClick={() => setProgressFilter(val)}
+                    className={`rounded-md px-2 py-0.5 transition ${
+                      progressFilter === val
+                        ? 'bg-emerald-700 text-white'
+                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    {lbl}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
           {/* Grade Tabs */}
           <div className="flex flex-wrap gap-2">
             {GRADES.map(({ value, label }) => {
@@ -364,6 +426,7 @@ export function LibraryExplorer({
             selectedGrade !== 'all' ||
             selectedTheme !== 'all' ||
             onlyFavorites ||
+            progressFilter !== 'all' ||
             contentMode !== 'all') && (
             <button
               type="button"
@@ -372,6 +435,7 @@ export function LibraryExplorer({
                 onChangeGrade('all');
                 setSelectedTheme('all');
                 setContentMode('all');
+                setProgressFilter('all');
                 onToggleOnlyFavorites(false);
               }}
               className="font-bold text-[var(--accent-terracotta)] hover:underline"
@@ -398,8 +462,10 @@ export function LibraryExplorer({
                 key={topic.id}
                 topic={topic}
                 isFavorite={favorites.includes(topic.id)}
+                isCompleted={completedTopics.includes(topic.id)}
                 showDrafts={showDrafts}
                 onToggleFavorite={onToggleFavorite}
+                onToggleCompleted={onToggleCompleted}
                 onOpen={onOpenTopic}
               />
             ))}
@@ -512,6 +578,21 @@ export function LibraryExplorer({
                               <Download className="h-3.5 w-3.5" />
                             </button>
                           )}
+
+                          <button
+                            type="button"
+                            onClick={() => onToggleCompleted(topic.id)}
+                            aria-label="Tamamladım"
+                            title={completedTopics.includes(topic.id) ? 'Tamamlandı işaretini kaldır' : 'Tamamladım olarak işaretle'}
+                            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-2 text-xs font-bold transition ${
+                              completedTopics.includes(topic.id)
+                                ? 'border-emerald-600 bg-emerald-600 text-white'
+                                : 'border-[var(--border-warm)] text-[var(--text-secondary)] hover:border-emerald-600 hover:text-emerald-700'
+                            }`}
+                          >
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                            <span>{completedTopics.includes(topic.id) ? 'Tamamladım' : 'Tamamla'}</span>
+                          </button>
 
                           <button
                             type="button"

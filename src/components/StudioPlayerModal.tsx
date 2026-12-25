@@ -13,6 +13,7 @@ import {
   Share2,
   Download,
   Check,
+  CheckCircle2,
   Link2,
   MessageCircle,
 } from 'lucide-react';
@@ -44,6 +45,8 @@ interface StudioPlayerModalProps {
   target: PlayerTarget | null;
   favorites: string[];
   onToggleFavorite: (id: string) => void;
+  completedTopics: string[];
+  onToggleCompleted: (id: string) => void;
   onClose: () => void;
   onStepTopic?: (dir: -1 | 1) => void;
 }
@@ -52,6 +55,8 @@ export function StudioPlayerModal({
   target,
   favorites,
   onToggleFavorite,
+  completedTopics,
+  onToggleCompleted,
   onClose,
   onStepTopic,
 }: StudioPlayerModalProps) {
@@ -123,6 +128,7 @@ export function StudioPlayerModal({
   const isDraft = Boolean(activeVariant?.isDraft);
   const title = topic ? topic.title : target.customTitle || 'Uygulama';
   const isFav = topic ? favorites.includes(topic.id) : false;
+  const isDone = topic ? completedTopics.includes(topic.id) : false;
   const isLocalCustomApp = Boolean(target.customUrl && !target.customUrl.startsWith('http'));
   const canDownloadStandaloneHtml = Boolean(
     isLocalCustomApp && target.customUrl?.toLowerCase().endsWith('.html')
@@ -378,6 +384,22 @@ export function StudioPlayerModal({
               >
                 <Download className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">HTML İndir</span>
+              </button>
+            )}
+
+            {topic && (
+              <button
+                type="button"
+                onClick={() => onToggleCompleted(topic.id)}
+                title={isDone ? 'Tamamlandı işaretini kaldır' : 'Bu konuyu tamamladım olarak işaretle'}
+                className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition ${
+                  isDone
+                    ? 'border-emerald-600 bg-emerald-600 text-white'
+                    : 'border-[var(--border-warm)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-emerald-600 hover:text-emerald-700'
+                }`}
+              >
+                <CheckCircle2 className="h-4 w-4" />
+                <span className="hidden sm:inline">{isDone ? 'Tamamladım ✓' : 'Tamamla'}</span>
               </button>
             )}
 

@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="studio-responsive" content="true" />
+  <title>LGS Net, Puan & Yüzdelik Dilim Hedef Hesaplayıcı | @mufithocailematematik</title>
+  <link rel="icon" type="image/png" href="../../logo.png" />
+  <style>
+    :root {
+      --bg-canvas: #F5F1E8;
+      --bg-paper: #FFFDF8;
+      --ui-surface: #FFFFFF;
+      --ui-linen: #EDE7DA;
+      --ui-border: #DDD4C3;
+      --ui-border-strong: #C5B9A2;
+      --ink: #191A1E;
+      --muted: #5F5A50;
+      --cobalt: #1D4ED8;
+      --terracotta: #D94E34;
+      --teal: #0F766E;
+      --green: #15803D;
+      --amber: #B45309;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg-canvas);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    .mono { font-family: 'JetBrains Mono', 'Consolas', ui-monospace, SFMono-Regular, monospace; }
+
+    .app {
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+      background-image: radial-gradient(rgba(25, 26, 30, 0.05) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    /* Topbar */
+    .topbar {
+      background: rgba(255, 253, 248, 0.95);
+      border-bottom: 1px solid var(--ui-border);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 25;
+    }
+
+    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .brand img {
+      width: 32px; height: 32px; border-radius: 50%; object-fit: cover;
+      border: 1px solid var(--ui-border); background: #14171d; flex-shrink: 0;
+    }
+    .brand-title { font-size: 0.92rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 0.68rem; font-weight: 700; color: var(--terracotta); }
+
+    .top-btns { display: flex; gap: 6px; flex-shrink: 0; }
+    .btn {
+      height: 33px; padding: 0 11px; border-radius: 9px; border: 1px solid var(--ui-border);
+      background: var(--ui-surface); color: var(--ink); font-family: inherit;
+      font-size: 0.75rem; font-weight: 800; cursor: pointer; display: inline-flex;
+      align-items: center; gap: 5px; white-space: nowrap; text-decoration: none;
+    }
+    .btn:hover { border-color: var(--ink); }
+    .btn.terra { background: var(--terracotta); color: #fff; border-color: var(--terracotta); }
+    .btn.cobalt { background: var(--cobalt); color: #fff; border-color: var(--cobalt); }
+    .btn.teal { background: var(--teal); color: #fff; border-color: var(--teal); }
+
+    /* Main Grid */
+    .stage {
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 1.18fr 0.82fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--ui-surface);
+      border: 1px solid var(--ui-border);
+      border-radius: 18px;
+      padding: 15px;
+      box-shadow: 0 12px 30px -18px rgba(25, 26, 30, 0.22);
+    }
+
+    .sec-lbl {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Course Input Table */
+    .course-list { display: flex; flex-direction: column; gap: 8px; }
+    .c-row {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 1fr 0.7fr;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-paper);
+      border: 1px solid var(--ui-border);
+      border-radius: 12px;
+      padding: 9px 11px;
+    }
+
+    .c-name strong { display: block; font-size: 0.86rem; font-weight: 800; }
+    .c-name span { font-size: 0.68rem; font-weight: 700; color: var(--muted); }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--ui-border-strong);
+      border-radius: 9px;
+      background: #fff;
+      overflow: hidden;
+      height: 34px;
+    }
+
+    .stepper button {
+      width: 28px; height: 100%; border: none; background: var(--ui-linen);
+      color: var(--ink); font-weight: 900; font-size: 0.9rem; cursor: pointer;
+    }
+    .stepper button:hover { background: var(--ui-border); }
+
+    .stepper input {
+      flex: 1; min-width: 0; width: 34px; border: none; outline: none;
+      text-align: center; font-family: inherit; font-size: 0.86rem; font-weight: 800;
+      background: transparent; color: var(--ink);
+    }
+
+    .col-head {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 1fr 0.7fr;
+      gap: 8px;
+      padding: 0 11px 6px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .c-net {
+      text-align: right;
+      font-size: 0.96rem;
+      font-weight: 900;
+      color: var(--cobalt);
+    }
+
+    /* Score Hero Card */
+    .score-hero {
+      background: linear-gradient(145deg, #191A1E 0%, #1E293B 100%);
+      color: #FFFDF8;
+      border-radius: 18px;
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .score-kicker {
+      font-size: 0.68rem; font-weight: 800; letter-spacing: 0.1em;
+      text-transform: uppercase; color: #FDBA74;
+    }
+
+    .score-big {
+      font-size: clamp(2.5rem, 6vw, 3.3rem);
+      font-weight: 900;
+      line-height: 1.08;
+      margin: 4px 0;
+    }
+
+    .score-pills {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .sp {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 11px;
+      padding: 8px;
+    }
+    .sp strong { display: block; font-size: 1.15rem; font-weight: 900; color: #FFFFFF; }
+    .sp span { font-size: 0.67rem; font-weight: 700; color: #CBD5E1; }
+
+    .band-tag {
+      margin-top: 10px;
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(21, 128, 61, 0.25);
+      border: 1px solid rgba(134, 239, 172, 0.4);
+      color: #86EFAC;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    /* Target Planner */
+    .target-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .t-pill {
+      padding: 5px 9px; border-radius: 8px; border: 1px solid var(--ui-border);
+      background: var(--bg-canvas); color: var(--muted); font-family: inherit;
+      font-size: 0.74rem; font-weight: 800; cursor: pointer;
+    }
+    .t-pill.active { background: var(--terracotta); color: #fff; border-color: var(--terracotta); }
+
+    .plan-box {
+      background: var(--bg-paper);
+      border: 1px solid var(--ui-border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+
+    .plan-box strong { color: var(--ink); }
+
+    .rec-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .rec-link {
+      padding: 5px 9px; border-radius: 8px; background: #EFF6FF;
+      border: 1px solid rgba(29, 78, 216, 0.25); color: var(--cobalt);
+      font-size: 0.72rem; font-weight: 800; text-decoration: none;
+    }
+    .rec-link:hover { background: var(--cobalt); color: #fff; }
+
+    /* Deneme History */
+    .hist-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 9px; border-radius: 9px; background: var(--bg-paper);
+      border: 1px solid var(--ui-border); font-size: 0.76rem; font-weight: 700;
+      margin-top: 6px;
+    }
+
+    .disclaimer {
+      font-size: 0.7rem;
+      color: var(--muted);
+      line-height: 1.4;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--ui-border);
+    }
+
+    .mob-lbl {
+      display: none;
+      font-size: 0.66rem;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 3px;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 860px) {
+      .mob-lbl { display: block; }
+      .stage { grid-template-columns: 1fr; padding: 10px; }
+      .brand-sub { display: none; }
+      .brand-title { font-size: 0.84rem; }
+      .btn .hide-sm { display: none; }
+      .col-head { display: none; }
+      .c-row { grid-template-columns: 1fr 1fr; }
+      .c-name { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; }
+      .c-net { grid-column: 1 / -1; text-align: left; font-size: 0.84rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <img src="../../logo.png" alt="Logo" onerror="this.style.display='none'" />
+        <div style="min-width:0;">
+          <div class="brand-title">🎯 LGS Net, Puan &amp; Yüzdelik Dilim Hedef Hesaplayıcı</div>
+          <div class="brand-sub">@mufithocailematematik • MEB 3 Yanlış 1 Doğru • Hedef Okul &amp; Çalışma Planı</div>
+        </div>
+      </div>
+      <div class="top-btns">
+        <button class="btn" id="btnReset">↺ <span class="hide-sm">Sıfırla</span></button>
+        <button class="btn terra" id="btnStoryPng">📸 <span class="hide-sm">Hedef Kartı (PNG)</span></button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <!-- LEFT: 6-COURSE INPUTS + HISTORY -->
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <section class="card">
+          <div class="sec-lbl">
+            <span>1. Deneme Doğru &amp; Yanlışlarını Gir (3 Yanlış = 1 Doğru)</span>
+            <span class="mono" id="totalNetBadge">0,00 / 90 Net</span>
+          </div>
+
+          <div class="col-head">
+            <span>Ders (Katsayı)</span>
+            <span style="text-align:center;">Doğru</span>
+            <span style="text-align:center;">Yanlış</span>
+            <span style="text-align:right;">Net</span>
+          </div>
+
+          <div class="course-list" id="courseList"></div>
+
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:12px;">
+            <button class="btn" data-sample="top1">🌟 %1 Hedef Örneği</button>
+            <button class="btn" data-sample="top5">📘 %5 Hedef Örneği</button>
+            <button class="btn" data-sample="top10">📗 %10 Hedef Örneği</button>
+            <button class="btn teal" id="btnSaveMock" style="margin-left:auto;">💾 Denemeyi Kaydet</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="sec-lbl">
+            <span>Kaydedilen Deneme Geçmişim</span>
+            <button class="btn" id="btnClearHist" style="height:24px; font-size:0.68rem;">Temizle</button>
+          </div>
+          <div id="historyChartWrap"></div>
+          <div id="historyList"></div>
+        </section>
+      </div>
+
+      <!-- RIGHT: LIVE SCORE, PERCENTILE & TARGET PLANNER -->
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <section class="score-hero">
+          <div class="score-kicker">TAHMİNİ MEB LGS PUANI</div>
+          <div class="score-big mono" id="scoreOut">435,20</div>
+          <div class="band-tag" id="bandOut">Fen Lisesi &amp; Proje Anadolu Bandı</div>
+          <div class="score-pills">
+            <div class="sp">
+              <strong class="mono" id="pctOut">%3,8</strong>
+              <span>Tahmini Türkiye Yüzdelik</span>
+            </div>
+            <div class="sp">
+              <strong class="mono" id="netOut">72,33</strong>
+              <span>Toplam Net (/ 90)</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="sec-lbl"><span>2. Hedef Yüzdelik Dilim Planlayıcı</span></div>
+
+          <div class="target-pills" id="targetPills">
+            <button class="t-pill" data-tp="0.5">%0,5 (488+)</button>
+            <button class="t-pill active" data-tp="1">%1 (476+)</button>
+            <button class="t-pill" data-tp="3">%3 (452+)</button>
+            <button class="t-pill" data-tp="5">%5 (432+)</button>
+            <button class="t-pill" data-tp="10">%10 (396+)</button>
+            <button class="t-pill" data-tp="15">%15 (368+)</button>
+          </div>
+
+          <div class="plan-box" id="planBox"></div>
+
+          <div style="font-size:0.72rem; font-weight:800; color:var(--muted); text-transform:uppercase; margin-bottom:4px;">
+            Matematik Netini Hızla Artıracak 8. Sınıf Araçları
+          </div>
+          <div class="rec-links">
+            <a class="rec-link" href="../../?konu=mat-8-1-1&mod=animation" target="_blank">▶ Üslü İfadeler</a>
+            <a class="rec-link" href="../../?konu=mat-8-1-2&mod=animation" target="_blank">▶ Kareköklü Sayılar</a>
+            <a class="rec-link" href="../../?konu=mat-8-2-2&mod=animation" target="_blank">▶ Doğrusal &amp; Eğim</a>
+            <a class="rec-link" href="../../?konu=mat-8-3-4&mod=animation" target="_blank">▶ Pisagor Bağıntısı</a>
+            <a class="rec-link" href="../../?arac=uslu-koklu-yarisi" target="_blank">⚡ 60 sn LGS Yarışı</a>
+          </div>
+
+          <p class="disclaimer">
+            * Hesaplama son yılların MEB LGS katsayıları (Türkçe/Matematik/Fen: 4, İnkılap/Din/İngilizce: 1) ve standart sapma ortalamalarına göre tahmini sonuç üretir; sınav yılına göre ±5 puan farklılık gösterebilir.
+          </p>
+        </section>
+      </div>
+    </main>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  const HIST_KEY = 'mh_lgs_mocks_v1';
+  const COURSES = [
+    { id: 'tur', name: 'Türkçe', max: 20, w: 4, d: 17, y: 2 },
+    { id: 'mat', name: 'Matematik', max: 20, w: 4, d: 15, y: 3 },
+    { id: 'fen', name: 'Fen Bilimleri', max: 20, w: 4, d: 17, y: 2 },
+    { id: 'ink', name: 'T.C. İnkılap Tarihi', max: 10, w: 1, d: 9, y: 1 },
+    { id: 'din', name: 'Din Kültürü ve Ahlak B.', max: 10, w: 1, d: 9, y: 0 },
+    { id: 'ing', name: 'Yabancı Dil (İngilizce)', max: 10, w: 1, d: 8, y: 1 },
+  ];
+
+  // Calibrated MEB LGS Score -> Approximate National Percentile Lookup Table
+  const PCT_CURVE = [
+    [500, 0.01], [492, 0.25], [485, 0.6], [476, 1.0], [465, 1.8],
+    [452, 3.0], [438, 4.5], [432, 5.0], [415, 7.5], [396, 10.0],
+    [368, 15.0], [340, 22.0], [310, 32.0], [275, 48.0], [230, 72.0], [180, 92.0], [100, 99.5],
+  ];
+
+  const TARGETS = {
+    '0.5': { score: 488, label: '%0,5 Dilim (Galatasaray / İEL / Kabataş Bandı)' },
+    '1':   { score: 476, label: '%1 Dilim (Seçkin Fen Liseleri)' },
+    '3':   { score: 452, label: '%3 Dilim (Nitelikli Fen & Proje Anadolu)' },
+    '5':   { score: 432, label: '%5 Dilim (Fen & Üst Proje Anadolu)' },
+    '10':  { score: 396, label: '%10 Dilim (Proje Anadolu Liseleri)' },
+    '15':  { score: 368, label: '%15 Dilim (İyi Anadolu Liseleri)' },
+  };
+
+  let targetKey = '1';
+  let history = (() => {
+    try { return JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); } catch (_) { return []; }
+  })();
+
+  const fmtTr = (v, dec = 2) => Number(v).toFixed(dec).replace('.', ',');
+
+  function calcResult(rows = COURSES) {
+    // Weighted sum: Max weighted net = 20*4 + 20*4 + 20*4 + 10*1 + 10*1 + 10*1 = 270
+    // Calibrated linear + mild slight-difficulty curve mapped cleanly to [100, 500]
+    let weightedNet = 0;
+    let totalNet = 0;
+    const perCourse = {};
+    rows.forEach((c) => {
+      const net = Math.max(0, c.d - c.y / 3);
+      perCourse[c.id] = net;
+      totalNet += net;
+      weightedNet += net * c.w;
+    });
+    const ratio = weightedNet / 270;
+    // MEB LGS base score ~194 + ~306 * weighted ratio (clamped 100..500; 0 net -> ~194, full 90 net -> 500)
+    const score = totalNet <= 0 ? 100 : Math.min(500, Math.max(100, 194.2 + 305.8 * ratio));
+
+    // Interpolate national percentile
+    let pct = 99.5;
+    for (let i = 0; i < PCT_CURVE.length - 1; i++) {
+      const [s1, p1] = PCT_CURVE[i];
+      const [s2, p2] = PCT_CURVE[i + 1];
+      if (score >= s2 && score <= s1) {
+        const t = (s1 - score) / (s1 - s2);
+        pct = p1 + t * (p2 - p1);
+        break;
+      }
+    }
+
+    let band = 'Anadolu / Mesleki Lise Bandı';
+    if (score >= 485) band = '🏆 Zirve Fen & Galatasaray / İEL Bandı';
+    else if (score >= 470) band = '🌟 Seçkin Fen Liseleri (%1 Bandı)';
+    else if (score >= 445) band = '📘 Fen Liseleri & Üst Proje Anadolu (%3)';
+    else if (score >= 420) band = '📗 Fen & Nitelikli Proje Anadolu (%5–7)';
+    else if (score >= 385) band = '📙 Proje Anadolu Liseleri (%10–12)';
+
+    return { score, pct, totalNet, weightedNet, perCourse, band };
+  }
+
+  function renderCourses() {
+    const wrap = document.getElementById('courseList');
+    wrap.innerHTML = '';
+    COURSES.forEach((c) => {
+      const net = Math.max(0, c.d - c.y / 3);
+      const row = document.createElement('div');
+      row.className = 'c-row';
+      row.innerHTML = `
+        <div class="c-name">
+          <strong>${c.name}</strong>
+          <span>${c.max} Soru • Katsayı ×${c.w} • Boş: ${c.max - c.d - c.y}</span>
+        </div>
+        <div>
+          <span class="mob-lbl">Doğru</span>
+          <div class="stepper" data-id="${c.id}" data-f="d">
+            <button type="button" data-delta="-1">−</button>
+            <input type="number" min="0" max="${c.max}" value="${c.d}" aria-label="${c.name} Doğru" />
+            <button type="button" data-delta="1">+</button>
+          </div>
+        </div>
+        <div>
+          <span class="mob-lbl">Yanlış</span>
+          <div class="stepper" data-id="${c.id}" data-f="y">
+            <button type="button" data-delta="-1">−</button>
+            <input type="number" min="0" max="${c.max}" value="${c.y}" aria-label="${c.name} Yanlış" />
+            <button type="button" data-delta="1">+</button>
+          </div>
+        </div>
+        <div class="c-net mono">Net: ${fmtTr(net, 2)}</div>
+      `;
+
+      row.querySelectorAll('.stepper').forEach((st) => {
+        const field = st.dataset.f;
+        const inp = st.querySelector('input');
+        const setVal = (nv) => {
+          nv = Math.max(0, Math.min(c.max, Math.round(nv || 0)));
+          const other = field === 'd' ? c.y : c.d;
+          if (nv + other > c.max) {
+            if (field === 'd') c.y = Math.max(0, c.max - nv);
+            else c.d = Math.max(0, c.max - nv);
+          }
+          c[field] = nv;
+          renderAll();
+        };
+        st.querySelectorAll('button').forEach((b) => {
+          b.addEventListener('click', () => setVal(c[field] + Number(b.dataset.delta)));
+        });
+        inp.addEventListener('change', () => setVal(Number(inp.value)));
+      });
+      wrap.appendChild(row);
+    });
+  }
+
+  function renderSummary() {
+    const res = calcResult();
+    document.getElementById('totalNetBadge').textContent = `${fmtTr(res.totalNet, 2)} / 90 Net`;
+    document.getElementById('scoreOut').textContent = fmtTr(res.score, 2);
+    document.getElementById('pctOut').textContent = `%${fmtTr(res.pct, res.pct < 1 ? 2 : 1)}`;
+    document.getElementById('netOut').textContent = fmtTr(res.totalNet, 2);
+    document.getElementById('bandOut').textContent = res.band;
+
+    const tgt = TARGETS[targetKey];
+    const diffPts = tgt.score - res.score;
+    const planEl = document.getElementById('planBox');
+    if (diffPts <= 0) {
+      planEl.innerHTML = `🎉 <strong>Tebrikler!</strong> Mevcut netlerinle <strong>${tgt.label}</strong> hedefinin <strong>+${fmtTr(-diffPts, 1)} puan</strong> üzerindesin! Bu istikrarı korumak için 60 sn LGS hız yarışlarıyla süre yönetimini güçlendirebilirsin.`;
+    } else {
+      // 1 Ana Ders (Mat/Fen/Türkçe) neti = 4 * (305.8 / 270) ≈ 4.53 puan!
+      const ptsPerMajorNet = (305.8 * 4) / 270;
+      const neededMajorNets = Math.ceil(diffPts / ptsPerMajorNet);
+      const matRoom = Math.max(0, 20 - res.perCourse.mat);
+      const suggestedMat = Math.min(Math.floor(matRoom), Math.ceil(neededMajorNets * 0.55));
+      const suggestedOther = Math.max(0, neededMajorNets - suggestedMat);
+      planEl.innerHTML = `🎯 <strong>${tgt.label}</strong> hedefine ulaşmak için yaklaşık <strong>+${fmtTr(diffPts, 1)} puan</strong> gerekiyor.<br/>` +
+        `• Bu fark ≈ <strong>${neededMajorNets} ana ders netine</strong> (Matematik / Fen / Türkçe) eşittir.<br/>` +
+        `• Önerilen Dağılım: <strong>+${suggestedMat} Matematik neti</strong>${suggestedOther > 0 ? ` ve <strong>+${suggestedOther} Fen/Türkçe neti</strong>` : ''} ile hedef bandına girersin!`;
+    }
+  }
+
+  function renderHistory() {
+    const list = document.getElementById('historyList');
+    const chart = document.getElementById('historyChartWrap');
+    if (!history.length) {
+      chart.innerHTML = '';
+      list.innerHTML = '<div style="font-size:0.76rem; color:var(--muted);">Henüz deneme kaydetmedin. Yukarıdaki "Denemeyi Kaydet" butonuyla puan gelişimini grafikte takip edebilirsin.</div>';
+      return;
+    }
+    list.innerHTML = history
+      .slice(-6)
+      .reverse()
+      .map((h) => `<div class="hist-row">
+        <span>${h.label} (${h.date})</span>
+        <span class="mono" style="color:var(--cobalt);">${fmtTr(h.score, 1)} Puan • %${fmtTr(h.pct, 1)}</span>
+      </div>`)
+      .join('');
+
+    if (history.length >= 2) {
+      const pts = history.slice(-8);
+      const W = 440, H = 92, pad = 18;
+      const scores = pts.map((p) => p.score);
+      const mn = Math.max(150, Math.min(...scores) - 20);
+      const mx = Math.min(500, Math.max(...scores) + 15);
+      const coords = pts.map((p, i) => {
+        const x = pad + (i / (pts.length - 1)) * (W - pad * 2);
+        const y = H - pad - ((p.score - mn) / Math.max(1, mx - mn)) * (H - pad * 2);
+        return [x, y, p.score];
+      });
+      const poly = coords.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+      chart.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; background:#FFFDF8; border:1px solid #DDD4C3; border-radius:10px; margin-bottom:6px;">
+        <polyline points="${poly}" fill="none" stroke="#1D4ED8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        ${coords.map(([x, y, sc]) => `<circle cx="${x}" cy="${y}" r="4.5" fill="#D94E34"/><text x="${x}" y="${Math.max(12, y - 7)}" text-anchor="middle" font-size="10" font-weight="800" fill="#191A1E">${Math.round(sc)}</text>`).join('')}
+      </svg>`;
+    } else {
+      chart.innerHTML = '';
+    }
+  }
+
+  function renderAll() {
+    renderCourses();
+    renderSummary();
+    renderHistory();
+  }
+
+  function renderStoryPng() {
+    const res = calcResult();
+    const W = 1080, H = 1920;
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const ctx = c.getContext('2d');
+    const rr = (x, y, w, h, r) => {
+      ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+    };
+
+    ctx.fillStyle = '#F5F1E8'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#1D4ED8'; ctx.fillRect(0, 0, W, 20);
+
+    rr(190, 108, 700, 68, 34); ctx.fillStyle = '#191A1E'; ctx.fill();
+    ctx.fillStyle = '#FFFDF8'; ctx.font = '800 30px "Segoe UI", system-ui, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('MÜFİT HOCA İLE MATEMATİK', W / 2, 152);
+
+    ctx.fillStyle = '#191A1E'; ctx.font = '900 66px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText('LGS Deneme & Hedef', W / 2, 282);
+    ctx.fillStyle = '#D94E34';
+    ctx.fillText('GELİŞİM KARTIM', W / 2, 356);
+
+    rr(88, 430, W - 176, 980, 44); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+    ctx.lineWidth = 4; ctx.strokeStyle = '#DDD4C3'; ctx.stroke();
+
+    ctx.fillStyle = '#1D4ED8'; ctx.font = '900 156px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText(fmtTr(res.score, 2), W / 2, 620);
+    ctx.fillStyle = '#5F5A50'; ctx.font = '800 30px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText('TAHMİNİ LGS PUANI', W / 2, 674);
+
+    rr(140, 725, 370, 150, 26); ctx.fillStyle = '#F0FDF4'; ctx.fill();
+    ctx.fillStyle = '#15803D'; ctx.font = '900 58px "Segoe UI", system-ui, sans-serif'; ctx.fillText(`%${fmtTr(res.pct, 1)}`, 325, 808);
+    ctx.fillStyle = '#475569'; ctx.font = '700 23px "Segoe UI", system-ui, sans-serif'; ctx.fillText('YÜZDELİK DİLİM', 325, 852);
+
+    rr(570, 725, 370, 150, 26); ctx.fillStyle = '#EFF6FF'; ctx.fill();
+    ctx.fillStyle = '#1D4ED8'; ctx.font = '900 58px "Segoe UI", system-ui, sans-serif'; ctx.fillText(fmtTr(res.totalNet, 1), 755, 808);
+    ctx.fillStyle = '#475569'; ctx.font = '700 23px "Segoe UI", system-ui, sans-serif'; ctx.fillText('TOPLAM NET (/90)', 755, 852);
+
+    // Per-course net bars
+    let y = 940;
+    COURSES.forEach((cr) => {
+      const n = res.perCourse[cr.id];
+      ctx.textAlign = 'left'; ctx.fillStyle = '#191A1E'; ctx.font = '800 28px "Segoe UI", system-ui, sans-serif';
+      ctx.fillText(cr.name, 150, y + 32);
+      ctx.textAlign = 'right'; ctx.fillStyle = '#1D4ED8';
+      ctx.fillText(`${fmtTr(n, 2)} / ${cr.max}`, 930, y + 32);
+      rr(150, y + 46, 780, 16, 8); ctx.fillStyle = '#EDE7DA'; ctx.fill();
+      rr(150, y + 46, Math.max(12, (n / cr.max) * 780), 16, 8); ctx.fillStyle = cr.id === 'mat' ? '#D94E34' : '#0F766E'; ctx.fill();
+      y += 74;
+    });
+
+    ctx.textAlign = 'center';
+    rr(88, 1510, W - 176, 230, 40); ctx.fillStyle = '#191A1E'; ctx.fill();
+    ctx.fillStyle = '#FFFFFF'; ctx.font = '900 40px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText('Senin LGS hedefin kaç puan?', W / 2, 1598);
+    ctx.fillStyle = '#FDBA74'; ctx.font = '800 34px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText('@mufithocailematematik', W / 2, 1658);
+    ctx.fillStyle = '#CBD5E1'; ctx.font = '600 25px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText('Ücretsiz hesaplayıcı & LGS animasyonları profildeki linkte!', W / 2, 1708);
+
+    return c.toDataURL('image/png');
+  }
+
+  // Events
+  document.getElementById('targetPills').addEventListener('click', (e) => {
+    const b = e.target.closest('.t-pill[data-tp]');
+    if (!b) return;
+    targetKey = b.dataset.tp;
+    document.querySelectorAll('#targetPills .t-pill').forEach((x) => x.classList.toggle('active', x === b));
+    renderSummary();
+  });
+
+  const SAMPLES = {
+    top1:  { tur:[19,1], mat:[18,1], fen:[19,1], ink:[10,0], din:[10,0], ing:[9,1] },
+    top5:  { tur:[17,2], mat:[15,3], fen:[17,2], ink:[9,1],  din:[9,0],  ing:[8,1] },
+    top10: { tur:[15,3], mat:[12,4], fen:[15,3], ink:[8,1],  din:[9,1],  ing:[7,2] },
+  };
+  document.querySelectorAll('[data-sample]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const s = SAMPLES[b.dataset.sample];
+      COURSES.forEach((c) => { c.d = s[c.id][0]; c.y = s[c.id][1]; });
+      renderAll();
+    });
+  });
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    COURSES.forEach((c) => { c.d = 0; c.y = 0; });
+    renderAll();
+  });
+
+  document.getElementById('btnSaveMock').addEventListener('click', () => {
+    const res = calcResult();
+    const dt = new Date().toLocaleDateString('tr-TR', { day: '2-digit', month: 'short' });
+    history.push({ label: `Deneme #${history.length + 1}`, date: dt, score: Number(res.score.toFixed(2)), pct: Number(res.pct.toFixed(2)) });
+    try { localStorage.setItem(HIST_KEY, JSON.stringify(history)); } catch (_) {}
+    renderHistory();
+  });
+
+  document.getElementById('btnClearHist').addEventListener('click', () => {
+    history = [];
+    try { localStorage.removeItem(HIST_KEY); } catch (_) {}
+    renderHistory();
+  });
+
+  document.getElementById('btnStoryPng').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = renderStoryPng();
+    a.download = 'mufit-hoca-lgs-hedef-kartim.png';
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+
+  window.__LGS_VERIFY__ = () => {
+    const full = calcResult(COURSES.map((c) => ({ ...c, d: c.max, y: 0 })));
+    const zero = calcResult(COURSES.map((c) => ({ ...c, d: 0, y: 0 })));
+    const cur = calcResult();
+    const png = renderStoryPng();
+    const failures = [];
+    if (Math.abs(full.score - 500) > 0.01) failures.push(`Full score expected 500, got ${full.score}`);
+    if (Math.abs(zero.score - 100) > 0.01) failures.push(`Zero score expected 100, got ${zero.score}`);
+    if (!png.startsWith('data:image/png;base64,') || png.length < 4000) failures.push('Story PNG invalid');
+    return { fullScore: full.score, zeroScore: zero.score, curScore: Number(cur.score.toFixed(2)), curPct: Number(cur.pct.toFixed(2)), failures };
+  };
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

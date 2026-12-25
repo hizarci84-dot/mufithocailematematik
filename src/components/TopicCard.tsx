@@ -6,6 +6,7 @@ import {
   Share2,
   Download,
   Check,
+  CheckCircle2,
   Clock,
   MessageCircle,
   Link2,
@@ -29,8 +30,10 @@ import {
 interface TopicCardProps {
   topic: TopicModule;
   isFavorite: boolean;
+  isCompleted: boolean;
   showDrafts: boolean;
   onToggleFavorite: (id: string) => void;
+  onToggleCompleted: (id: string) => void;
   onOpen: (topic: TopicModule, mode: 'animation' | 'lab') => void;
 }
 
@@ -40,8 +43,10 @@ const VIRTUAL_H = 650;
 export function TopicCard({
   topic,
   isFavorite,
+  isCompleted,
   showDrafts,
   onToggleFavorite,
+  onToggleCompleted,
   onOpen,
 }: TopicCardProps) {
   const stageRef = useRef<HTMLDivElement>(null);
@@ -133,7 +138,11 @@ export function TopicCard({
 
   return (
     <article
-      className="warm-card-shadow hover:warm-card-shadow-hover group relative flex flex-col overflow-hidden rounded-2xl border border-[var(--border-warm)] bg-[var(--bg-surface)] transition-all duration-300 hover:-translate-y-1 hover:border-[var(--border-strong)]"
+      className={`warm-card-shadow hover:warm-card-shadow-hover group relative flex flex-col overflow-hidden rounded-2xl border bg-[var(--bg-surface)] transition-all duration-300 hover:-translate-y-1 ${
+        isCompleted
+          ? 'border-emerald-600/45 hover:border-emerald-600/75'
+          : 'border-[var(--border-warm)] hover:border-[var(--border-strong)]'
+      }`}
       onMouseLeave={() => {
         handleStageLeave();
         setShareOpen(false);
@@ -253,14 +262,23 @@ export function TopicCard({
               {topic.theme}
             </span>
           </div>
-          {primaryAnim && (
-            <span
-              title={`Eşleşen dosya: ${primaryAnim.file}`}
-              className="font-mono-code hidden truncate text-[10px] font-medium text-[var(--text-muted)] xl:inline"
-            >
-              {primaryAnim.file.replace('.html', '')}
-            </span>
-          )}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleCompleted(topic.id);
+            }}
+            aria-label={isCompleted ? 'Tamamlandı işaretini kaldır' : 'Tamamladım olarak işaretle'}
+            title={isCompleted ? 'Tamamlandı işaretini kaldır' : 'Tamamladım olarak işaretle'}
+            className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-extrabold transition ${
+              isCompleted
+                ? 'border-emerald-600/40 bg-emerald-600 text-white shadow-xs'
+                : 'border-[var(--border-warm)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-emerald-600/50 hover:text-emerald-700'
+            }`}
+          >
+            <CheckCircle2 className="h-3 w-3" />
+            <span>{isCompleted ? 'Tamamladım ✓' : 'Tamamla'}</span>
+          </button>
         </div>
 
         <button
