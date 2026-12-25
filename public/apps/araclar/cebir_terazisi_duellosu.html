@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="studio-responsive" content="true" />
+  <title>Cebir Terazisi Düellosu | @mufithocailematematik</title>
+  <link rel="icon" type="image/png" href="../../logo.png" />
+  <style>
+    :root {
+      --bg-canvas: #F5F1E8;
+      --bg-paper: #FFFDF8;
+      --ui-surface: #FFFFFF;
+      --ui-linen: #EDE7DA;
+      --ui-border: #DDD4C3;
+      --ui-border-strong: #C5B9A2;
+      --ink: #191A1E;
+      --muted: #5F5A50;
+      --p1: #1D4ED8;
+      --p1-soft: #EFF6FF;
+      --p2: #D94E34;
+      --p2-soft: #FEF2F2;
+      --teal: #0F766E;
+      --green: #15803D;
+      --amber: #D97706;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg-canvas);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', 'Consolas', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    .app {
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+      background-image: radial-gradient(rgba(25, 26, 30, 0.05) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    /* Topbar */
+    .topbar {
+      background: rgba(255, 253, 248, 0.95);
+      border-bottom: 1px solid var(--ui-border);
+      padding: 7px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      z-index: 25;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand img {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--ui-border);
+      background: #14171d;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 0.67rem;
+      font-weight: 700;
+      color: var(--p2);
+    }
+
+    .top-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-sm {
+      height: 31px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid var(--ui-border);
+      background: var(--ui-surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .btn-sm:hover { border-color: var(--ink); }
+    .btn-sm.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    /* Main Stage */
+    .stage {
+      flex: 1;
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+    }
+
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* ==================== MENU SCREEN ==================== */
+    .menu-card {
+      background: var(--bg-paper);
+      border: 1px solid var(--ui-border);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 18px 40px -22px rgba(25, 26, 30, 0.24);
+      max-width: 680px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .menu-hero {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .menu-badge {
+      display: inline-block;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(29, 78, 216, 0.1);
+      color: var(--p1);
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+
+    .menu-hero h1 {
+      font-size: clamp(1.35rem, 4vw, 1.85rem);
+      font-weight: 900;
+      letter-spacing: -0.025em;
+    }
+
+    .menu-hero p {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 5px;
+      line-height: 1.45;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+
+    .mode-card {
+      border: 2px solid var(--ui-border);
+      background: var(--ui-surface);
+      border-radius: 15px;
+      padding: 12px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .mode-card:hover { border-color: var(--ink); }
+
+    .mode-card.selected {
+      border-color: var(--p1);
+      background: var(--p1-soft);
+      box-shadow: 0 6px 16px -8px rgba(29, 78, 216, 0.35);
+    }
+
+    .mode-ic { font-size: 1.65rem; display: block; margin-bottom: 4px; }
+    .mode-t { font-size: 0.84rem; font-weight: 900; color: var(--ink); }
+    .mode-d { font-size: 0.7rem; font-weight: 600; color: var(--muted); margin-top: 2px; line-height: 1.25; }
+
+    .cfg-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .cfg-box {
+      background: var(--bg-canvas);
+      border: 1px solid var(--ui-border);
+      border-radius: 13px;
+      padding: 10px;
+    }
+
+    .cfg-lbl {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .seg {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+
+    .seg button {
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--ui-border);
+      background: var(--ui-surface);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .seg button.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .btn-start {
+      width: 100%;
+      height: 48px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #1D4ED8 0%, #0F766E 100%);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 12px 24px -10px rgba(29, 78, 216, 0.5);
+      transition: transform 0.12s ease;
+    }
+
+    .btn-start:active { transform: scale(0.99); }
+
+    /* ==================== DUEL ARENA SCREEN ==================== */
+    .scoreboard {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+      background: var(--ui-surface);
+      border: 1px solid var(--ui-border);
+      border-radius: 16px;
+      padding: 9px 14px;
+      box-shadow: 0 8px 20px -14px rgba(25, 26, 30, 0.2);
+    }
+
+    .p-score {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .p-score.right {
+      justify-content: flex-end;
+      text-align: right;
+    }
+
+    .p-badge {
+      padding: 4px 10px;
+      border-radius: 9px;
+      font-size: 0.74rem;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .p-badge.p1 { background: var(--p1); }
+    .p-badge.p2 { background: var(--p2); }
+
+    .p-pts {
+      font-size: 1.55rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .p-pts.p1 { color: var(--p1); }
+    .p-pts.p2 { color: var(--p2); }
+
+    .round-mid {
+      text-align: center;
+    }
+
+    .round-mid strong {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .round-mid span {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* Visual Balance Scale Card */
+    .scale-card {
+      background: var(--bg-paper);
+      border: 1px solid var(--ui-border);
+      border-radius: 18px;
+      padding: 10px 14px 12px;
+      box-shadow: 0 12px 28px -18px rgba(25, 26, 30, 0.22);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    .eq-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 18px;
+      border-radius: 12px;
+      background: var(--ink);
+      color: #FFFDF8;
+      font-size: clamp(1.15rem, 3.6vw, 1.55rem);
+      font-weight: 900;
+      letter-spacing: 0.01em;
+      margin-bottom: 6px;
+    }
+
+    .eq-banner .ask {
+      color: #FDBA74;
+      font-size: 0.82em;
+      font-weight: 800;
+    }
+
+    .scale-svg-wrap {
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .scale-svg-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .ai-bar-wrap {
+      width: 100%;
+      max-width: 420px;
+      height: 6px;
+      background: var(--ui-linen);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+      display: none;
+    }
+
+    .ai-bar-wrap.show { display: block; }
+
+    .ai-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--p2);
+      transition: width 0.08s linear;
+    }
+
+    .round-feedback {
+      min-height: 22px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--teal);
+      margin-top: 4px;
+      text-align: center;
+    }
+
+    /* Player Answer Pads */
+    .pads-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .pads-grid.single {
+      grid-template-columns: 1fr;
+      max-width: 540px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .pad-box {
+      background: var(--ui-surface);
+      border: 2px solid var(--ui-border);
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: opacity 0.15s ease, border-color 0.15s ease;
+    }
+
+    .pad-box.p1 { border-color: rgba(29, 78, 216, 0.35); }
+    .pad-box.p2 { border-color: rgba(217, 78, 52, 0.35); }
+    .pad-box.locked { opacity: 0.55; pointer-events: none; }
+    .pad-box.flipped { transform: rotate(180deg); }
+
+    .pad-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+
+    .pad-head.p1 { color: var(--p1); }
+    .pad-head.p2 { color: var(--p2); }
+
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+
+    .choice-btn {
+      height: 48px;
+      border-radius: 12px;
+      border: 2px solid var(--ui-border);
+      background: var(--bg-paper);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s ease, background-color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .choice-btn:active { transform: scale(0.97); }
+    .choice-btn:hover { border-color: var(--ink); }
+
+    .choice-btn .kbd {
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 5px;
+      background: var(--ui-linen);
+      color: var(--muted);
+    }
+
+    .choice-btn.ok {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+    }
+
+    .choice-btn.bad {
+      background: var(--p2);
+      border-color: var(--p2);
+      color: #fff;
+    }
+
+    /* ==================== WORKSHOP STEP-BY-STEP MODE ==================== */
+    .workshop-box {
+      max-width: 620px;
+      width: 100%;
+      margin: 0 auto;
+      background: var(--ui-surface);
+      border: 1px solid var(--ui-border);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ws-instruction {
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-align: center;
+      color: var(--ink);
+    }
+
+    .ws-ops {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .ws-op-btn {
+      height: 44px;
+      border-radius: 11px;
+      border: 2px solid var(--ui-border);
+      background: var(--bg-paper);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .ws-op-btn:hover { border-color: var(--p1); color: var(--p1); }
+    .ws-op-btn.ok { background: var(--green); border-color: var(--green); color: #fff; }
+    .ws-op-btn.bad { background: var(--p2); border-color: var(--p2); color: #fff; }
+
+    /* ==================== RESULT MODAL ==================== */
+    .result-card {
+      max-width: 520px;
+      width: 100%;
+      margin: 0 auto;
+      background: var(--bg-paper);
+      border: 1px solid var(--ui-border);
+      border-radius: 22px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 20px 44px -20px rgba(25, 26, 30, 0.28);
+    }
+
+    .res-trophy { font-size: 2.8rem; line-height: 1; margin-bottom: 6px; }
+    .res-title { font-size: 1.4rem; font-weight: 900; }
+    .res-sub { font-size: 0.84rem; color: var(--muted); font-weight: 600; margin-top: 4px; }
+
+    .res-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .rkpi {
+      background: var(--ui-surface);
+      border: 1px solid var(--ui-border);
+      border-radius: 12px;
+      padding: 10px 6px;
+    }
+
+    .rkpi strong { display: block; font-size: 1.35rem; font-weight: 900; }
+    .rkpi span { font-size: 0.68rem; font-weight: 700; color: var(--muted); }
+
+    .story-strip {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      background: #fff;
+      border: 1px solid var(--ui-border);
+      border-radius: 14px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+
+    .story-strip img {
+      width: 68px;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 9px;
+      border: 1px solid var(--ui-border);
+      flex-shrink: 0;
+    }
+
+    .res-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-act {
+      height: 42px;
+      border: none;
+      border-radius: 11px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      color: #fff;
+      background: var(--ink);
+    }
+
+    .btn-act.terra { background: var(--p2); }
+    .btn-act.green { background: var(--green); }
+    .btn-act.cobalt { background: var(--p1); }
+
+    @media (max-width: 720px) {
+      .topbar { padding: 6px 10px; }
+      .brand-sub { display: none; }
+      .brand-title { font-size: 0.84rem; }
+      .btn-sm .hide-sm { display: none; }
+      .stage { padding: 8px; }
+      .mode-grid { grid-template-columns: 1fr; }
+      .cfg-row { grid-template-columns: 1fr; }
+      .pads-grid { grid-template-columns: 1fr; }
+      .choice-btn .kbd { display: none; }
+      .choice-btn { height: 44px; font-size: 0.98rem; }
+      .scoreboard { padding: 7px 10px; }
+      .p-pts { font-size: 1.25rem; }
+      .res-btns { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <img src="../../logo.png" alt="Logo" onerror="this.style.display='none'" />
+        <div style="min-width:0;">
+          <div class="brand-title">⚖️ Cebir Terazisi Düellosu</div>
+          <div class="brand-sub">@mufithocailematematik • 1–2 Kişilik Denklem &amp; Denge Yarışı</div>
+        </div>
+      </div>
+
+      <div class="top-tools">
+        <button class="btn-sm" id="btnFlipP2" style="display:none;" title="Masaüstü Karşılıklı Tablet Modu">🔄 <span class="hide-sm">Masa Döndür</span></button>
+        <button class="btn-sm active" id="btnSound">🔊 <span class="hide-sm">Ses</span></button>
+        <button class="btn-sm" id="btnMenu" style="display:none;">🏠 <span class="hide-sm">Menü</span></button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <!-- ==================== MENU ==================== -->
+      <section class="screen active" id="screenMenu">
+        <div class="menu-card">
+          <div class="menu-hero">
+            <span class="menu-badge">7–8. Sınıf • Denklem &amp; Denge Arenası</span>
+            <h1>Teraziyi En Hızlı Sen Dengele!</h1>
+            <p>Aynı denklem terazisini rakibinden önce çöz, <strong>7 puana</strong> ilk ulaşan kazanır. İster yapay zekâya karşı yarış, ister akıllı tahtada 2 kişilik sınıf düellosu aç!</p>
+          </div>
+
+          <div class="mode-grid" id="modeGrid">
+            <button type="button" class="mode-card selected" data-mode="ai">
+              <span class="mode-ic">🤖</span>
+              <div class="mode-t">Yapay Zekâya Karşı</div>
+              <div class="mode-d">1 Kişilik • 3 zorluk seviyesinde akıllı rakip</div>
+            </button>
+            <button type="button" class="mode-card" data-mode="pvp">
+              <span class="mode-ic">⚔️</span>
+              <div class="mode-t">2 Kişilik Düello</div>
+              <div class="mode-d">Akıllı tahta veya tablette karşılıklı yarış</div>
+            </button>
+            <button type="button" class="mode-card" data-mode="workshop">
+              <span class="mode-ic">⚖️</span>
+              <div class="mode-t">Terazi Atölyesi</div>
+              <div class="mode-d">Adım adım iki kefeden işlem yaparak çöz</div>
+            </button>
+          </div>
+
+          <div class="cfg-row">
+            <div class="cfg-box">
+              <div class="cfg-lbl">Denklem Zorluğu</div>
+              <div class="seg" id="diffSeg">
+                <button type="button" data-v="easy">Kolay</button>
+                <button type="button" class="active" data-v="medium">Orta</button>
+                <button type="button" data-v="hard">Uzman</button>
+              </div>
+            </div>
+            <div class="cfg-box" id="aiSpeedBox">
+              <div class="cfg-lbl">Yapay Zekâ Hızı</div>
+              <div class="seg" id="aiSeg">
+                <button type="button" data-v="slow">Çırak</button>
+                <button type="button" class="active" data-v="normal">Dengeli</button>
+                <button type="button" data-v="fast">Usta</button>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="btn-start" id="btnStartGame">🚀 Düelloyu Başlat</button>
+        </div>
+      </section>
+
+      <!-- ==================== GAME ARENA ==================== -->
+      <section class="screen" id="screenPlay">
+        <div class="scoreboard">
+          <div class="p-score">
+            <span class="p-badge p1" id="p1Label">OYUNCU 1</span>
+            <span class="p-pts p1 mono" id="p1Score">0</span>
+          </div>
+          <div class="round-mid">
+            <strong id="roundLabel">TUR 1</strong>
+            <span id="goalLabel">Hedef: 7 Puan</span>
+          </div>
+          <div class="p-score right">
+            <span class="p-pts p2 mono" id="p2Score">0</span>
+            <span class="p-badge p2" id="p2Label">YAPAY ZEKÂ</span>
+          </div>
+        </div>
+
+        <div class="scale-card">
+          <div class="eq-banner mono" id="eqBanner">
+            <span id="eqText">2x + 5 = 17</span>
+            <span class="ask">→ x = ?</span>
+          </div>
+          <div class="scale-svg-wrap" id="scaleSvgWrap"></div>
+          <div class="ai-bar-wrap" id="aiBarWrap"><div class="ai-bar-fill" id="aiBarFill"></div></div>
+          <div class="round-feedback" id="roundFeedback"></div>
+        </div>
+
+        <!-- Duel Pads -->
+        <div class="pads-grid" id="padsGrid">
+          <div class="pad-box p1" id="padP1">
+            <div class="pad-head p1">
+              <span id="padP1Name">🔵 Oyuncu 1</span>
+              <span class="mono" style="font-size:0.68rem;">Tuşlar: 1–4</span>
+            </div>
+            <div class="choices" id="choicesP1"></div>
+          </div>
+
+          <div class="pad-box p2" id="padP2">
+            <div class="pad-head p2">
+              <span id="padP2Name">🔴 Oyuncu 2</span>
+              <span class="mono" style="font-size:0.68rem;">Tuşlar: 7–0</span>
+            </div>
+            <div class="choices" id="choicesP2"></div>
+          </div>
+        </div>
+
+        <!-- Step-by-Step Workshop Controls -->
+        <div class="workshop-box" id="workshopBox" style="display:none;">
+          <div class="ws-instruction" id="wsInstruction">Terazinin dengesini bozmadan x’i yalnız bırak! İki kefeye hangi işlemi uygulayalım?</div>
+          <div class="ws-ops" id="wsOps"></div>
+        </div>
+      </section>
+
+      <!-- ==================== RESULT ==================== -->
+      <section class="screen" id="screenResult">
+        <div class="result-card">
+          <div class="res-trophy" id="resTrophy">🏆</div>
+          <div class="res-title" id="resTitle">Oyuncu 1 Kazandı!</div>
+          <div class="res-sub" id="resSub">Cebir Terazisi Düellosu tamamlandı.</div>
+
+          <div class="res-kpis">
+            <div class="rkpi"><strong id="rkScore" class="mono">7 - 3</strong><span>Skor</span></div>
+            <div class="rkpi"><strong id="rkAcc" class="mono">92%</strong><span>İsabet</span></div>
+            <div class="rkpi"><strong id="rkAvg" class="mono">2,4 sn</strong><span>Ort. Hız</span></div>
+          </div>
+
+          <div class="story-strip">
+            <img id="resStoryImg" alt="Instagram Hikaye Kartı" />
+            <div style="font-size:0.78rem; color:var(--muted); line-height:1.4;">
+              <strong style="display:block; color:var(--ink); font-size:0.86rem; margin-bottom:2px;">1080×1920 Instagram Hikaye Kartı</strong>
+              Skorunu ve hız rekorunu tek tıkla PNG indirip <span class="mono">@mufithocailematematik</span> etiketiyle paylaş!
+            </div>
+          </div>
+
+          <div class="res-btns">
+            <button type="button" class="btn-act terra" id="btnDlStory">📸 Skor Kartı (PNG)</button>
+            <button type="button" class="btn-act cobalt" id="btnReplay">🔁 Tekrar Oyna</button>
+          </div>
+          <button type="button" class="btn-act" id="btnBackMenu" style="width:100%; margin-top:8px; background:var(--ui-linen); color:var(--ink);">🏠 Ana Menüye Dön</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  const ri = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const trNum = (n) => (n < 0 ? '−' + Math.abs(n) : String(n));
+  const leadX = (c) => (c === 1 ? 'x' : c === -1 ? '−x' : `${trNum(c)}x`);
+  const signedConst = (k) => (k === 0 ? '' : k > 0 ? ` + ${k}` : ` − ${Math.abs(k)}`);
+
+  // Web Audio Synth
+  let soundOn = true;
+  let audioCtx = null;
+  function tone(freq, dur = 0.09, type = 'triangle', vol = 0.14) {
+    if (!soundOn) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      g.gain.setValueAtTime(vol, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + dur);
+    } catch (_) {}
+  }
+  const sfxOk = () => { tone(587.33, 0.1, 'triangle', 0.15); setTimeout(() => tone(880, 0.16, 'triangle', 0.16), 80); };
+  const sfxBad = () => { tone(210, 0.18, 'sawtooth', 0.11); };
+  const sfxWin = () => [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => tone(f, 0.22, 'triangle', 0.15), i * 85));
+
+  // =========================================================================
+  // 1. ALGEBRAIC EQUATION & BALANCE SCALE MODEL GENERATOR
+  // =========================================================================
+  function genEquation(diff) {
+    // Structure: leftX * x + leftC = rightX * x + rightC  (always clean integer x!)
+    let lx, lc, rx, rc, x, text;
+    if (diff === 'easy') {
+      x = ri(2, 12);
+      lx = ri(1, 5);
+      lc = lx === 1 ? ri(3, 15) : ri(1, 12);
+      if (lx > 1 && Math.random() < 0.35) lc = -ri(1, Math.min(9, lx * x - 1));
+      rx = 0;
+      rc = lx * x + lc;
+      text = `${leadX(lx)}${signedConst(lc)} = ${trNum(rc)}`;
+    } else if (diff === 'medium') {
+      const style = ri(0, 2);
+      x = ri(-5, 11) || 4;
+      if (style === 0) {
+        lx = ri(2, 7);
+        lc = ri(-12, 12) || 5;
+        rx = 0;
+        rc = lx * x + lc;
+        text = `${leadX(lx)}${signedConst(lc)} = ${trNum(rc)}`;
+      } else if (style === 1) {
+        lx = ri(3, 7);
+        rx = ri(1, lx - 1);
+        lc = ri(-8, 9) || 3;
+        rc = (lx - rx) * x + lc;
+        text = `${leadX(lx)}${signedConst(lc)} = ${leadX(rx)}${signedConst(rc)}`;
+      } else {
+        // a(x + b) = c
+        const a = ri(2, 5), b = ri(-5, 6) || 2;
+        lx = a; lc = a * b; rx = 0; rc = a * (x + b);
+        text = `${a}(x${signedConst(b)}) = ${trNum(rc)}`;
+      }
+    } else {
+      const style = ri(0, 1);
+      x = ri(-7, 11) || -3;
+      if (style === 0) {
+        lx = ri(4, 9);
+        rx = ri(1, lx - 2);
+        lc = ri(-11, 11) || -4;
+        rc = (lx - rx) * x + lc;
+        text = `${leadX(lx)}${signedConst(lc)} = ${leadX(rx)}${signedConst(rc)}`;
+      } else {
+        const a = ri(2, 5), b = ri(-4, 5) || 3;
+        rx = ri(1, a - 1);
+        lx = a; lc = a * b;
+        rc = (a - rx) * x + a * b;
+        text = `${a}(x${signedConst(b)}) = ${leadX(rx)}${signedConst(rc)}`;
+      }
+    }
+
+    // Build 4 strictly distinct choices
+    const set = new Set([x]);
+    const offsets = [-3, -2, -1, 1, 2, 3, 4, -4, 5, -5];
+    if (x !== 0 && !set.has(-x)) set.add(-x);
+    while (set.size < 4) {
+      const cand = x + pick(offsets);
+      set.add(cand);
+    }
+    const choices = Array.from(set).sort(() => Math.random() - 0.5);
+    return { lx, lc, rx, rc, x, text, choices };
+  }
+
+  // Render crisp SVG Balance Scale showing left/right pan weights & tilt angle
+  function renderScaleSvg(lx, lc, rx, rc, tiltDeg = 0, solvedX = null) {
+    const drawPanItems = (xCount, constVal, sideColor) => {
+      const elems = [];
+      const maxBoxes = Math.min(Math.abs(xCount), 6);
+      const boxW = maxBoxes > 4 ? 22 : 26;
+      const gap = 4;
+      const hasConst = constVal !== 0 || maxBoxes === 0;
+      const totalBlocks = maxBoxes + (hasConst ? 1 : 0);
+      const startX = -((totalBlocks * (boxW + gap) - gap) / 2);
+
+      for (let i = 0; i < maxBoxes; i++) {
+        const bx = startX + i * (boxW + gap);
+        elems.push(
+          `<rect x="${bx}" y="-28" width="${boxW}" height="26" rx="6" fill="${sideColor}" stroke="#FFFFFF" stroke-width="1.6"/>` +
+          `<text x="${bx + boxW / 2}" y="-11" text-anchor="middle" font-size="13" font-weight="900" fill="#FFFFFF">${solvedX !== null ? trNum(solvedX) : 'x'}</text>`
+        );
+      }
+      if (Math.abs(xCount) > 6) {
+        elems.push(`<text x="0" y="-34" text-anchor="middle" font-size="11" font-weight="900" fill="${sideColor}">${leadX(xCount)}</text>`);
+      }
+      if (hasConst) {
+        const cx = startX + maxBoxes * (boxW + gap);
+        const w = Math.max(boxW + 8, String(constVal).length * 9 + 14);
+        const fill = constVal < 0 ? '#FEF2F2' : '#FEF3C7';
+        const stroke = constVal < 0 ? '#D94E34' : '#D97706';
+        const tCol = constVal < 0 ? '#B91C1C' : '#92400E';
+        elems.push(
+          `<rect x="${cx}" y="-26" width="${w}" height="24" rx="12" fill="${fill}" stroke="${stroke}" stroke-width="2"/>` +
+          `<text x="${cx + w / 2}" y="-10" text-anchor="middle" font-size="12" font-weight="900" fill="${tCol}">${constVal > 0 && maxBoxes > 0 ? '+' + constVal : trNum(constVal)}</text>`
+        );
+      }
+      return elems.join('');
+    };
+
+    const rad = (tiltDeg * Math.PI) / 180;
+    const arm = 136;
+    const lxPos = 230 - Math.cos(rad) * arm;
+    const lyPos = 58 - Math.sin(rad) * arm;
+    const rxPos = 230 + Math.cos(rad) * arm;
+    const ryPos = 58 + Math.sin(rad) * arm;
+
+    return `<svg viewBox="0 0 460 156" xmlns="http://www.w3.org/2000/svg">
+      <!-- Base & Pillar -->
+      <rect x="172" y="140" width="116" height="11" rx="5.5" fill="#191A1E"/>
+      <path d="M222,140 L226,56 L234,56 L238,140 Z" fill="#334155"/>
+      <!-- Beam -->
+      <line x1="${lxPos}" y1="${lyPos}" x2="${rxPos}" y2="${ryPos}" stroke="${solvedX !== null ? '#15803D' : '#191A1E'}" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="230" cy="58" r="9" fill="#D94E34" stroke="#FFFFFF" stroke-width="2.5"/>
+      <!-- Left Strings & Pan -->
+      <g transform="translate(${lxPos},${lyPos})">
+        <line x1="0" y1="0" x2="-46" y2="54" stroke="#94A3B8" stroke-width="2"/>
+        <line x1="0" y1="0" x2="46" y2="54" stroke="#94A3B8" stroke-width="2"/>
+        <g transform="translate(0,54)">
+          ${drawPanItems(lx, lc, solvedX !== null ? '#15803D' : '#1D4ED8')}
+          <path d="M-54,0 L54,0 Q46,13 0,13 Q-46,13 -54,0 Z" fill="#1D4ED8"/>
+        </g>
+      </g>
+      <!-- Right Strings & Pan -->
+      <g transform="translate(${rxPos},${ryPos})">
+        <line x1="0" y1="0" x2="-46" y2="54" stroke="#94A3B8" stroke-width="2"/>
+        <line x1="0" y1="0" x2="46" y2="54" stroke="#94A3B8" stroke-width="2"/>
+        <g transform="translate(0,54)">
+          ${drawPanItems(rx, rc, solvedX !== null ? '#15803D' : '#0F766E')}
+          <path d="M-54,0 L54,0 Q46,13 0,13 Q-46,13 -54,0 Z" fill="#0F766E"/>
+        </g>
+      </g>
+    </svg>`;
+  }
+
+  // =========================================================================
+  // 2. GAME STATE & MODES
+  // =========================================================================
+  let mode = 'ai'; // 'ai' | 'pvp' | 'workshop'
+  let diff = 'medium';
+  let aiSpeed = 'normal';
+  let targetScore = 7;
+  let flippedP2 = false;
+
+  let p1Score = 0, p2Score = 0, roundNum = 1;
+  let p1TotalTries = 0, p1Correct = 0, totalMs = 0, roundStartTs = 0;
+  let curEq = null;
+  let roundLocked = false;
+  let aiTimer = null, aiRaf = null;
+  let p1Freeze = false, p2Freeze = false;
+
+  // Workshop sub-state (live mutable lx, lc, rx, rc)
+  let wsState = null;
+
+  const screens = {
+    menu: document.getElementById('screenMenu'),
+    play: document.getElementById('screenPlay'),
+    result: document.getElementById('screenResult'),
+  };
+
+  function showScreen(name) {
+    Object.entries(screens).forEach(([k, s]) => s.classList.toggle('active', k === name));
+    document.getElementById('btnMenu').style.display = name === 'menu' ? 'none' : 'inline-flex';
+    document.getElementById('btnFlipP2').style.display = name === 'play' && mode === 'pvp' ? 'inline-flex' : 'none';
+  }
+
+  // Menu Controls
+  document.getElementById('modeGrid').addEventListener('click', (e) => {
+    const c = e.target.closest('.mode-card[data-mode]');
+    if (!c) return;
+    mode = c.dataset.mode;
+    document.querySelectorAll('.mode-card').forEach((x) => x.classList.toggle('selected', x === c));
+    document.getElementById('aiSpeedBox').style.opacity = mode === 'ai' ? '1' : '0.42';
+    document.getElementById('btnStartGame').textContent =
+      mode === 'workshop' ? '⚖️ Terazi Atölyesini Başlat' : mode === 'pvp' ? '⚔️ 2 Kişilik Düelloyu Başlat' : '🤖 Yapay Zekâya Karşı Başlat';
+  });
+
+  document.getElementById('diffSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-v]');
+    if (!b) return;
+    diff = b.dataset.v;
+    document.querySelectorAll('#diffSeg button').forEach((x) => x.classList.toggle('active', x === b));
+  });
+
+  document.getElementById('aiSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-v]');
+    if (!b) return;
+    aiSpeed = b.dataset.v;
+    document.querySelectorAll('#aiSeg button').forEach((x) => x.classList.toggle('active', x === b));
+  });
+
+  document.getElementById('btnSound').addEventListener('click', (e) => {
+    soundOn = !soundOn;
+    const b = e.currentTarget;
+    b.classList.toggle('active', soundOn);
+    b.innerHTML = soundOn ? '🔊 <span class="hide-sm">Ses</span>' : '🔇 <span class="hide-sm">Sessiz</span>';
+  });
+
+  document.getElementById('btnFlipP2').addEventListener('click', (e) => {
+    flippedP2 = !flippedP2;
+    e.currentTarget.classList.toggle('active', flippedP2);
+    document.getElementById('padP2').classList.toggle('flipped', flippedP2);
+  });
+
+  function clearAiTimers() {
+    clearTimeout(aiTimer);
+    cancelAnimationFrame(aiRaf);
+    aiTimer = null;
+    aiRaf = null;
+  }
+
+  function startMatch() {
+    clearAiTimers();
+    p1Score = 0; p2Score = 0; roundNum = 1;
+    p1TotalTries = 0; p1Correct = 0; totalMs = 0;
+    targetScore = mode === 'workshop' ? 5 : 7;
+
+    document.getElementById('p1Label').textContent = mode === 'workshop' ? 'ÇÖZÜLEN' : 'OYUNCU 1';
+    document.getElementById('p2Label').textContent = mode === 'pvp' ? 'OYUNCU 2' : mode === 'workshop' ? 'HATA' : 'YAPAY ZEKÂ';
+    document.getElementById('goalLabel').textContent = `Hedef: ${targetScore} Puan`;
+
+    const padsGrid = document.getElementById('padsGrid');
+    const padP2 = document.getElementById('padP2');
+    const wsBox = document.getElementById('workshopBox');
+
+    if (mode === 'workshop') {
+      padsGrid.style.display = 'none';
+      wsBox.style.display = 'flex';
+    } else {
+      wsBox.style.display = 'none';
+      padsGrid.style.display = 'grid';
+      padsGrid.classList.toggle('single', mode === 'ai');
+      padP2.style.display = mode === 'pvp' ? 'flex' : 'none';
+      document.getElementById('padP1Name').textContent = mode === 'ai' ? '🔵 Senin Cevabın' : '🔵 Oyuncu 1';
+    }
+
+    showScreen('play');
+    nextRound();
+  }
+
+  function updateScoreUI() {
+    document.getElementById('p1Score').textContent = String(p1Score);
+    document.getElementById('p2Score').textContent = String(p2Score);
+    document.getElementById('roundLabel').textContent = `TUR ${roundNum}`;
+  }
+
+  function nextRound() {
+    clearAiTimers();
+    roundLocked = false;
+    p1Freeze = false;
+    p2Freeze = false;
+    document.getElementById('padP1').classList.remove('locked');
+    document.getElementById('padP2').classList.remove('locked');
+    document.getElementById('roundFeedback').textContent = '';
+
+    curEq = genEquation(diff);
+    roundStartTs = performance.now();
+    updateScoreUI();
+
+    document.getElementById('eqText').textContent = curEq.text;
+    document.getElementById('scaleSvgWrap').innerHTML = renderScaleSvg(curEq.lx, curEq.lc, curEq.rx, curEq.rc, 0, null);
+
+    if (mode === 'workshop') {
+      document.getElementById('aiBarWrap').classList.remove('show');
+      wsState = { lx: curEq.lx, lc: curEq.lc, rx: curEq.rx, rc: curEq.rc, x: curEq.x };
+      renderWorkshopStep();
+      return;
+    }
+
+    // Render choice pads
+    const renderPad = (containerId, playerIdx, keys) => {
+      const box = document.getElementById(containerId);
+      box.innerHTML = '';
+      curEq.choices.forEach((val, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'choice-btn mono';
+        btn.dataset.val = String(val);
+        btn.innerHTML = `<span class="kbd">${keys[idx]}</span><span>x = ${trNum(val)}</span>`;
+        btn.addEventListener('click', () => handleDuelPick(playerIdx, val, btn));
+        box.appendChild(btn);
+      });
+    };
+    renderPad('choicesP1', 1, ['1', '2', '3', '4']);
+    if (mode === 'pvp') renderPad('choicesP2', 2, ['7', '8', '9', '0']);
+
+    // Schedule AI if AI mode
+    const aiBarWrap = document.getElementById('aiBarWrap');
+    const aiBarFill = document.getElementById('aiBarFill');
+    if (mode === 'ai') {
+      aiBarWrap.classList.add('show');
+      aiBarFill.style.width = '0%';
+      const baseMs = aiSpeed === 'slow' ? ri(5200, 7600) : aiSpeed === 'fast' ? ri(2100, 3400) : ri(3400, 5200);
+      const t0 = performance.now();
+      const tickBar = (now) => {
+        if (roundLocked) return;
+        const pct = Math.min(100, ((now - t0) / baseMs) * 100);
+        aiBarFill.style.width = `${pct}%`;
+        if (pct < 100) aiRaf = requestAnimationFrame(tickBar);
+      };
+      aiRaf = requestAnimationFrame(tickBar);
+
+      aiTimer = setTimeout(() => {
+        if (roundLocked) return;
+        // Occasional AI slip on slow mode
+        const aiAcc = aiSpeed === 'slow' ? 0.78 : aiSpeed === 'fast' ? 0.96 : 0.88;
+        if (Math.random() <= aiAcc) {
+          winRound(2, '🤖 Yapay Zekâ daha hızlı çözdü!');
+        } else {
+          document.getElementById('roundFeedback').textContent = '🤖 Yapay Zekâ hatalı denedi — fırsat sende!';
+          aiBarFill.style.width = '0%';
+        }
+      }, baseMs);
+    } else {
+      aiBarWrap.classList.remove('show');
+    }
+  }
+
+  function handleDuelPick(playerIdx, val, btnEl) {
+    if (roundLocked) return;
+    if (playerIdx === 1 && p1Freeze) return;
+    if (playerIdx === 2 && p2Freeze) return;
+
+    if (playerIdx === 1) p1TotalTries++;
+
+    if (val === curEq.x) {
+      btnEl.classList.add('ok');
+      if (playerIdx === 1) {
+        p1Correct++;
+        totalMs += performance.now() - roundStartTs;
+      }
+      const msg = playerIdx === 1 ? '🔵 Oyuncu 1 doğru dengeledi!' : '🔴 Oyuncu 2 doğru dengeledi!';
+      winRound(playerIdx, msg);
+    } else {
+      btnEl.classList.add('bad');
+      sfxBad();
+      const pad = document.getElementById(playerIdx === 1 ? 'padP1' : 'padP2');
+      pad.classList.add('locked');
+      if (playerIdx === 1) p1Freeze = true; else p2Freeze = true;
+      document.getElementById('scaleSvgWrap').innerHTML = renderScaleSvg(curEq.lx, curEq.lc, curEq.rx, curEq.rc, playerIdx === 1 ? -7 : 7, null);
+      document.getElementById('roundFeedback').textContent = `❌ Yanlış! ${playerIdx === 1 ? 'Oyuncu 1' : 'Oyuncu 2'} 1,5 sn bekleyecek...`;
+      setTimeout(() => {
+        if (roundLocked) return;
+        pad.classList.remove('locked');
+        if (playerIdx === 1) p1Freeze = false; else p2Freeze = false;
+        document.getElementById('scaleSvgWrap').innerHTML = renderScaleSvg(curEq.lx, curEq.lc, curEq.rx, curEq.rc, 0, null);
+      }, 1500);
+    }
+  }
+
+  function winRound(winnerIdx, msg) {
+    roundLocked = true;
+    clearAiTimers();
+    if (winnerIdx === 1) { p1Score++; sfxOk(); }
+    else { p2Score++; sfxBad(); }
+    updateScoreUI();
+
+    document.getElementById('roundFeedback').textContent = `${msg} (x = ${trNum(curEq.x)})`;
+    document.getElementById('scaleSvgWrap').innerHTML = renderScaleSvg(1, 0, 0, curEq.x, 0, curEq.x);
+
+    setTimeout(() => {
+      if (p1Score >= targetScore || p2Score >= targetScore) {
+        finishMatch();
+      } else {
+        roundNum++;
+        nextRound();
+      }
+    }, 1050);
+  }
+
+  // ==================== WORKSHOP STEP-BY-STEP LOGIC ====================
+  function fmtSide(xCoef, cVal) {
+    if (xCoef === 0) return trNum(cVal);
+    return `${leadX(xCoef)}${signedConst(cVal)}`;
+  }
+
+  function renderWorkshopStep() {
+    const s = wsState;
+    document.getElementById('eqText').textContent = `${fmtSide(s.lx, s.lc)} = ${fmtSide(s.rx, s.rc)}`;
+    document.getElementById('scaleSvgWrap').innerHTML = renderScaleSvg(s.lx, s.lc, s.rx, s.rc, 0, s.lx === 1 && s.lc === 0 && s.rx === 0 ? s.rc : null);
+
+    // Solved?
+    if (s.lx === 1 && s.lc === 0 && s.rx === 0) {
+      p1Score++;
+      p1Correct++;
+      totalMs += performance.now() - roundStartTs;
+      sfxOk();
+      updateScoreUI();
+      document.getElementById('roundFeedback').textContent = `🎉 Harika! Terazi dengelendi: x = ${trNum(s.x)}`;
+      document.getElementById('wsOps').innerHTML = '';
+      setTimeout(() => {
+        if (p1Score >= targetScore) finishMatch();
+        else { roundNum++; nextRound(); }
+      }, 1150);
+      return;
+    }
+
+    // Determine exact ideal next algebraic operation + 3 smart distractors
+    let correctOp = null;
+    const ops = [];
+    if (s.rx !== 0) {
+      const k = s.rx;
+      correctOp = { label: `İki kefeden ${k > 0 ? '− ' + leadX(k) : '+ ' + leadX(-k)}`, apply: () => { s.lx -= k; s.rx = 0; } };
+      ops.push(correctOp);
+      ops.push({ label: `İki kefeye + ${leadX(Math.abs(k))}`, wrong: true });
+      ops.push({ label: `İki kefeyi ÷ ${s.lx}`, wrong: true });
+      ops.push({ label: `İki kefeden − ${Math.abs(s.rc) || 2}`, wrong: true });
+    } else if (s.lc !== 0) {
+      const c = s.lc;
+      correctOp = { label: `İki kefeye ${c > 0 ? '− ' + c : '+ ' + (-c)} uygula`, apply: () => { s.lc = 0; s.rc -= c; } };
+      ops.push(correctOp);
+      ops.push({ label: `İki kefeye ${c > 0 ? '+ ' + c : '− ' + (-c)} uygula`, wrong: true });
+      ops.push({ label: `İki kefeyi ÷ ${s.lx > 1 ? s.lx : 2}`, wrong: true });
+      ops.push({ label: `İki kefeyi × ${s.lx > 1 ? s.lx : 2}`, wrong: true });
+    } else if (s.lx !== 1) {
+      const a = s.lx;
+      correctOp = { label: `İki kefeyi ÷ ${a} böl`, apply: () => { s.lx = 1; s.rc /= a; } };
+      ops.push(correctOp);
+      ops.push({ label: `İki kefeyi × ${a} çarp`, wrong: true });
+      ops.push({ label: `İki kefeden − ${a} çıkar`, wrong: true });
+      ops.push({ label: `İki kefeye + ${a} ekle`, wrong: true });
+    }
+
+    // Deduplicate labels & shuffle
+    const uniq = [];
+    const seen = new Set();
+    ops.forEach((o) => {
+      if (!seen.has(o.label)) { seen.add(o.label); uniq.push(o); }
+    });
+    uniq.sort(() => Math.random() - 0.5);
+
+    const wrap = document.getElementById('wsOps');
+    wrap.innerHTML = '';
+    uniq.forEach((op) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ws-op-btn';
+      b.textContent = op.label;
+      b.addEventListener('click', () => {
+        p1TotalTries++;
+        if (!op.wrong) {
+          b.classList.add('ok');
+          sfxOk();
+          op.apply();
+          setTimeout(renderWorkshopStep, 260);
+        } else {
+          b.classList.add('bad');
+          p2Score++;
+          updateScoreUI();
+          sfxBad();
+          document.getElementById('scaleSvgWrap').innerHTML = renderScaleSvg(s.lx, s.lc, s.rx, s.rc, -6, null);
+          document.getElementById('roundFeedback').textContent = 'Terazi sarsıldı! x’i yalnız bırakacak ters işlemi seç.';
+        }
+      });
+      wrap.appendChild(b);
+    });
+  }
+
+  // =========================================================================
+  // 3. STORY CARD (1080×1920 PNG) & MATCH FINISH
+  // =========================================================================
+  function renderStoryPng() {
+    const W = 1080, H = 1920;
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const ctx = c.getContext('2d');
+    const rr = (x, y, w, h, r) => {
+      ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+    };
+
+    ctx.fillStyle = '#F5F1E8'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#1D4ED8'; ctx.fillRect(0, 0, W, 20);
+
+    rr(190, 110, 700, 68, 34); ctx.fillStyle = '#191A1E'; ctx.fill();
+    ctx.fillStyle = '#FFFDF8'; ctx.font = '800 30px "Segoe UI", system-ui, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('MÜFİT HOCA İLE MATEMATİK', W / 2, 154);
+
+    ctx.fillStyle = '#191A1E'; ctx.font = '900 72px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText('Cebir Terazisi', W / 2, 290);
+    ctx.fillStyle = '#D94E34';
+    ctx.fillText('DÜELLOSU', W / 2, 372);
+
+    rr(88, 450, W - 176, 860, 44); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+    ctx.lineWidth = 4; ctx.strokeStyle = '#DDD4C3'; ctx.stroke();
+
+    const winTxt = mode === 'workshop' ? 'TERAZİ USTASI!' : p1Score >= p2Score ? 'OYUNCU 1 KAZANDI!' : mode === 'pvp' ? 'OYUNCU 2 KAZANDI!' : 'YAPAY ZEKÂ KAZANDI';
+    ctx.fillStyle = '#15803D'; ctx.font = '900 50px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText(winTxt, W / 2, 575);
+
+    ctx.fillStyle = '#191A1E'; ctx.font = '900 132px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText(`${p1Score} - ${p2Score}`, W / 2, 775);
+
+    const acc = p1TotalTries ? Math.round((p1Correct / p1TotalTries) * 100) : 100;
+    const avg = p1Correct ? (totalMs / p1Correct / 1000).toFixed(1).replace('.', ',') : '0,0';
+
+    rr(144, 880, 360, 170, 28); ctx.fillStyle = '#EFF6FF'; ctx.fill();
+    ctx.fillStyle = '#1D4ED8'; ctx.font = '900 56px "Segoe UI", system-ui, sans-serif'; ctx.fillText(`%${acc}`, 324, 968);
+    ctx.fillStyle = '#475569'; ctx.font = '700 26px "Segoe UI", system-ui, sans-serif'; ctx.fillText('İSABET ORANI', 324, 1018);
+
+    rr(576, 880, 360, 170, 28); ctx.fillStyle = '#F0FDF4'; ctx.fill();
+    ctx.fillStyle = '#0F766E'; ctx.font = '900 56px "Segoe UI", system-ui, sans-serif'; ctx.fillText(`${avg} sn`, 756, 968);
+    ctx.fillStyle = '#475569'; ctx.font = '700 26px "Segoe UI", system-ui, sans-serif'; ctx.fillText('ORTALAMA HIZ', 756, 1018);
+
+    const diffTxt = diff === 'easy' ? 'KOLAY SEVİYE' : diff === 'hard' ? 'UZMAN SEVİYE' : 'ORTA SEVİYE';
+    rr(240, 1110, 600, 90, 24); ctx.fillStyle = '#F5F1E8'; ctx.fill();
+    ctx.fillStyle = '#191A1E'; ctx.font = '800 32px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText(diffTxt, W / 2, 1166);
+
+    rr(88, 1520, W - 176, 240, 40); ctx.fillStyle = '#191A1E'; ctx.fill();
+    ctx.fillStyle = '#FFFFFF'; ctx.font = '900 42px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText('Denklemi benden hızlı çözebilir misin?', W / 2, 1608);
+    ctx.fillStyle = '#FDBA74'; ctx.font = '800 36px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText('@mufithocailematematik', W / 2, 1672);
+    ctx.fillStyle = '#CBD5E1'; ctx.font = '600 26px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText('Ücretsiz oynamak için profildeki linke tıkla!', W / 2, 1724);
+
+    return c.toDataURL('image/png');
+  }
+
+  function finishMatch() {
+    clearAiTimers();
+    sfxWin();
+    const won = mode === 'workshop' || p1Score >= p2Score;
+    document.getElementById('resTrophy').textContent = won ? '🏆' : '🤖';
+    document.getElementById('resTitle').textContent =
+      mode === 'workshop'
+        ? 'Terazi Atölyesi Tamamlandı!'
+        : p1Score > p2Score
+          ? 'Oyuncu 1 Şampiyon!'
+          : mode === 'pvp'
+            ? 'Oyuncu 2 Şampiyon!'
+            : 'Yapay Zekâ Kazandı — Rövanş Zamanı!';
+    document.getElementById('resSub').textContent =
+      mode === 'workshop' ? `${targetScore} denklemi dengede tutarak çözdün!` : 'Harika bir denklem düellosuydu!';
+
+    const acc = p1TotalTries ? Math.round((p1Correct / p1TotalTries) * 100) : 100;
+    const avg = p1Correct ? (totalMs / p1Correct / 1000).toFixed(1).replace('.', ',') : '0,0';
+    document.getElementById('rkScore').textContent = `${p1Score} - ${p2Score}`;
+    document.getElementById('rkAcc').textContent = `%${acc}`;
+    document.getElementById('rkAvg').textContent = `${avg} sn`;
+    document.getElementById('resStoryImg').src = renderStoryPng();
+    showScreen('result');
+  }
+
+  // Physical keyboard support (P1: 1-4, P2: 7-0)
+  window.addEventListener('keydown', (e) => {
+    if (!screens.play.classList.contains('active') || mode === 'workshop') return;
+    const p1Idx = ['1', '2', '3', '4'].indexOf(e.key);
+    if (p1Idx !== -1) {
+      const btn = document.querySelectorAll('#choicesP1 .choice-btn')[p1Idx];
+      if (btn) btn.click();
+    }
+    if (mode === 'pvp') {
+      const p2Idx = ['7', '8', '9', '0'].indexOf(e.key);
+      if (p2Idx !== -1) {
+        const btn = document.querySelectorAll('#choicesP2 .choice-btn')[p2Idx];
+        if (btn) btn.click();
+      }
+    }
+  });
+
+  document.getElementById('btnStartGame').addEventListener('click', startMatch);
+  document.getElementById('btnReplay').addEventListener('click', startMatch);
+  document.getElementById('btnMenu').addEventListener('click', () => { clearAiTimers(); showScreen('menu'); });
+  document.getElementById('btnBackMenu').addEventListener('click', () => { clearAiTimers(); showScreen('menu'); });
+
+  document.getElementById('btnDlStory').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = renderStoryPng();
+    a.download = 'mufit-hoca-cebir-terazisi-duellosu.png';
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+
+  // Automated QA Hook
+  window.__CEBIR_VERIFY__ = () => {
+    const failures = [];
+    for (const d of ['easy', 'medium', 'hard']) {
+      for (let i = 0; i < 80; i++) {
+        const eq = genEquation(d);
+        if (eq.lx * eq.x + eq.lc !== eq.rx * eq.x + eq.rc) failures.push(`Math mismatch: ${eq.text}`);
+        if (eq.choices.length !== 4 || new Set(eq.choices).size !== 4) failures.push(`Duplicate choices: ${eq.text}`);
+        if (!eq.choices.includes(eq.x)) failures.push(`Answer missing: ${eq.text}`);
+        if (/(^|[\s+−(])1x(?![0-9])|\+\s*0\b|NaN|undefined/.test(eq.text)) failures.push(`Format glitch: ${eq.text}`);
+      }
+    }
+    const png = renderStoryPng();
+    if (!png.startsWith('data:image/png;base64,') || png.length < 4000) failures.push('Story PNG invalid');
+    return { totalTested: 240, failures, storyPngBytesApprox: Math.round((png.length * 3) / 4) };
+  };
+  window.__CEBIR_TEST__ = { getCurX: () => curEq?.x, renderStoryPng };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="studio-responsive" content="true" />
+  <title>Üslü & Köklü Sayılar 60 sn Skor Yarışı | @mufithocailematematik</title>
+  <link rel="icon" type="image/png" href="../../logo.png" />
+  <style>
+    :root {
+      --bg-canvas: #F5F1E8;
+      --bg-paper: #FFFDF8;
+      --ui-surface: #FFFFFF;
+      --ui-linen: #EDE7DA;
+      --ui-border: #DDD4C3;
+      --ui-border-strong: #C5B9A2;
+      --ink: #191A1E;
+      --muted: #5F5A50;
+      --terracotta: #D94E34;
+      --cobalt: #1D4ED8;
+      --teal: #0F766E;
+      --green: #15803D;
+      --amber: #D97706;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg-canvas);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', 'Consolas', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    .app {
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+      background-image: radial-gradient(rgba(25, 26, 30, 0.055) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    /* Inline Math Typesetting — Seamless Textbook Vector Radical */
+    .rad {
+      display: inline-flex;
+      align-items: stretch;
+      vertical-align: -0.14em;
+      white-space: nowrap;
+      line-height: 1.12;
+      margin: 0 0.04em;
+    }
+
+    .rad-svg {
+      width: 0.62em;
+      height: auto;
+      flex-shrink: 0;
+      display: block;
+      margin-right: -0.05em;
+      overflow: visible;
+    }
+
+    .rad-in {
+      border-top: 0.088em solid currentColor;
+      padding: 0.1em 0.18em 0.02em 0.1em;
+      display: inline-flex;
+      align-items: center;
+      line-height: 1.05;
+    }
+
+    .rad .rad {
+      margin: 0 0.02em;
+      vertical-align: 0;
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      line-height: 1.05;
+      font-size: 0.78em;
+    }
+
+    .frac .num { border-bottom: 2px solid currentColor; padding: 0 4px 2px; }
+    .frac .den { padding: 2px 4px 0; }
+    sup { font-size: 0.58em; line-height: 0; vertical-align: super; position: relative; top: -0.18em; }
+
+    /* Topbar */
+    .topbar {
+      background: rgba(255, 253, 248, 0.95);
+      border-bottom: 1px solid var(--ui-border);
+      padding: 7px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      z-index: 25;
+    }
+
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .brand img {
+      width: 30px; height: 30px; border-radius: 50%; object-fit: cover;
+      border: 1px solid var(--ui-border); background: #14171d; flex-shrink: 0;
+    }
+    .brand-title { font-size: 0.9rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 0.67rem; font-weight: 700; color: var(--terracotta); }
+
+    .top-tools { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .btn-sm {
+      height: 31px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--ui-border);
+      background: var(--ui-surface); color: var(--ink); font-family: inherit; font-size: 0.74rem;
+      font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+    }
+    .btn-sm.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    /* Stage */
+    .stage {
+      flex: 1;
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .screen { display: none; width: 100%; }
+    .screen.active { display: flex; flex-direction: column; gap: 12px; }
+
+    /* ==================== MENU ==================== */
+    .menu-card {
+      background: var(--bg-paper);
+      border: 1px solid var(--ui-border);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 18px 40px -22px rgba(25, 26, 30, 0.24);
+    }
+
+    .menu-hero { text-align: center; margin-bottom: 16px; }
+    .menu-pill {
+      display: inline-block; padding: 4px 11px; border-radius: 999px;
+      background: rgba(217, 78, 52, 0.12); color: var(--terracotta);
+      font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px;
+    }
+    .menu-hero h1 { font-size: clamp(1.35rem, 4.2vw, 1.9rem); font-weight: 900; letter-spacing: -0.025em; }
+    .menu-hero p { font-size: 0.84rem; color: var(--muted); margin-top: 5px; line-height: 1.45; }
+
+    .best-banner {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--ui-surface); border: 1px solid var(--ui-border);
+      border-radius: 13px; padding: 10px 14px; margin-bottom: 14px;
+      font-size: 0.8rem; font-weight: 800;
+    }
+
+    .deck-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .deck-btn {
+      border: 2px solid var(--ui-border);
+      background: var(--ui-surface);
+      border-radius: 14px;
+      padding: 12px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .deck-btn.selected {
+      border-color: var(--terracotta);
+      background: rgba(217, 78, 52, 0.08);
+    }
+
+    .deck-btn .ic { font-size: 1.45rem; display: block; margin-bottom: 3px; font-weight: 900; }
+    .deck-btn .t { font-size: 0.82rem; font-weight: 900; color: var(--ink); }
+    .deck-btn .d { font-size: 0.69rem; font-weight: 600; color: var(--muted); margin-top: 2px; }
+
+    .seg-box {
+      background: var(--bg-canvas);
+      border: 1px solid var(--ui-border);
+      border-radius: 13px;
+      padding: 10px;
+      margin-bottom: 14px;
+    }
+
+    .seg-lbl {
+      font-size: 0.68rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--muted); margin-bottom: 6px;
+    }
+
+    .seg-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .seg-3 button {
+      height: 34px; border-radius: 9px; border: 1px solid var(--ui-border);
+      background: var(--ui-surface); color: var(--muted); font-family: inherit;
+      font-size: 0.76rem; font-weight: 800; cursor: pointer;
+    }
+    .seg-3 button.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    .btn-go {
+      width: 100%; height: 50px; border: none; border-radius: 14px;
+      background: linear-gradient(135deg, #D94E34 0%, #EA580C 100%);
+      color: #fff; font-family: inherit; font-size: 1rem; font-weight: 900;
+      cursor: pointer; box-shadow: 0 12px 24px -10px rgba(217, 78, 52, 0.55);
+    }
+
+    /* ==================== GAMEPLAY HUD ==================== */
+    .hud {
+      background: var(--ui-surface);
+      border: 1px solid var(--ui-border);
+      border-radius: 16px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 8px 20px -14px rgba(25, 26, 30, 0.2);
+    }
+
+    .hud-top {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-score strong {
+      display: block; font-size: 1.55rem; font-weight: 900; color: var(--cobalt); line-height: 1;
+    }
+    .hud-score span { font-size: 0.67rem; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+
+    .hud-timer {
+      padding: 6px 16px;
+      border-radius: 12px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 1.45rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
+
+    .hud-timer.urgent {
+      background: var(--terracotta);
+      animation: pulseUrgent 0.75s ease infinite;
+    }
+
+    @keyframes pulseUrgent {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+
+    .hud-combo { text-align: right; }
+    .combo-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 5px 10px; border-radius: 10px;
+      background: var(--ui-linen); color: var(--ink);
+      font-size: 0.82rem; font-weight: 900;
+    }
+    .combo-pill.hot { background: #FEF3C7; color: #B45309; }
+    .combo-pill.fire { background: var(--terracotta); color: #fff; }
+
+    .time-bar-wrap {
+      width: 100%; height: 8px; border-radius: 999px; background: var(--ui-linen); overflow: hidden;
+    }
+    .time-bar-fill {
+      height: 100%; width: 100%; background: var(--teal); transition: width 0.2s linear, background-color 0.25s ease;
+    }
+    .time-bar-fill.warn { background: var(--amber); }
+    .time-bar-fill.urgent { background: var(--terracotta); }
+
+    /* Question Card */
+    .q-stage {
+      background: var(--bg-paper);
+      border: 2px solid var(--ui-border);
+      border-radius: 20px;
+      padding: 22px 16px;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 14px 32px -18px rgba(25, 26, 30, 0.22);
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .q-stage.fire-mode {
+      border-color: var(--terracotta);
+      box-shadow: 0 0 0 3px rgba(217, 78, 52, 0.14), 0 16px 34px -16px rgba(217, 78, 52, 0.35);
+    }
+
+    .q-stage.flash-ok { border-color: var(--green); background: #F0FDF4; }
+    .q-stage.flash-bad { border-color: var(--terracotta); background: #FEF2F2; }
+
+    .q-tag {
+      display: inline-block; padding: 3px 9px; border-radius: 7px;
+      background: var(--ui-linen); color: var(--muted);
+      font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+      margin-bottom: 10px;
+    }
+
+    .q-expr {
+      font-size: clamp(1.75rem, 6.2vw, 2.75rem);
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.35;
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .q-expr > span {
+      display: inline;
+    }
+
+    .q-sub {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .float-bonus {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--green);
+      color: #fff;
+      font-size: 0.74rem;
+      font-weight: 900;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: all 0.25s ease;
+    }
+    .float-bonus.show { opacity: 1; transform: translateY(0); }
+
+    /* 4 Answer Cards */
+    .ans-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .ans-btn {
+      min-height: 68px;
+      border-radius: 15px;
+      border: 2px solid var(--ui-border-strong);
+      background: var(--ui-surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: clamp(1.15rem, 4vw, 1.55rem);
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 4px 0 rgba(25, 26, 30, 0.08);
+      transition: transform 0.08s ease, background-color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .ans-btn:active { transform: translateY(2px); }
+    .ans-btn:hover { border-color: var(--cobalt); }
+    .ans-btn .k-idx {
+      position: absolute; top: 7px; left: 9px;
+      font-size: 0.66rem; font-weight: 800; padding: 2px 5px; border-radius: 5px;
+      background: var(--ui-linen); color: var(--muted);
+    }
+    .ans-btn.ok { background: var(--green); border-color: var(--green); color: #fff; }
+    .ans-btn.bad { background: var(--terracotta); border-color: var(--terracotta); color: #fff; }
+
+    /* ==================== RESULT SCREEN ==================== */
+    .res-card {
+      background: var(--bg-paper);
+      border: 1px solid var(--ui-border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 20px 44px -20px rgba(25, 26, 30, 0.28);
+    }
+
+    .res-top { text-align: center; margin-bottom: 12px; }
+    .res-rank {
+      display: inline-block; padding: 4px 12px; border-radius: 999px;
+      background: #FEF3C7; color: #92400E; font-size: 0.78rem; font-weight: 900; margin-bottom: 6px;
+    }
+    .res-score-big { font-size: 2.8rem; font-weight: 900; color: var(--cobalt); line-height: 1; }
+    .res-new-best { font-size: 0.76rem; font-weight: 800; color: var(--terracotta); margin-top: 4px; }
+
+    .res-kpis {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 12px;
+    }
+    .rkpi {
+      background: var(--ui-surface); border: 1px solid var(--ui-border);
+      border-radius: 11px; padding: 8px 4px; text-align: center;
+    }
+    .rkpi strong { display: block; font-size: 1.15rem; font-weight: 900; }
+    .rkpi span { font-size: 0.65rem; font-weight: 700; color: var(--muted); }
+
+    .story-box {
+      display: flex; align-items: center; gap: 12px;
+      background: #fff; border: 1px solid var(--ui-border);
+      border-radius: 14px; padding: 10px; margin-bottom: 12px;
+    }
+    .story-box img {
+      width: 68px; height: 120px; object-fit: cover; border-radius: 9px;
+      border: 1px solid var(--ui-border); flex-shrink: 0;
+    }
+
+    .res-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .btn-act {
+      height: 42px; border: none; border-radius: 11px; font-family: inherit;
+      font-size: 0.8rem; font-weight: 800; cursor: pointer; color: #fff; background: var(--ink);
+    }
+    .btn-act.terra { background: var(--terracotta); }
+    .btn-act.green { background: var(--green); }
+    .btn-act.cobalt { background: var(--cobalt); }
+
+    .mistakes-box {
+      border-top: 1px solid var(--ui-border);
+      padding-top: 10px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+    .mistakes-box h4 {
+      font-size: 0.72rem; font-weight: 800; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 6px;
+    }
+    .m-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 9px; border-radius: 9px; background: #fff; border: 1px solid var(--ui-border);
+      margin-bottom: 5px; font-size: 0.8rem; font-weight: 700;
+    }
+
+    .toast {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%) translateY(14px);
+      background: var(--ink); color: #fff; padding: 8px 14px; border-radius: 10px;
+      font-size: 0.78rem; font-weight: 700; opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 90;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 640px) {
+      .topbar { padding: 6px 10px; }
+      .brand-sub { display: none; }
+      .brand-title { font-size: 0.84rem; }
+      .btn-sm .hide-sm { display: none; }
+      .stage { padding: 8px; }
+      .deck-grid { grid-template-columns: 1fr; }
+      .q-stage { padding: 16px 10px; }
+      .ans-btn { min-height: 62px; }
+      .ans-btn .k-idx { display: none; }
+      .res-kpis { grid-template-columns: repeat(2, 1fr); }
+      .res-btns { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <img src="../../logo.png" alt="Logo" onerror="this.style.display='none'" />
+        <div style="min-width:0;">
+          <div class="brand-title">⚡ Üslü &amp; Köklü Sayılar 60 sn Yarışı</div>
+          <div class="brand-sub">@mufithocailematematik • LGS &amp; TYT Hız Arenası</div>
+        </div>
+      </div>
+
+      <div class="top-tools">
+        <button class="btn-sm active" id="btnSound">🔊 <span class="hide-sm">Ses</span></button>
+        <button class="btn-sm" id="btnMenu" style="display:none;">🏠 <span class="hide-sm">Menü</span></button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <!-- ==================== MENU ==================== -->
+      <section class="screen active" id="screenMenu">
+        <div class="menu-card">
+          <div class="menu-hero">
+            <span class="menu-pill">8. Sınıf LGS • TYT Hız Arenası</span>
+            <h1>60 Saniyede Kaç Puan Toplayabilirsin?</h1>
+            <p>Art arda doğru bildikçe <strong>×2, ×3, ×4 Ateş Modu</strong> açılır ve her 5’li seride <strong>+2 saniye bonus</strong> kazanırsın. Oyun sonunda Instagram Hikaye skor kartını indir!</p>
+          </div>
+
+          <div class="best-banner">
+            <span>🏆 Kişisel En İyi Rekorun</span>
+            <span class="mono" id="menuBestScore" style="color:var(--terracotta); font-size:1rem;">0 Puan</span>
+          </div>
+
+          <div class="deck-grid" id="deckGrid">
+            <button type="button" class="deck-btn selected" data-deck="mixed">
+              <span class="ic">🔥</span>
+              <div class="t">Karışık LGS</div>
+              <div class="d">Üslü + Kareköklü tam arena</div>
+            </button>
+            <button type="button" class="deck-btn" data-deck="exp">
+              <span class="ic mono">aⁿ</span>
+              <div class="t">Üslü İfadeler</div>
+              <div class="d">Kuvvet, çarpma, bölme, negatif üs</div>
+            </button>
+            <button type="button" class="deck-btn" data-deck="sqrt">
+              <span class="ic mono">√x</span>
+              <div class="t">Kareköklü Sayılar</div>
+              <div class="d">Tam kare, a√b, çarpma &amp; toplama</div>
+            </button>
+          </div>
+
+          <div class="seg-box">
+            <div class="seg-lbl">Zorluk Seviyesi</div>
+            <div class="seg-3" id="diffSeg">
+              <button type="button" data-v="easy">Temel</button>
+              <button type="button" class="active" data-v="medium">LGS Standart</button>
+              <button type="button" data-v="hard">LGS / TYT Usta</button>
+            </div>
+          </div>
+
+          <button type="button" class="btn-go" id="btnStart">⚡ 60 Saniyeyi Başlat!</button>
+        </div>
+      </section>
+
+      <!-- ==================== GAMEPLAY ==================== -->
+      <section class="screen" id="screenPlay">
+        <div class="hud">
+          <div class="hud-top">
+            <div class="hud-score">
+              <strong class="mono" id="hudScore">0</strong>
+              <span>PUAN</span>
+            </div>
+            <div class="hud-timer mono" id="hudTimer">60</div>
+            <div class="hud-combo">
+              <span class="combo-pill" id="hudCombo">Seri: 0 • ×1</span>
+            </div>
+          </div>
+          <div class="time-bar-wrap"><div class="time-bar-fill" id="timeBarFill"></div></div>
+        </div>
+
+        <div class="q-stage" id="qStage">
+          <span class="float-bonus" id="floatBonus">+2 sn BONUS!</span>
+          <span class="q-tag" id="qTag">Üslü İfade</span>
+          <div class="q-expr" id="qExpr">2<sup>5</sup> = ?</div>
+          <div class="q-sub" id="qSub">Doğru eşiti seç (Klavye: 1–4)</div>
+        </div>
+
+        <div class="ans-grid" id="ansGrid"></div>
+      </section>
+
+      <!-- ==================== RESULT ==================== -->
+      <section class="screen" id="screenResult">
+        <div class="res-card">
+          <div class="res-top">
+            <span class="res-rank" id="resRank">🥇 LGS Şampiyonu</span>
+            <div class="res-score-big mono" id="resScore">0</div>
+            <div class="res-new-best" id="resNewBest"></div>
+          </div>
+
+          <div class="res-kpis">
+            <div class="rkpi"><strong id="rkOk" class="mono" style="color:var(--green);">0</strong><span>Doğru</span></div>
+            <div class="rkpi"><strong id="rkBad" class="mono" style="color:var(--terracotta);">0</strong><span>Yanlış</span></div>
+            <div class="rkpi"><strong id="rkAcc" class="mono">0%</strong><span>İsabet</span></div>
+            <div class="rkpi"><strong id="rkStreak" class="mono">0</strong><span>En İyi Seri</span></div>
+          </div>
+
+          <div class="story-box">
+            <img id="resStoryImg" alt="Instagram Hikaye Skor Kartı" />
+            <div style="font-size:0.78rem; color:var(--muted); line-height:1.4;">
+              <strong style="display:block; color:var(--ink); font-size:0.86rem; margin-bottom:2px;">1080×1920 Instagram Hikaye Skor Kartı</strong>
+              Skorunu ve rütbeni PNG indirip <span class="mono">@mufithocailematematik</span> etiketiyle paylaş, arkadaşlarına meydan oku!
+            </div>
+          </div>
+
+          <div class="res-btns">
+            <button type="button" class="btn-act terra" id="btnDlStory">📸 Skor Kartını İndir (PNG)</button>
+            <button type="button" class="btn-act green" id="btnCopyWa">📋 WhatsApp Skorunu Kopyala</button>
+          </div>
+          <div class="res-btns" style="margin-bottom:8px;">
+            <button type="button" class="btn-act cobalt" id="btnReplay">🔁 60 sn Tekrar Oyna</button>
+            <button type="button" class="btn-act" id="btnBackMenu" style="background:var(--ui-linen); color:var(--ink);">🏠 Kategori Değiştir</button>
+          </div>
+
+          <div class="mistakes-box" id="mistakesBox" style="display:none;">
+            <h4>Yanlış Yaptığın Sorular &amp; Doğru Cevapları</h4>
+            <div id="mistakesList"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const BEST_KEY = 'mh_uslu_koklu_best_v1';
+  const SHARE_URL = 'https://hizarci84-dot.github.io/mufithocailematematik/?arac=uslu-koklu-yarisi';
+
+  const ri = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const trNum = (n) => (n < 0 ? '−' + String(Math.abs(n)).replace('.', ',') : String(n).replace('.', ','));
+  const rad = (x) =>
+    `<span class="rad"><svg class="rad-svg" viewBox="0 0 18 26" preserveAspectRatio="none" aria-hidden="true"><path d="M1.2 15.2 L4.8 13.6 L9.6 24 L17.4 1.15 L19 1.15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rad-in">${x}</span></span>`;
+  const frac = (n, d) => `<span class="frac"><span class="num">${n}</span><span class="den">${d}</span></span>`;
+  const pow = (b, e) => `${b < 0 ? `(${trNum(b)})` : trNum(b)}<sup>${trNum(e)}</sup>`;
+
+  // Web Audio
+  let soundOn = true;
+  let audioCtx = null;
+  function tone(freq, dur = 0.08, type = 'triangle', vol = 0.14) {
+    if (!soundOn) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      g.gain.setValueAtTime(vol, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + dur);
+    } catch (_) {}
+  }
+  const sfxOk = (streak) => tone(520 + Math.min(streak, 12) * 35, 0.09, 'triangle', 0.15);
+  const sfxBad = () => tone(195, 0.16, 'sawtooth', 0.11);
+  const sfxEnd = () => [784, 659.25, 523.25].forEach((f, i) => setTimeout(() => tone(f, 0.24, 'sine', 0.16), i * 140));
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // Helper: guarantee 4 strictly distinct HTML choices (with unique plain text keys!)
+  function makeChoices(correctHtml, distractors) {
+    const out = [{ html: correctHtml, ok: true }];
+    const seen = new Set([correctHtml]);
+    for (const d of distractors) {
+      if (out.length >= 4) break;
+      if (d && !seen.has(d)) {
+        seen.add(d);
+        out.push({ html: d, ok: false });
+      }
+    }
+    let fallback = 2;
+    while (out.length < 4) {
+      const f = trNum(fallback++);
+      if (!seen.has(f)) { seen.add(f); out.push({ html: f, ok: false }); }
+    }
+    return out.sort(() => Math.random() - 0.5);
+  }
+
+  // =========================================================================
+  // 1. QUESTION GENERATORS (ÜSLÜ & KÖKLÜ — TEMEL / LGS / USTA)
+  // =========================================================================
+  function genExpQuestion(diff) {
+    if (diff === 'easy') {
+      const t = ri(0, 2);
+      if (t === 0) {
+        const pairs = [[2,3,8],[2,4,16],[2,5,32],[2,6,64],[3,2,9],[3,3,27],[3,4,81],[4,2,16],[4,3,64],[5,2,25],[5,3,125],[6,2,36],[7,2,49],[8,2,64],[9,2,81],[10,3,1000]];
+        const [b, e, v] = pick(pairs);
+        return {
+          tag: 'Üslü Değer',
+          expr: `${pow(b, e)} = ?`,
+          sub: 'Üslü ifadenin değerini bul',
+          ansHtml: trNum(v),
+          choices: makeChoices(trNum(v), [trNum(b * e), trNum(v + b), trNum(Math.max(1, v - b)), trNum(v * 2)]),
+        };
+      } else if (t === 1) {
+        const b = pick([2, 3, 5, 7]), e1 = ri(2, 6), e2 = ri(2, 5);
+        return {
+          tag: 'Üslü Çarpma',
+          expr: `${pow(b, e1)} · ${pow(b, e2)} = ?`,
+          sub: 'Tabanlar aynıysa üsler toplanır',
+          ansHtml: pow(b, e1 + e2),
+          choices: makeChoices(pow(b, e1 + e2), [pow(b, e1 * e2), pow(b * 2, e1 + e2), pow(b, Math.abs(e1 - e2) + 1), pow(b, e1 + e2 + 1)]),
+        };
+      } else {
+        const b = ri(2, 15);
+        const zero = Math.random() < 0.5;
+        const ans = zero ? 1 : b;
+        return {
+          tag: 'Özel Kuvvet',
+          expr: `${pow(b, zero ? 0 : 1)} = ?`,
+          sub: zero ? 'Sıfırıncı kuvvet kuralı' : 'Birinci kuvvet kuralı',
+          ansHtml: trNum(ans),
+          choices: makeChoices(trNum(ans), ['0', trNum(b), '1', trNum(b + 1), trNum(b * b)]),
+        };
+      }
+    }
+
+    if (diff === 'medium') {
+      const t = ri(0, 3);
+      if (t === 0) {
+        // Signed negative base powers! Classic LGS trap
+        const b = pick([-2, -3, -4, -5]);
+        const e = b === -2 ? pick([2, 3, 4, 5]) : pick([2, 3]);
+        const v = b ** e;
+        return {
+          tag: 'İşaretli Üs (LGS)',
+          expr: `${pow(b, e)} = ?`,
+          sub: 'Parantez ve tek/çift üs kuralına dikkat!',
+          ansHtml: trNum(v),
+          choices: makeChoices(trNum(v), [trNum(-v), trNum(b * e), trNum(-b * e), trNum(v + 2)]),
+        };
+      } else if (t === 1) {
+        // Negative exponent as fraction: a^(-e) = 1 / a^e
+        const pairs = [[2,-2,4],[2,-3,8],[2,-4,16],[3,-2,9],[3,-3,27],[4,-2,16],[5,-2,25]];
+        const [b, e, den] = pick(pairs);
+        return {
+          tag: 'Negatif Üs (LGS)',
+          expr: `${pow(b, e)} = ?`,
+          sub: 'Negatif üs sayıyı ters çevirir',
+          ansHtml: frac(1, den),
+          choices: makeChoices(frac(1, den), [trNum(-den), `−${frac(1, den)}`, frac(1, Math.abs(b * e)), trNum(den)]),
+        };
+      } else if (t === 2) {
+        // Power of a power / division
+        const b = pick([2, 3, 5]);
+        if (Math.random() < 0.5) {
+          const e1 = ri(2, 4), e2 = ri(2, 4);
+          return {
+            tag: 'Üssün Üssü',
+            expr: `(${pow(b, e1)})<sup>${e2}</sup> = ?`,
+            sub: 'Üsler çarpılır',
+            ansHtml: pow(b, e1 * e2),
+            choices: makeChoices(pow(b, e1 * e2), [pow(b, e1 + e2), pow(b, e1 * e2 + 1), pow(b * e2, e1), pow(b, e1 ** e2)]),
+          };
+        } else {
+          const e1 = ri(6, 12), e2 = ri(2, 5);
+          return {
+            tag: 'Üslü Bölme',
+            expr: `${frac(pow(b, e1), pow(b, e2))} = ?`,
+            sub: 'Tabanlar aynıysa üsler çıkarılır',
+            ansHtml: pow(b, e1 - e2),
+            choices: makeChoices(pow(b, e1 - e2), [pow(b, e1 + e2), pow(b, Math.max(1, Math.floor(e1 / e2))), pow(b, e1 - e2 + 1), pow(b, e1 - e2 - 1)]),
+          };
+        }
+      } else {
+        // Base conversion: 4^k = 2^(2k) or 8^k = 2^(3k) or 9^k = 3^(2k)
+        const cfg = pick([[4,2,2],[8,2,3],[16,2,4],[9,3,2],[27,3,3],[25,5,2]]);
+        const [big, base, mul] = cfg;
+        const k = ri(2, 5);
+        return {
+          tag: 'Taban Dönüşümü',
+          expr: `${pow(big, k)} = ?`,
+          sub: `${base} tabanında eşitini seç`,
+          ansHtml: pow(base, k * mul),
+          choices: makeChoices(pow(base, k * mul), [pow(base, k + mul), pow(base, k * mul + 1), pow(base, k * (mul + 1)), pow(base, Math.max(2, k * mul - 2))]),
+        };
+      }
+    }
+
+    // Hard (LGS / TYT Usta)
+    const t = ri(0, 2);
+    if (t === 0) {
+      // 4^a * 8^b = 2^(2a + 3b)
+      const a = ri(2, 5), b = ri(2, 4);
+      const ansE = 2 * a + 3 * b;
+      return {
+        tag: 'Üslü Usta',
+        expr: `${pow(4, a)} · ${pow(8, b)} = ?`,
+        sub: '2 tabanına çevirip çarp',
+        ansHtml: pow(2, ansE),
+        choices: makeChoices(pow(2, ansE), [pow(2, a + b), pow(2, ansE - 1), pow(2, ansE + 2), pow(2, 3 * a + 2 * b)]),
+      };
+    } else if (t === 1) {
+      // Sum of identical powers: 2^k + 2^k + 2^k + 2^k = 2^(k+2)
+      const k = ri(5, 14);
+      const isTwo = Math.random() < 0.5;
+      if (isTwo) {
+        return {
+          tag: 'Üslü Toplam Tuzağı',
+          expr: `${pow(2, k)} + ${pow(2, k)} + ${pow(2, k)} + ${pow(2, k)} = ?`,
+          sub: '4 tane aynı üslü ifadenin toplamı',
+          ansHtml: pow(2, k + 2),
+          choices: makeChoices(pow(2, k + 2), [pow(2, 4 * k), pow(8, k), pow(2, k + 4), pow(2, k + 1)]),
+        };
+      } else {
+        return {
+          tag: 'Üslü Toplam Tuzağı',
+          expr: `${pow(3, k)} + ${pow(3, k)} + ${pow(3, k)} = ?`,
+          sub: '3 tane aynı üslü ifadenin toplamı',
+          ansHtml: pow(3, k + 1),
+          choices: makeChoices(pow(3, k + 1), [pow(3, 3 * k), pow(9, k), pow(3, k + 3), pow(9, k + 1)]),
+        };
+      }
+    } else {
+      // Half of 2^k = 2^(k-1) or quarter of 2^k = 2^(k-2)
+      const k = ri(8, 24);
+      const div4 = Math.random() < 0.5;
+      const ansE = div4 ? k - 2 : k - 1;
+      return {
+        tag: 'LGS Klasik Soru',
+        expr: `${pow(2, k)} sayısının ${div4 ? 'çeyreği' : 'yarısı'}?`,
+        sub: div4 ? '4’e (2²) bölünür' : '2’ye (2¹) bölünür',
+        ansHtml: pow(2, ansE),
+        choices: makeChoices(pow(2, ansE), [pow(2, Math.floor(k / 2)), pow(1, k), pow(2, ansE - 1), pow(2, ansE + 1)]),
+      };
+    }
+  }
+
+  function genSqrtQuestion(diff) {
+    if (diff === 'easy') {
+      const t = ri(0, 2);
+      if (t === 0) {
+        const n = ri(4, 20);
+        return {
+          tag: 'Tam Kare Kök',
+          expr: `${rad(n * n)} = ?`,
+          sub: 'Hangi sayının karesi kök içindedir?',
+          ansHtml: trNum(n),
+          choices: makeChoices(trNum(n), [trNum(n + 1), trNum(n - 1), trNum(n + 2), trNum(Math.floor((n * n) / 2))]),
+        };
+      } else if (t === 1) {
+        const a = ri(3, 12), b = ri(2, 11);
+        const ans = a + b;
+        return {
+          tag: 'Kök Toplama',
+          expr: `${rad(a * a)} + ${rad(b * b)} = ?`,
+          sub: 'Önce kök dışına çıkar, sonra topla',
+          ansHtml: trNum(ans),
+          choices: makeChoices(trNum(ans), [trNum(ans + 2), trNum(Math.abs(a - b)), trNum(a * b), rad(a * a + b * b)]),
+        };
+      } else {
+        const k = ri(2, 7), core = pick([2, 3, 5]);
+        return {
+          tag: 'Kök İçine Alma',
+          expr: `${k}${rad(core)} = ?`,
+          sub: 'Katsayıyı karesini alarak kök içine al',
+          ansHtml: rad(k * k * core),
+          choices: makeChoices(rad(k * k * core), [rad(k * core), rad(k * k + core), rad((k + 1) * core), rad(2 * k * core)]),
+        };
+      }
+    }
+
+    if (diff === 'medium') {
+      const t = ri(0, 3);
+      if (t === 0) {
+        const k = ri(2, 7), core = pick([2, 3, 5, 6, 7]);
+        return {
+          tag: 'a√b Dönüşümü (LGS)',
+          expr: `${rad(k * k * core)} = ?`,
+          sub: 'En sade a√b biçimini seç',
+          ansHtml: `${k}${rad(core)}`,
+          choices: makeChoices(`${k}${rad(core)}`, [`${core}${rad(k)}`, `${k + 1}${rad(core)}`, `${Math.max(2, k - 1)}${rad(core)}`, `${k}${rad(core + 1)}`]),
+        };
+      } else if (t === 1) {
+        const k1 = ri(2, 5);
+        const k2 = pick([2, 3, 4, 5, 6].filter((v) => v !== k1));
+        const core = pick([2, 3, 5]);
+        return {
+          tag: 'Köklü Toplama (LGS)',
+          expr: `${rad(k1 * k1 * core)} + ${rad(k2 * k2 * core)} = ?`,
+          sub: 'a√b şeklinde yazıp katsayıları topla',
+          ansHtml: `${k1 + k2}${rad(core)}`,
+          choices: makeChoices(`${k1 + k2}${rad(core)}`, [`${k1 * k2}${rad(core)}`, rad((k1 * k1 + k2 * k2) * core), `${k1 + k2 + 1}${rad(core)}`, `${k1 + k2}${rad(core * 2)}`]),
+        };
+      } else if (t === 2) {
+        // √a * √b exact integer!
+        const core = pick([2, 3, 5, 6]);
+        const k1 = ri(1, 4), k2 = ri(1, 4);
+        const ans = k1 * k2 * core;
+        return {
+          tag: 'Köklü Çarpma',
+          expr: `${rad(k1 * k1 * core)} · ${rad(k2 * k2 * core)} = ?`,
+          sub: 'Aynı köklerin çarpımı doğal sayıdır',
+          ansHtml: trNum(ans),
+          choices: makeChoices(trNum(ans), [rad(ans), trNum(ans + core), trNum(k1 * k2), trNum(ans * 2)]),
+        };
+      } else {
+        // Which two consecutive integers is √n between?
+        const lo = ri(3, 12);
+        const n = ri(lo * lo + 1, (lo + 1) * (lo + 1) - 1);
+        return {
+          tag: 'Tahmin (LGS)',
+          expr: `${rad(n)} hangi aralıkta?`,
+          sub: 'İki ardışık tam sayı aralığını bul',
+          ansHtml: `${lo} ile ${lo + 1}`,
+          choices: makeChoices(`${lo} ile ${lo + 1}`, [`${lo - 1} ile ${lo}`, `${lo + 1} ile ${lo + 2}`, `${lo + 2} ile ${lo + 3}`, `${Math.max(1, lo - 2)} ile ${Math.max(2, lo - 1)}`]),
+        };
+      }
+    }
+
+    // Hard
+    const t = ri(0, 2);
+    if (t === 0) {
+      // Decimal sqrt: √0,36 + √0,49
+      const a = ri(2, 9), b = ri(2, 9);
+      const ans = Number(((a + b) / 10).toFixed(1));
+      const f1 = '0,' + String(a * a).padStart(2, '0');
+      const f2 = '0,' + String(b * b).padStart(2, '0');
+      return {
+        tag: 'Ondalık Karekök (LGS)',
+        expr: `${rad(f1)} + ${rad(f2)} = ?`,
+        sub: 'Kesre çevirip kök dışına çıkar',
+        ansHtml: trNum(ans),
+        choices: makeChoices(trNum(ans), [trNum(Number((ans + 0.2).toFixed(1))), trNum(Number(((a * b) / 10).toFixed(1))), trNum(Number((ans / 10).toFixed(2))), trNum(a + b)]),
+      };
+    } else if (t === 1) {
+      // √(a²b) / √(c²b) = a/c (clean integer a = c * q)
+      const c = ri(2, 4), q = ri(2, 5), core = pick([2, 3, 5, 7]);
+      const a = c * q;
+      return {
+        tag: 'Köklü Bölme',
+        expr: `${frac(rad(a * a * core), rad(c * c * core))} = ?`,
+        sub: 'Aynı kök içinde sadeleştir',
+        ansHtml: trNum(q),
+        choices: makeChoices(trNum(q), [rad(q), trNum(q * q), `${q}${rad(core)}`, trNum(q + 1)]),
+      };
+    } else {
+      // Nested sqrt: √(a + √b) = exact int
+      const res = ri(3, 8);
+      const inner = ri(2, 6);
+      const outer = res * res - inner;
+      if (outer > 0) {
+        return {
+          tag: 'İç İçe Karekök',
+          expr: `${rad(`${outer} + ${rad(inner * inner)}`)} = ?`,
+          sub: 'Önce en içteki kökten başla',
+          ansHtml: trNum(res),
+          choices: makeChoices(trNum(res), [trNum(res + 1), trNum(res - 1), trNum(res + 2), trNum(outer + inner)]),
+        };
+      }
+      return genSqrtQuestion('medium');
+    }
+  }
+
+  function nextQuestion(deck, diff) {
+    if (deck === 'exp') return genExpQuestion(diff);
+    if (deck === 'sqrt') return genSqrtQuestion(diff);
+    return Math.random() < 0.5 ? genExpQuestion(diff) : genSqrtQuestion(diff);
+  }
+
+  // =========================================================================
+  // 2. GAMEPLAY LOOP
+  // =========================================================================
+  let deck = 'mixed';
+  let diff = 'medium';
+  let bestScore = Number(localStorage.getItem(BEST_KEY) || 0);
+
+  let score = 0, timeLeft = 60, streak = 0, maxStreak = 0, okCnt = 0, badCnt = 0;
+  let mistakes = [];
+  let curQ = null;
+  let timerInt = null;
+  let inputLocked = false;
+
+  const screens = {
+    menu: document.getElementById('screenMenu'),
+    play: document.getElementById('screenPlay'),
+    result: document.getElementById('screenResult'),
+  };
+
+  function showScreen(n) {
+    Object.entries(screens).forEach(([k, s]) => s.classList.toggle('active', k === n));
+    document.getElementById('btnMenu').style.display = n === 'menu' ? 'none' : 'inline-flex';
+  }
+
+  function updateBestLabel() {
+    document.getElementById('menuBestScore').textContent = `${bestScore} Puan`;
+  }
+  updateBestLabel();
+
+  document.getElementById('deckGrid').addEventListener('click', (e) => {
+    const b = e.target.closest('.deck-btn[data-deck]');
+    if (!b) return;
+    deck = b.dataset.deck;
+    document.querySelectorAll('.deck-btn').forEach((x) => x.classList.toggle('selected', x === b));
+  });
+
+  document.getElementById('diffSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-v]');
+    if (!b) return;
+    diff = b.dataset.v;
+    document.querySelectorAll('#diffSeg button').forEach((x) => x.classList.toggle('active', x === b));
+  });
+
+  document.getElementById('btnSound').addEventListener('click', (e) => {
+    soundOn = !soundOn;
+    const b = e.currentTarget;
+    b.classList.toggle('active', soundOn);
+    b.innerHTML = soundOn ? '🔊 <span class="hide-sm">Ses</span>' : '🔇 <span class="hide-sm">Sessiz</span>';
+  });
+
+  function getMultiplier(s) {
+    if (s >= 10) return 4;
+    if (s >= 6) return 3;
+    if (s >= 3) return 2;
+    return 1;
+  }
+
+  function renderHud() {
+    document.getElementById('hudScore').textContent = String(score);
+    const tEl = document.getElementById('hudTimer');
+    tEl.textContent = String(timeLeft);
+    tEl.classList.toggle('urgent', timeLeft <= 10);
+
+    const bar = document.getElementById('timeBarFill');
+    bar.style.width = `${Math.min(100, (timeLeft / 60) * 100)}%`;
+    bar.classList.toggle('urgent', timeLeft <= 10);
+    bar.classList.toggle('warn', timeLeft > 10 && timeLeft <= 20);
+
+    const mult = getMultiplier(streak);
+    const cEl = document.getElementById('hudCombo');
+    cEl.textContent = mult >= 4 ? `🔥 ATEŞ! Seri: ${streak} • ×4` : `Seri: ${streak} • ×${mult}`;
+    cEl.className = 'combo-pill' + (mult >= 4 ? ' fire' : mult >= 2 ? ' hot' : '');
+    document.getElementById('qStage').classList.toggle('fire-mode', mult >= 4);
+  }
+
+  function showQuestion() {
+    inputLocked = false;
+    curQ = nextQuestion(deck, diff);
+    document.getElementById('qTag').textContent = curQ.tag;
+    document.getElementById('qExpr').innerHTML = `<span>${curQ.expr}</span>`;
+    document.getElementById('qSub').textContent = curQ.sub;
+
+    const grid = document.getElementById('ansGrid');
+    grid.innerHTML = '';
+    curQ.choices.forEach((ch, idx) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ans-btn';
+      b.dataset.ok = String(ch.ok);
+      b.innerHTML = `<span class="k-idx mono">${idx + 1}</span><span>${ch.html}</span>`;
+      b.addEventListener('click', () => handleAnswer(ch, b));
+      grid.appendChild(b);
+    });
+  }
+
+  function handleAnswer(ch, btnEl) {
+    if (inputLocked) return;
+    inputLocked = true;
+    const stage = document.getElementById('qStage');
+
+    if (ch.ok) {
+      okCnt++;
+      streak++;
+      if (streak > maxStreak) maxStreak = streak;
+      const mult = getMultiplier(streak);
+      score += 10 * mult;
+      btnEl.classList.add('ok');
+      stage.classList.add('flash-ok');
+      sfxOk(streak);
+
+      if (streak > 0 && streak % 5 === 0) {
+        timeLeft = Math.min(60, timeLeft + 2);
+        const fb = document.getElementById('floatBonus');
+        fb.classList.add('show');
+        setTimeout(() => fb.classList.remove('show'), 950);
+      }
+    } else {
+      badCnt++;
+      streak = 0;
+      btnEl.classList.add('bad');
+      stage.classList.add('flash-bad');
+      sfxBad();
+      // Highlight true answer
+      document.querySelectorAll('#ansGrid .ans-btn').forEach((x) => {
+        if (x.dataset.ok === 'true') x.classList.add('ok');
+      });
+      mistakes.push({ expr: curQ.expr, correct: curQ.ansHtml, picked: ch.html });
+    }
+
+    renderHud();
+    setTimeout(() => {
+      stage.classList.remove('flash-ok', 'flash-bad');
+      if (timeLeft > 0) showQuestion();
+    }, ch.ok ? 210 : 520);
+  }
+
+  function startGame() {
+    clearInterval(timerInt);
+    score = 0; timeLeft = 60; streak = 0; maxStreak = 0; okCnt = 0; badCnt = 0;
+    mistakes = [];
+    showScreen('play');
+    renderHud();
+    showQuestion();
+
+    timerInt = setInterval(() => {
+      timeLeft = Math.max(0, timeLeft - 1);
+      if (timeLeft <= 10 && timeLeft > 0) tone(timeLeft <= 3 ? 960 : 720, 0.06, 'sine', 0.12);
+      renderHud();
+      if (timeLeft === 0) {
+        clearInterval(timerInt);
+        finishGame();
+      }
+    }, 1000);
+  }
+
+  function getRank(pts) {
+    if (pts >= 500) return { label: '👑 Matematik Efsanesi', color: '#B45309' };
+    if (pts >= 300) return { label: '🥇 LGS Şampiyonu', color: '#15803D' };
+    if (pts >= 150) return { label: '🥈 Hız Ustası', color: '#1D4ED8' };
+    return { label: '🥉 Yükselen Matematikçi', color: '#D94E34' };
+  }
+
+  // =========================================================================
+  // 3. 1080×1920 INSTAGRAM STORY SCORE CARD PNG
+  // =========================================================================
+  function renderStoryPng() {
+    const W = 1080, H = 1920;
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const ctx = c.getContext('2d');
+    const rr = (x, y, w, h, r) => {
+      ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+    };
+
+    ctx.fillStyle = '#F5F1E8'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#D94E34'; ctx.fillRect(0, 0, W, 20);
+
+    rr(190, 108, 700, 68, 34); ctx.fillStyle = '#191A1E'; ctx.fill();
+    ctx.fillStyle = '#FFFDF8'; ctx.font = '800 30px "Segoe UI", system-ui, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('MÜFİT HOCA İLE MATEMATİK', W / 2, 152);
+
+    ctx.fillStyle = '#191A1E'; ctx.font = '900 66px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText('Üslü & Köklü Sayılar', W / 2, 280);
+    ctx.fillStyle = '#D94E34'; ctx.font = '900 58px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText('60 SANİYE SKOR YARIŞI', W / 2, 354);
+
+    rr(88, 430, W - 176, 940, 44); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+    ctx.lineWidth = 4; ctx.strokeStyle = '#DDD4C3'; ctx.stroke();
+
+    const rank = getRank(score);
+    rr(210, 490, 660, 72, 36); ctx.fillStyle = '#FEF3C7'; ctx.fill();
+    ctx.fillStyle = '#92400E'; ctx.font = '900 36px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText(rank.label, W / 2, 538);
+
+    ctx.fillStyle = '#1D4ED8'; ctx.font = '900 170px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText(String(score), W / 2, 745);
+    ctx.fillStyle = '#5F5A50'; ctx.font = '800 32px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText('TOPLAM PUAN', W / 2, 800);
+
+    const total = okCnt + badCnt;
+    const acc = total ? Math.round((okCnt / total) * 100) : 0;
+
+    const kpis = [
+      { x: 140, val: String(okCnt), lbl: 'DOĞRU', col: '#15803D', bg: '#F0FDF4' },
+      { x: 420, val: `%${acc}`, lbl: 'İSABET', col: '#1D4ED8', bg: '#EFF6FF' },
+      { x: 700, val: String(maxStreak), lbl: 'EN İYİ SERİ', col: '#D94E34', bg: '#FEF2F2' },
+    ];
+    kpis.forEach((k) => {
+      rr(k.x, 875, 240, 175, 26); ctx.fillStyle = k.bg; ctx.fill();
+      ctx.fillStyle = k.col; ctx.font = '900 58px "Segoe UI", system-ui, sans-serif'; ctx.fillText(k.val, k.x + 120, 965);
+      ctx.fillStyle = '#475569'; ctx.font = '800 22px "Segoe UI", system-ui, sans-serif'; ctx.fillText(k.lbl, k.x + 120, 1018);
+    });
+
+    const deckLbl = deck === 'exp' ? 'ÜSLÜ İFADELER' : deck === 'sqrt' ? 'KAREKÖKLÜ SAYILAR' : 'KARIŞIK LGS ARENASI';
+    const diffLbl = diff === 'easy' ? 'TEMEL' : diff === 'hard' ? 'USTA' : 'LGS STANDART';
+    rr(170, 1120, 740, 86, 22); ctx.fillStyle = '#F5F1E8'; ctx.fill();
+    ctx.fillStyle = '#191A1E'; ctx.font = '800 30px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText(`${deckLbl}  •  ${diffLbl}`, W / 2, 1173);
+
+    ctx.fillStyle = '#64748B'; ctx.font = '700 26px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText(`Kişisel Rekor: ${Math.max(bestScore, score)} Puan`, W / 2, 1295);
+
+    rr(88, 1520, W - 176, 240, 40); ctx.fillStyle = '#191A1E'; ctx.fill();
+    ctx.fillStyle = '#FFFFFF'; ctx.font = '900 42px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText('60 saniyede rekorumu geçebilir misin?', W / 2, 1608);
+    ctx.fillStyle = '#FDBA74'; ctx.font = '800 36px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText('@mufithocailematematik', W / 2, 1672);
+    ctx.fillStyle = '#CBD5E1'; ctx.font = '600 26px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText('Profildeki linkten ücretsiz yarış!', W / 2, 1724);
+
+    return c.toDataURL('image/png');
+  }
+
+  function finishGame() {
+    sfxEnd();
+    let isNew = false;
+    if (score > bestScore) {
+      bestScore = score;
+      isNew = true;
+      try { localStorage.setItem(BEST_KEY, String(bestScore)); } catch (_) {}
+      updateBestLabel();
+    }
+
+    const total = okCnt + badCnt;
+    const acc = total ? Math.round((okCnt / total) * 100) : 0;
+    const rank = getRank(score);
+
+    document.getElementById('resRank').textContent = rank.label;
+    document.getElementById('resScore').textContent = `${score} Puan`;
+    document.getElementById('resNewBest').textContent = isNew && score > 0 ? '🎉 YENİ KİŞİSEL REKOR!' : `En İyi Rekor: ${bestScore} Puan`;
+    document.getElementById('rkOk').textContent = String(okCnt);
+    document.getElementById('rkBad').textContent = String(badCnt);
+    document.getElementById('rkAcc').textContent = `%${acc}`;
+    document.getElementById('rkStreak').textContent = String(maxStreak);
+    document.getElementById('resStoryImg').src = renderStoryPng();
+
+    const mBox = document.getElementById('mistakesBox');
+    const mList = document.getElementById('mistakesList');
+    if (mistakes.length) {
+      mBox.style.display = 'block';
+      mList.innerHTML = mistakes
+        .slice(0, 12)
+        .map((m) => `<div class="m-row"><span>${m.expr}</span><span style="color:var(--green);">Doğru: ${m.correct}</span></div>`)
+        .join('');
+    } else {
+      mBox.style.display = 'none';
+    }
+
+    showScreen('result');
+  }
+
+  // Keyboard shortcuts 1–4
+  window.addEventListener('keydown', (e) => {
+    if (!screens.play.classList.contains('active')) return;
+    const idx = ['1', '2', '3', '4'].indexOf(e.key);
+    if (idx !== -1) {
+      const btn = document.querySelectorAll('#ansGrid .ans-btn')[idx];
+      if (btn) btn.click();
+    }
+  });
+
+  document.getElementById('btnStart').addEventListener('click', startGame);
+  document.getElementById('btnReplay').addEventListener('click', startGame);
+  document.getElementById('btnMenu').addEventListener('click', () => { clearInterval(timerInt); showScreen('menu'); });
+  document.getElementById('btnBackMenu').addEventListener('click', () => { clearInterval(timerInt); showScreen('menu'); });
+
+  document.getElementById('btnDlStory').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = renderStoryPng();
+    a.download = `mufit-hoca-uslu-koklu-${score}-puan.png`;
+    document.body.appendChild(a); a.click(); a.remove();
+    showToast('📸 1080×1920 Instagram Hikaye kartı indirildi!');
+  });
+
+  document.getElementById('btnCopyWa').addEventListener('click', async () => {
+    const total = okCnt + badCnt;
+    const acc = total ? Math.round((okCnt / total) * 100) : 0;
+    const txt = `⚡ Müfit Hoca — Üslü & Köklü Sayılar 60 sn Yarışı\n🏆 Skor: ${score} Puan (${getRank(score).label})\n✅ ${okCnt} Doğru • 🎯 %${acc} İsabet • 🔥 En İyi Seri: ${maxStreak}\n👉 Rekorumu geçebilir misin?\n${SHARE_URL}`;
+    try {
+      await navigator.clipboard.writeText(txt);
+      showToast('✅ Skor metni kopyalandı!');
+    } catch (_) {
+      const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      showToast('✅ Skor metni kopyalandı!');
+    }
+  });
+
+  // Automated QA Verification Hook
+  window.__USLU_VERIFY__ = () => {
+    const failures = [];
+    for (const dk of ['exp', 'sqrt', 'mixed']) {
+      for (const df of ['easy', 'medium', 'hard']) {
+        for (let i = 0; i < 40; i++) {
+          const q = nextQuestion(dk, df);
+          if (!q || !q.expr || !q.choices || q.choices.length !== 4) {
+            failures.push(`Invalid structure (${dk}/${df})`);
+            continue;
+          }
+          const okCount = q.choices.filter((c) => c.ok).length;
+          const uniq = new Set(q.choices.map((c) => c.html)).size;
+          if (okCount !== 1) failures.push(`Expected 1 correct choice, got ${okCount} in ${q.expr}`);
+          if (uniq !== 4) failures.push(`Duplicate choices in ${q.expr}`);
+          if (/NaN|undefined|Infinity/.test(q.expr + q.choices.map((c) => c.html).join(''))) {
+            failures.push(`NaN/undefined in ${q.expr}`);
+          }
+        }
+      }
+    }
+    const png = renderStoryPng();
+    if (!png.startsWith('data:image/png;base64,') || png.length < 4000) failures.push('Story PNG invalid');
+    return { totalTested: 360, failures, storyPngBytesApprox: Math.round((png.length * 3) / 4) };
+  };
+  window.__USLU_TEST__ = { forceFinish: () => { clearInterval(timerInt); timeLeft = 0; finishGame(); }, renderStoryPng };
+})();
+</script>
+</body>
+</html>
