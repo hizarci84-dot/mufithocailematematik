@@ -152,6 +152,26 @@ export const STUDIO_PRODUCTS: StudioProduct[] = [
     allowModalPreview: true,
   },
   {
+    id: 'ogretmen-arac-kutusu',
+    title: 'Akıllı Tahta Öğretmen Araç Kutusu',
+    subtitle: 'Sınıf Çarkı, Sınav Zamanlayıcı & QR Kodlu Ödev Linki (?liste) Oluşturucu',
+    description:
+      'Sınıf içinde akıllı tahtadan tek tıkla açılan üçlü öğretmen yardımcısı: liste kaydedebilen sesli Sınıf Çarkı, son 10 saniye ses uyarılı tam ekran Sınav Zamanlayıcı ve 138 konudan tek link + QR kodlu Ders Akışı / Ödev Oluşturucu.',
+    category: 'Araç',
+    status: 'active',
+    badge: 'Yeni • Akıllı Tahta',
+    accentColor: '#B45309',
+    highlights: [
+      'Sınıf Çarkı: Sınıf listesi kaydetme, 1–30 numara üretme, tekrarsız seçim & konfeti',
+      'Sınav & Etkinlik Zamanlayıcı: Dev dijital sayaç, son 10 sn uyarı sesi, zil & koyu tahta',
+      'Ders Akışı (?liste=...): 138 konudan ödev paketi + WhatsApp linki + canlı QR kod',
+    ],
+    actionLabel: 'Araç Kutusunu Aç',
+    href: 'apps/araclar/ogretmen_arac_kutusu.html',
+    openInPlayer: true,
+    allowModalPreview: true,
+  },
+  {
     id: 'carpanga-oyunu',
     title: 'Çarpanga Oyunu',
     subtitle: 'Çarpma Temelli Zeka ve Strateji Oyunu • 1–2 Oyuncu',

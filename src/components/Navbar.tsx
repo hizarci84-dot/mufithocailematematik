@@ -10,6 +10,7 @@ import {
   Play,
   Menu,
   X,
+  Presentation,
 } from 'lucide-react';
 import { BRAND_CONFIG, STUDIO_PRODUCTS } from '../data/products';
 import type { GradeLevel, TopicModule } from '../types/studio';
@@ -143,21 +144,21 @@ export function Navbar({
             />
           </div>
           <div className="flex min-w-0 flex-col">
-            <span className="truncate text-sm font-extrabold tracking-tight text-[var(--text-primary)] sm:text-lg">
+            <span className="truncate text-sm font-extrabold tracking-tight text-[var(--text-primary)] lg:text-base">
               {BRAND_CONFIG.name}
             </span>
-            <span className="truncate text-[11px] font-semibold text-[var(--text-secondary)] sm:text-xs">
+            <span className="truncate text-[11px] font-semibold text-[var(--text-secondary)]">
               {BRAND_CONFIG.tagline} • 5–11. Sınıf
             </span>
           </div>
         </a>
 
         {/* Desktop Navigation Links */}
-        <nav ref={navRef} className="hidden items-center gap-1 md:flex" aria-label="Ana menü">
+        <nav ref={navRef} className="hidden items-center gap-0.5 md:flex lg:gap-1" aria-label="Ana menü">
           <button
             type="button"
             onClick={triggerLiveShowcase}
-            className="rounded-lg px-3.5 py-2 text-sm font-semibold text-[var(--text-secondary)] transition hover:bg-[var(--bg-linen)] hover:text-[var(--text-primary)]"
+            className="whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[13px] font-semibold text-[var(--text-secondary)] transition hover:bg-[var(--bg-linen)] hover:text-[var(--text-primary)]"
           >
             Canlı Vitrin
           </button>
@@ -173,7 +174,7 @@ export function Navbar({
               onClick={() => setOpenMenu((v) => (v === 'anim' ? null : 'anim'))}
               aria-expanded={openMenu === 'anim'}
               aria-haspopup="true"
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold transition ${
+              className={`inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[13px] font-semibold transition ${
                 openMenu === 'anim'
                   ? 'bg-[var(--bg-linen)] text-[var(--text-primary)]'
                   : 'text-[var(--text-secondary)] hover:bg-[var(--bg-linen)] hover:text-[var(--text-primary)]'
@@ -181,7 +182,7 @@ export function Navbar({
             >
               <span>Animasyon &amp; Etkinlikler</span>
               <ChevronDown
-                className={`h-4 w-4 transition-transform duration-200 ${
+                className={`h-3.5 w-3.5 transition-transform duration-200 ${
                   openMenu === 'anim' ? 'rotate-180 text-[var(--accent-terracotta)]' : ''
                 }`}
               />
@@ -323,7 +324,7 @@ export function Navbar({
               onClick={() => setOpenMenu((v) => (v === 'products' ? null : 'products'))}
               aria-expanded={openMenu === 'products'}
               aria-haspopup="true"
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold transition ${
+              className={`inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[13px] font-semibold transition ${
                 openMenu === 'products'
                   ? 'bg-[var(--bg-linen)] text-[var(--text-primary)]'
                   : 'text-[var(--text-secondary)] hover:bg-[var(--bg-linen)] hover:text-[var(--text-primary)]'
@@ -331,7 +332,7 @@ export function Navbar({
             >
               <span>Uygulamalar &amp; Ürünler</span>
               <ChevronDown
-                className={`h-4 w-4 transition-transform duration-200 ${
+                className={`h-3.5 w-3.5 transition-transform duration-200 ${
                   openMenu === 'products' ? 'rotate-180 text-[var(--accent-terracotta)]' : ''
                 }`}
               />
@@ -475,10 +476,28 @@ export function Navbar({
             onClick={() => {
               setOpenMenu(null);
               setMobileOpen(false);
+              trackPortalClick('Akıllı Tahta Öğretmen Araç Kutusu', 'onizleme', 'menu');
+              onOpenAppUrl(
+                'Akıllı Tahta Öğretmen Araç Kutusu',
+                'apps/araclar/ogretmen_arac_kutusu.html',
+                'ogretmen-arac-kutusu'
+              );
+            }}
+            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-amber-700/25 bg-amber-600/10 px-2.5 py-1.5 text-[13px] font-bold text-amber-900 transition hover:border-amber-700/50 hover:bg-amber-600/18"
+          >
+            <Presentation className="h-3.5 w-3.5 shrink-0 text-amber-700" />
+            <span>Akıllı Tahta</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setOpenMenu(null);
+              setMobileOpen(false);
               trackUsageModal('menu');
               onOpenUsageModal();
             }}
-            className="rounded-lg px-3.5 py-2 text-sm font-semibold text-[var(--text-secondary)] transition hover:bg-[var(--bg-linen)] hover:text-[var(--text-primary)]"
+            className="whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[13px] font-semibold text-[var(--text-secondary)] transition hover:bg-[var(--bg-linen)] hover:text-[var(--text-primary)]"
           >
             Kullanım Amacı
           </button>
@@ -532,6 +551,26 @@ export function Navbar({
       {mobileOpen && (
         <div className="max-h-[82vh] overflow-y-auto border-t border-[var(--border-warm)] bg-[var(--bg-surface)] px-4 py-4 shadow-xl md:hidden">
           <div className="space-y-4">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false);
+                trackPortalClick('Akıllı Tahta Öğretmen Araç Kutusu', 'onizleme', 'mobil_menu');
+                onOpenAppUrl(
+                  'Akıllı Tahta Öğretmen Araç Kutusu',
+                  'apps/araclar/ogretmen_arac_kutusu.html',
+                  'ogretmen-arac-kutusu'
+                );
+              }}
+              className="flex w-full items-center justify-between rounded-xl border border-amber-700/30 bg-amber-600/10 px-3.5 py-2.5 text-left text-xs font-extrabold text-amber-900"
+            >
+              <span className="inline-flex items-center gap-2">
+                <Presentation className="h-4 w-4 text-amber-700" />
+                Akıllı Tahta Öğretmen Araç Kutusu
+              </span>
+              <span className="rounded-md bg-amber-700 px-2 py-0.5 text-[10px] text-white">Tek Tık</span>
+            </button>
+
             {/* Quick Grade Jump */}
             <div>
               <div className="mb-2 flex items-center justify-between">

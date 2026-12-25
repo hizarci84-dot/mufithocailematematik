@@ -10,6 +10,11 @@ import { UsageGuideModal, UsageGuideSection } from './components/UsageGuideSecti
 import { AboutFooter } from './components/AboutFooter';
 import { StudioPlayerModal, type PlayerTarget } from './components/StudioPlayerModal';
 import {
+  AssignmentPlaylistModal,
+  parseAssignmentFromUrl,
+  type AssignmentPlaylist,
+} from './components/AssignmentPlaylistModal';
+import {
   buildShowcaseTabs,
   getHeroShowcasePool,
   pickRandomShowcaseTopic,
@@ -67,6 +72,9 @@ export function App() {
   const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [playerTarget, setPlayerTarget] = useState<PlayerTarget | null>(() =>
     getInitialTargetFromUrl()
+  );
+  const [activePlaylist, setActivePlaylist] = useState<AssignmentPlaylist | null>(() =>
+    parseAssignmentFromUrl(CATALOG_TOPICS)
   );
   const [isUsageModalOpen, setIsUsageModalOpen] = useState(false);
 
@@ -128,24 +136,40 @@ export function App() {
   useEffect(() => {
     try {
       const url = new URL(window.location.href);
-      if (playerTarget?.topic) {
+      if (activePlaylist) {
+        url.searchParams.set('liste', activePlaylist.rawParam);
+        if (activePlaylist.title) url.searchParams.set('baslik', activePlaylist.title);
+        if (activePlaylist.note) url.searchParams.set('not', activePlaylist.note);
+        url.searchParams.delete('konu');
+        url.searchParams.delete('mod');
+        url.searchParams.delete('arac');
+      } else if (playerTarget?.topic) {
         url.searchParams.set('konu', playerTarget.topic.id);
         url.searchParams.set('mod', playerTarget.mode);
         url.searchParams.delete('arac');
+        url.searchParams.delete('liste');
+        url.searchParams.delete('baslik');
+        url.searchParams.delete('not');
       } else if (playerTarget?.customProductId) {
         url.searchParams.set('arac', playerTarget.customProductId);
         url.searchParams.delete('konu');
         url.searchParams.delete('mod');
+        url.searchParams.delete('liste');
+        url.searchParams.delete('baslik');
+        url.searchParams.delete('not');
       } else {
         url.searchParams.delete('konu');
         url.searchParams.delete('mod');
         url.searchParams.delete('arac');
+        url.searchParams.delete('liste');
+        url.searchParams.delete('baslik');
+        url.searchParams.delete('not');
       }
       window.history.replaceState({}, '', url.toString());
     } catch {
       // Ignore history errors
     }
-  }, [playerTarget]);
+  }, [playerTarget, activePlaylist]);
 
   useEffect(() => {
     try {
@@ -288,6 +312,11 @@ export function App() {
         onToggleFavorite={toggleFavorite}
         onClose={() => setPlayerTarget(null)}
         onStepTopic={stepTopic}
+      />
+
+      <AssignmentPlaylistModal
+        playlist={activePlaylist}
+        onClose={() => setActivePlaylist(null)}
       />
     </div>
   );
